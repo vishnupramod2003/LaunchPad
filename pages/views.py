@@ -79,11 +79,15 @@ def company_request_view(request):
 def company8_view(request):
     # --- 1. Handle Form Submission (POST) ---
     if request.method == 'POST':
-        form = PlacementDriveForm(request.POST) # <--- This line was missing or skipped!
+        form = PlacementDriveForm(request.POST)
         if form.is_valid():
             drive = form.save(commit=False)
             drive.user = request.user  # Link drive to the logged-in company
             drive.save()
+            # Save selected colleges (M2M relationship)
+            college_ids = request.POST.getlist('colleges')
+            if college_ids:
+                drive.colleges.set(college_ids)
             messages.success(request, "Recruitment Drive Created Successfully!")
             return redirect('company8')  # Refresh page to prevent duplicate submission
         else:
@@ -94,7 +98,7 @@ def company8_view(request):
         form = PlacementDriveForm() # Create empty form
 
     # --- 3. Fetch Data for Dashboard ---
-    drives = PlacementDrive.objects.filter(user=request.user).order_by('-created_at')
+    drives = PlacementDrive.objects.filter(user=request.user).order_by('-created_at').prefetch_related('colleges')
     
     # Fetch Candidates (Approved applications for this company's drives)
     candidates = JobApplication.objects.filter(
@@ -102,18 +106,25 @@ def company8_view(request):
         status='Approved'
     ).select_related('student__user', 'drive', 'student').prefetch_related('student__resume')
 
+    # Fetch all colleges for the college selector
+    all_colleges = CollegePartner.objects.select_related('college').all()
+
     # --- 4. Render Template ---
     context = {
-        'form': form,  # Now 'form' is guaranteed to exist
+        'form': form,
         'drives': drives,
-        'candidates': candidates
+        'candidates': candidates,
+        'all_colleges': all_colleges,
     }
     return render(request, 'pages/company8.html', context)
 
 
 @tpc_admin_required
 def job_listings_view(request):
-    drives = PlacementDrive.objects.all().order_by('-created_at')
+    # Only show drives that target this TPC admin's college
+    drives = PlacementDrive.objects.filter(
+        colleges=request.user.college
+    ).order_by('-created_at').distinct()
     return render(request, 'pages/job-listings.html', {'drives': drives})
 
 @tpc_admin_required
@@ -230,8 +241,10 @@ def placement_applications_view(request):
 
 @student_required
 def student_dashboard_view(request):
-    # Fetch approved drives to display to students
-    approved_drives = PlacementDrive.objects.filter(status='Approved').order_by('-created_at')
+    # Fetch approved drives that target the student's college
+    approved_drives = PlacementDrive.objects.filter(
+        status='Approved', colleges=request.user.college
+    ).order_by('-created_at').distinct()
     return render(request, 'pages/studentdashboard.html', {'drives': approved_drives})
 
 @student_required
@@ -256,7 +269,10 @@ def manage_gradecards_view(request):
 
 @tpc_admin_required
 def tpc_admin_view(request):
-    pending_drives = PlacementDrive.objects.filter(status='Pending').order_by('-created_at')
+    # Only show pending drives that target this TPC admin's college
+    pending_drives = PlacementDrive.objects.filter(
+        status='Pending', colleges=request.user.college
+    ).order_by('-created_at').distinct()
     return render(request, 'pages/tpc-admin.html', {'pending_drives': pending_drives})
 
 def logout_view(request):
@@ -387,9 +403,10 @@ def approve_drive_view(request, drive_id):
             try:
                 print(f"--- Finding eligible students for {drive.drive_name} (Min CGPA: {drive.minimum_cgpa}) ---")
                 
-                # Filter students meeting the CGPA criteria
+                # Filter students meeting the CGPA criteria AND belonging to the drive's target colleges
                 eligible_students = Student.objects.filter(
-                    cgpa__gte=drive.minimum_cgpa
+                    cgpa__gte=drive.minimum_cgpa,
+                    user__college__in=drive.colleges.all()
                 ).select_related('user')
                 
                 print(f"Found {eligible_students.count()} eligible students.")

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -37,31 +38,38 @@
       color: var(--text-primary);
       transition: background-color 0.3s, color 0.3s;
     }
+
     .content {
       flex: 1 0 auto;
       display: flex;
     }
+
     footer {
       flex-shrink: 0;
     }
+
     .chart-container {
       position: relative;
       height: 400px;
       width: 100%;
     }
+
     .hidden {
       display: none;
     }
+
     .card {
       background-color: var(--bg-card);
       border-color: var(--border-color);
       color: var(--text-primary);
     }
+
     select {
       background-color: var(--bg-card);
       color: var(--text-primary);
       border-color: var(--border-color);
     }
+
     select:focus {
       outline: none;
       border-color: var(--accent-color);
@@ -82,7 +90,7 @@
       transition: all 0.3s ease;
     }
 
-    
+
     /* Sidebar styles */
     .sidebar {
       width: 250px;
@@ -91,17 +99,21 @@
       overflow-y: auto;
       height: calc(100vh - 80px);
     }
+
     .sidebar.collapsed {
       width: 60px;
     }
+
     .sidebar-menu {
       list-style: none;
       padding: 0;
       margin: 0;
     }
+
     .sidebar-menu li {
       margin: 0;
     }
+
     .sidebar-menu a {
       display: flex;
       align-items: center;
@@ -110,31 +122,37 @@
       text-decoration: none;
       transition: all 0.3s;
     }
+
     .sidebar-menu a:hover {
       background-color: var(--border-color);
       color: var(--accent-color);
     }
+
     .sidebar-menu a.active {
       background-color: var(--accent-color);
       color: white;
     }
+
     .sidebar-menu i {
       width: 20px;
       margin-right: 10px;
     }
+
     .sidebar.collapsed .menu-text {
       display: none;
     }
+
     .main-content {
       flex: 1;
       padding: 20px;
       overflow-y: auto;
     }
+
     .dashboard-header {
       background-color: var(--bg-secondary);
       border-bottom: 1px solid var(--border-color);
     }
-    
+
     /* Notification dropdown */
     .notification-dropdown {
       position: absolute;
@@ -148,25 +166,31 @@
       z-index: 1000;
       display: none;
     }
+
     .notification-dropdown.active {
       display: block;
     }
+
     .notification-header {
       padding: 12px 16px;
       border-bottom: 1px solid var(--border-color);
       font-weight: 600;
     }
+
     .notification-item {
       padding: 12px 16px;
       border-bottom: 1px solid var(--border-color);
       transition: background-color 0.2s;
     }
+
     .notification-item:hover {
       background-color: var(--border-color);
     }
+
     .notification-item:last-child {
       border-bottom: none;
     }
+
     .notification-footer {
       padding: 12px 16px;
       text-align: center;
@@ -177,11 +201,11 @@
     .tab-content {
       display: none;
     }
-    
+
     .tab-content.active {
       display: block;
     }
-    
+
     .tab-button {
       padding: 10px 20px;
       background-color: transparent;
@@ -191,36 +215,12 @@
       transition: all 0.3s;
       border-bottom: 2px solid transparent;
     }
-    
+
     .tab-button.active {
       color: var(--accent-color);
       border-bottom: 2px solid var(--accent-color);
     }
 
-    /* College selection styles */
-    .college-selection {
-      display: none;
-    }
-    
-    .college-selection.active {
-      display: block;
-    }
-    
-    .action-buttons {
-      display: none;
-    }
-    
-    .action-buttons.active {
-      display: flex;
-    }
-
-    .selected-colleges-display {
-      display: none;
-    }
-    
-    .selected-colleges-display.active {
-      display: block;
-    }
 
     /* Mobile sidebar styles */
     @media (max-width: 767px) {
@@ -233,12 +233,12 @@
         z-index: 1000;
         transition: left 0.3s ease;
       }
-      
+
       .sidebar.active {
         left: 0;
         width: 250px;
       }
-      
+
       .overlay {
         position: fixed;
         top: 0;
@@ -249,11 +249,11 @@
         z-index: 999;
         display: none;
       }
-      
+
       .overlay.active {
         display: block;
       }
-      
+
       .main-content {
         margin-left: 0 !important;
       }
@@ -261,16 +261,17 @@
 
     /* Desktop styles */
     @media (min-width: 768px) {
-      .sidebar.active ~ .main-content {
+      .sidebar.active~.main-content {
         margin-left: 0px;
       }
-      
-      .sidebar:not(.active) ~ .main-content {
+
+      .sidebar:not(.active)~.main-content {
         margin-left: 0px;
       }
     }
   </style>
 </head>
+
 <body>
   <!-- Header -->
   <header class="dashboard-header flex justify-between items-center px-6 py-4">
@@ -280,14 +281,15 @@
       </button>
       <h2 class="text-xl font-semibold text-emerald-400">Recruiter Dashboard</h2>
     </div>
-    
+
     <div class="flex items-center space-x-6">
       <div class="relative">
         <button id="notificationToggle" class="relative p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
           <i class="fas fa-bell text-gray-300 text-xl"></i>
-          <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">5</span>
+          <span
+            class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">5</span>
         </button>
-        
+
         <!-- Notification Dropdown -->
         <div class="notification-dropdown" id="notificationDropdown">
           <div class="notification-header">
@@ -313,13 +315,13 @@
           </div>
         </div>
       </div>
-      
+
       <div class="relative">
         <button id="themeToggle" class="p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
           <i class="fas fa-moon text-gray-300"></i>
         </button>
       </div>
-      
+
       <div class="relative">
         <a href="{% url 'logout' %}" class="p-2 rounded-lg bg-gray-700 hover:bg-red-500 transition inline-block">
           <i class="fas fa-sign-out-alt text-gray-300"></i>
@@ -380,11 +382,13 @@
       <!-- Dashboard Tab -->
       <div id="dashboard" class="tab-content active">
         <!-- Welcome Section -->
-        <div class="hero-gradient rounded-2xl p-6 mb-8" style="background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 40%, #065f46 100%);">
+        <div class="hero-gradient rounded-2xl p-6 mb-8"
+          style="background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 40%, #065f46 100%);">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
             <div>
               <h1 class="text-2xl md:text-3xl font-bold mb-2">Welcome back, Recruiter!</h1>
-              <p class="text-gray-300 mb-4">Manage your recruitment drives, candidates, and communications in one place.</p>
+              <p class="text-gray-300 mb-4">Manage your recruitment drives, candidates, and communications in one place.
+              </p>
               <button class="btn-primary px-4 py-2 rounded-lg text-white font-medium" id="dashboardCreateDriveBtn">
                 Create New Drive
               </button>
@@ -405,7 +409,7 @@
               </div>
             </div>
           </div>
-          
+
           <!-- Keep other stats static for now as we don't have candidate data models yet -->
           <div class="card p-6 rounded-2xl border">
             <div class="flex items-center justify-between">
@@ -418,7 +422,7 @@
               </div>
             </div>
           </div>
-          
+
           <div class="card p-6 rounded-2xl border">
             <div class="flex items-center justify-between">
               <div>
@@ -430,7 +434,7 @@
               </div>
             </div>
           </div>
-          
+
           <div class="card p-6 rounded-2xl border">
             <div class="flex items-center justify-between">
               <div>
@@ -473,7 +477,7 @@
             </div>
           </div>
 
-          
+
           <div class="card p-6 rounded-2xl border">
             <h3 class="text-xl font-semibold text-emerald-400 mb-4">Recent Activities</h3>
             <div class="space-y-4">
@@ -488,7 +492,7 @@
                   </div>
                 </div>
               </div>
-              
+
               <div class="flex items-center justify-between p-3 border border-gray-700 rounded-lg">
                 <div class="flex items-center space-x-3">
                   <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
@@ -510,106 +514,104 @@
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-2xl font-bold">Recruitment Drives</h2>
         </div>
-        
+
         <!-- Drive Setup Form -->
         <div class="card p-6 rounded-2xl border mb-6">
           <h3 class="text-xl font-semibold text-emerald-400 mb-4">Drive Setup</h3>
           {% if messages %}
-            <div class="mb-4">
-              {% for message in messages %}
-                <div class="p-3 rounded-lg {% if message.tags == 'success' %}bg-green-500/20 text-green-400{% else %}bg-red-500/20 text-red-400{% endif %}">
-                  {{ message }}
-                </div>
-              {% endfor %}
+          <div class="mb-4">
+            {% for message in messages %}
+            <div
+              class="p-3 rounded-lg {% if message.tags == 'success' %}bg-green-500/20 text-green-400{% else %}bg-red-500/20 text-red-400{% endif %}">
+              {{ message }}
             </div>
+            {% endfor %}
+          </div>
           {% endif %}
-          <form method="POST">
+          <form method="POST" id="driveForm">
             {% csrf_token %}
 
-          
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <div class="space-y-4">
-                <div>
-                  <label class="block text-sm text-gray-400 mb-1">Drive Name</label>
-                  <input type="text" name="drive_name" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent" placeholder="e.g., TechCorp Fall 2023">
-                </div>
-                <div>
-                  <label class="block text-sm text-gray-400 mb-1">Drive Date</label>
-                  <input type="date" name="drive_date" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent">
-                </div>
-                <div>
-                  <label class="block text-sm text-gray-400 mb-1">Position</label>
-                  <input type="text" name="position" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent" placeholder="e.g., Software Engineer">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <div class="space-y-4">
+                  <div>
+                    <label class="block text-sm text-gray-400 mb-1">Drive Name</label>
+                    <input type="text" name="drive_name"
+                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent"
+                      placeholder="e.g., TechCorp Fall 2023">
+                  </div>
+                  <div>
+                    <label class="block text-sm text-gray-400 mb-1">Drive Date</label>
+                    <input type="date" name="drive_date"
+                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent">
+                  </div>
+                  <div>
+                    <label class="block text-sm text-gray-400 mb-1">Position</label>
+                    <input type="text" name="position"
+                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent"
+                      placeholder="e.g., Software Engineer">
+                  </div>
                 </div>
               </div>
-            </div>
 
-            
-            <div>
-              <div class="space-y-4">
-                <div>
-                  <label class="block text-sm text-gray-400 mb-1">Eligibility Criteria (Minimum CGPA)</label>
-                  <input type="number" name="minimum_cgpa" step="0.01" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent" placeholder="e.g., 7.5">
-                </div>
-                <div>
-                  <label class="block text-sm text-gray-400 mb-1">Job Description</label>
-                  <textarea name="job_description" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent h-24" placeholder="Enter job description..."></textarea>
+
+              <div>
+                <div class="space-y-4">
+                  <div>
+                    <label class="block text-sm text-gray-400 mb-1">Eligibility Criteria (Minimum CGPA)</label>
+                    <input type="number" name="minimum_cgpa" step="0.01"
+                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent" placeholder="e.g., 7.5">
+                  </div>
+                  <div>
+                    <label class="block text-sm text-gray-400 mb-1">Job Description</label>
+                    <textarea name="job_description"
+                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent h-24"
+                      placeholder="Enter job description..."></textarea>
+                  </div>
                 </div>
               </div>
+
             </div>
 
-          </div>
-          
-          
-          <div class="mt-6 flex justify-end space-x-4">
-            <button type="button" id="openCollegeSelectorBtn" class="px-6 py-2 rounded-lg border border-emerald-400 text-emerald-400 hover:bg-emerald-400 hover:text-white transition font-medium">
-              <i class="fas fa-university mr-2"></i>Invite Colleges
-            </button>
 
-            <button type="submit" class="btn-primary px-6 py-2 rounded-lg text-white font-medium" id="createDriveSubmit">
-              Create Recruitment Drive
-            </button>
-          </div>
-        </form>
+            <div class="mt-6 flex justify-end space-x-4">
+              <button type="button" id="goToCollegeSelector"
+                class="btn-primary px-6 py-2 rounded-lg text-white font-medium">
+                <i class="fas fa-arrow-down mr-2"></i>Done — Select Colleges
+              </button>
+            </div>
+            <!-- Hidden inputs for selected colleges will be injected here -->
+            <div id="collegeHiddenInputs"></div>
+          </form>
 
         </div>
-        
-        <!-- College Selection Section (Initially Hidden) -->
-        <div class="college-selection card p-6 rounded-2xl border mb-6" style="display: none;">
+
+        <!-- College Selection Section (Always Visible) -->
+        <div class="college-selection card p-6 rounded-2xl border mb-6" id="collegeSelectionSection">
           <h3 class="text-xl font-semibold text-emerald-400 mb-4">Select Colleges</h3>
-          
+
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-            <!-- State Selection -->
-            <div>
-              <h4 class="font-medium mb-2">Select by State</h4>
-              <select class="w-full p-2 rounded-lg border border-gray-700 bg-transparent mb-4" id="stateSelect">
-                <option value="">Select State</option>
-                <option value="Kerala">Kerala</option>
-                <option value="Maharashtra">Maharashtra</option>
-                <option value="Tamil Nadu">Tamil Nadu</option>
-                <option value="Karnataka">Karnataka</option>
-                <option value="West Bengal">West Bengal</option>
-              </select>
-              
-              <h4 class="font-medium mb-2">Select by District</h4>
-              <select class="w-full p-2 rounded-lg border border-gray-700 bg-transparent" id="districtSelect" disabled>
-                <option value="">Select District</option>
-              </select>
-            </div>
-            
-            <!-- Search Option -->
-            <div>
+            <!-- Search & Show All -->
+            <div class="lg:col-span-2">
               <h4 class="font-medium mb-2">Search College</h4>
-              <input type="text" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent mb-4" placeholder="Search college name..." id="collegeSearch">
-              
+              <input type="text" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent mb-4"
+                placeholder="Search college name..." id="collegeSearch">
+
               <div class="flex space-x-2">
-                <button class="px-4 py-2 rounded-lg bg-emerald-400 text-white hover:bg-emerald-500 transition flex-1" id="searchColleges">
+                <button type="button"
+                  class="px-4 py-2 rounded-lg bg-emerald-400 text-white hover:bg-emerald-500 transition flex-1"
+                  id="searchColleges">
                   Search
+                </button>
+                <button type="button"
+                  class="px-4 py-2 rounded-lg border border-gray-700 text-gray-400 hover:bg-gray-800/50 transition flex-1"
+                  id="showAllColleges">
+                  Show All
                 </button>
               </div>
             </div>
-            
+
             <!-- Selected Colleges Count -->
             <div class="border border-gray-700 rounded-lg p-4">
               <h4 class="font-medium mb-2">Selected Colleges</h4>
@@ -617,48 +619,26 @@
               <p class="text-sm text-gray-400">colleges selected</p>
             </div>
           </div>
-          
+
           <!-- Colleges List -->
           <div class="border border-gray-700 rounded-lg p-4 max-h-96 overflow-y-auto">
             <div id="collegesPlaceholder" class="text-center text-gray-400 py-8">
               <i class="fas fa-search text-3xl mb-2"></i>
-              <p>Select a state or search for colleges to see results</p>
+              <p>Click "Show All" or search for colleges to see results</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="collegesList" style="display: none;">
               <!-- Colleges will be populated here -->
             </div>
           </div>
-          
-          <div class="mt-6 flex justify-between items-center">
-            <button class="px-6 py-2 rounded-lg border border-gray-700 text-gray-400 hover:bg-gray-800/50" id="backToDrive">
-              Back to Drive Details
-            </button>
-            <button class="btn-primary px-6 py-2 rounded-lg text-white font-medium" id="doneSelection">
-              Done
+
+          <div class="mt-6 flex justify-end">
+            <button type="button" class="btn-primary px-6 py-3 rounded-lg text-white font-medium flex items-center"
+              id="createDriveSubmit">
+              <i class="fas fa-paper-plane mr-2"></i>Create Recruitment Drive
             </button>
           </div>
         </div>
-        
-        <!-- Selected Colleges Display (Initially Hidden) -->
-        <div class="selected-colleges-display card p-6 rounded-2xl border mb-6">
-          <h3 class="text-xl font-semibold text-emerald-400 mb-4">Selected Colleges</h3>
-          <div class="border border-gray-700 rounded-lg p-4">
-            <div id="selectedCollegesList" class="space-y-2">
-              <!-- Selected colleges will be displayed here -->
-            </div>
-          </div>
-        </div>
-        
-        <!-- Action Buttons (Initially Hidden) -->
-        <div class="action-buttons flex space-x-4 mb-6">
-          <button class="btn-primary px-6 py-3 rounded-lg text-white font-medium flex items-center">
-            <i class="fas fa-paper-plane mr-2"></i>Send to Selected Colleges
-          </button>
-          <button class="px-6 py-3 rounded-lg border border-emerald-400 text-emerald-400 hover:bg-emerald-400 hover:text-white transition font-medium flex items-center">
-            <i class="fas fa-edit mr-2"></i>Customize Email Template
-          </button>
-        </div>
-        
+
         <!-- Active Drives Table -->
         <div class="card p-6 rounded-2xl border">
           <h3 class="text-xl font-semibold text-emerald-400 mb-4">Active Recruitment Drives</h3>
@@ -674,21 +654,24 @@
                 </tr>
               </thead>
               <tbody>
-              {% for drive in drives %}
+                {% for drive in drives %}
                 <tr class="border-b border-gray-700">
                   <td class="py-3">{{ drive.drive_name }}</td>
                   <td class="py-3 text-sm text-gray-400">
-                      {{ drive.position }}<br>
-                      Min CGPA: {{ drive.minimum_cgpa }}
+                    {% for c in drive.colleges.all %}
+                    {{ c }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                    <span class="text-gray-500">All colleges</span>
+                    {% endfor %}
                   </td>
                   <td class="py-3">{{ drive.drive_date }}</td>
                   <td class="py-3">
-                      <span class="px-2 py-1 rounded-full text-xs 
+                    <span class="px-2 py-1 rounded-full text-xs 
                         {% if drive.status == 'Approved' %}bg-green-500/20 text-green-400
                         {% elif drive.status == 'Rejected' %}bg-red-500/20 text-red-400
                         {% else %}bg-yellow-500/20 text-yellow-400{% endif %}">
-                        {{ drive.status }}
-                      </span>
+                      {{ drive.status }}
+                    </span>
                   </td>
                   <td class="py-3">
                     <button class="text-emerald-400 hover:text-emerald-300 mr-2"><i class="fas fa-edit"></i></button>
@@ -696,30 +679,32 @@
                     <button class="text-red-400 hover:text-red-300"><i class="fas fa-trash"></i></button>
                   </td>
                 </tr>
-              {% empty %}
+                {% empty %}
                 <tr class="border-b border-gray-700">
-                    <td colspan="5" class="py-4 text-center text-gray-500">No recruitment drives created yet.</td>
+                  <td colspan="5" class="py-4 text-center text-gray-500">No recruitment drives created yet.</td>
                 </tr>
-              {% endfor %}
+                {% endfor %}
 
               </tbody>
             </table>
           </div>
         </div>
       </div>
- <!-- Other tabs remain the same -->
+      <!-- Other tabs remain the same -->
       <div id="candidates" class="tab-content">
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-2xl font-bold">Candidate Management</h2>
           <div class="flex space-x-2">
-            <button class="px-4 py-2 rounded-lg border border-gray-700 text-gray-400 hover:bg-gray-800/50">Export Data</button>
-            <button class="px-4 py-2 rounded-lg border border-gray-700 text-gray-400 hover:bg-gray-800/50">Filter</button>
+            <button class="px-4 py-2 rounded-lg border border-gray-700 text-gray-400 hover:bg-gray-800/50">Export
+              Data</button>
+            <button
+              class="px-4 py-2 rounded-lg border border-gray-700 text-gray-400 hover:bg-gray-800/50">Filter</button>
           </div>
         </div>
-        
+
         <div class="card p-6 rounded-2xl">
           <h3 class="text-xl font-semibold text-emerald-400 mb-4">Candidate Review Dashboard</h3>
-          
+
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
             <div class="border border-gray-700 rounded-lg p-4">
               <h4 class="font-medium mb-2">Filters</h4>
@@ -729,7 +714,7 @@
                   <select id="driveFilter" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent">
                     <option value="all">All Drives</option>
                     {% for drive in drives %}
-                      <option value="{{ drive.drive_name }}">{{ drive.drive_name }}</option>
+                    <option value="{{ drive.drive_name }}">{{ drive.drive_name }}</option>
                     {% endfor %}
                   </select>
                 </div>
@@ -762,47 +747,48 @@
                 </div>
               </div>
             </div>
-            
+
             <div class="lg:col-span-2">
               <h4 class="font-medium mb-2">Candidate Profiles</h4>
               <div class="space-y-4">
-                
+
                 {% if candidates %}
-                  {% for app in candidates %}
-                  <div class="border border-gray-700 rounded-lg p-4">
-                    <div class="flex justify-between items-start">
-                      <div>
-                        <h5 class="font-medium text-white">{{ app.student.user.first_name }} {{ app.student.user.last_name }}</h5>
-                        <p class="text-sm text-gray-400">
-                          {{ app.drive.drive_name }} • Roll No: {{ app.student.roll_no }} • CGPA: {{ app.student.cgpa }}
-                        </p>
-                      </div>
-                      <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs">
-                        Forwarded by Admin
-                      </span>
+                {% for app in candidates %}
+                <div class="border border-gray-700 rounded-lg p-4">
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <h5 class="font-medium text-white">{{ app.student.user.first_name }} {{ app.student.user.last_name
+                        }}</h5>
+                      <p class="text-sm text-gray-400">
+                        {{ app.drive.drive_name }} • Roll No: {{ app.student.roll_no }} • CGPA: {{ app.student.cgpa }}
+                      </p>
                     </div>
-                    <div class="mt-3 flex space-x-2">
-                      <button 
-                        onclick="openStudentModal(this)"
-                        data-name="{{ app.student.user.first_name }} {{ app.student.user.last_name }}"
-                        data-email="{{ app.student.user.email }}"
-                        data-phone="{{ app.student.user.phone_number|default:'--' }}"
-                        data-summary="{{ app.student.resume.first.summary|default:'No summary added.' }}"
-                        data-skills="{{ app.student.resume.first.technical_skills|default:'--' }}"
-                        data-projects="{{ app.student.resume.first.projects|default:'--' }}"
-                        class="px-3 py-1 rounded-lg bg-emerald-400 text-white text-sm hover:bg-emerald-500 transition">
-                        View Profile
+                    <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs">
+                      Forwarded by Admin
+                    </span>
+                  </div>
+                  <div class="mt-3 flex space-x-2">
+                    <button onclick="openStudentModal(this)"
+                      data-name="{{ app.student.user.first_name }} {{ app.student.user.last_name }}"
+                      data-email="{{ app.student.user.email }}"
+                      data-phone="{{ app.student.user.phone_number|default:'--' }}"
+                      data-summary="{{ app.student.resume.first.summary|default:'No summary added.' }}"
+                      data-skills="{{ app.student.resume.first.technical_skills|default:'--' }}"
+                      data-projects="{{ app.student.resume.first.projects|default:'--' }}"
+                      class="px-3 py-1 rounded-lg bg-emerald-400 text-white text-sm hover:bg-emerald-500 transition">
+                      View Profile
                     </button>
-                      <a href="{% url 'download-resume' app.student.user.id %}" class="px-3 py-1 rounded-lg border border-gray-700 text-gray-400 text-sm hover:bg-gray-800/50 transition">
-                        <i class="fas fa-download mr-1"></i> Download PDF
-                      </a>
-                    </div>
+                    <a href="{% url 'download-resume' app.student.user.id %}"
+                      class="px-3 py-1 rounded-lg border border-gray-700 text-gray-400 text-sm hover:bg-gray-800/50 transition">
+                      <i class="fas fa-download mr-1"></i> Download PDF
+                    </a>
                   </div>
-                  {% endfor %}
+                </div>
+                {% endfor %}
                 {% else %}
-                  <div class="text-center py-8 text-gray-500 border border-gray-700 rounded-lg">
-                    <p>No candidates have been forwarded by TPC Admin yet.</p>
-                  </div>
+                <div class="text-center py-8 text-gray-500 border border-gray-700 rounded-lg">
+                  <p>No candidates have been forwarded by TPC Admin yet.</p>
+                </div>
                 {% endif %}
 
               </div>
@@ -810,7 +796,7 @@
           </div>
         </div>
       </div>
-      
+
 
       <!-- Offer Letters Tab -->
       <div id="offers" class="tab-content">
@@ -820,11 +806,11 @@
             <i class="fas fa-plus mr-2"></i>Create New Offer
           </button>
         </div>
-        
+
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="card p-6 rounded-2xl">
             <h3 class="text-xl font-semibold text-emerald-400 mb-4">Create & Send Offers</h3>
-            
+
             <div class="space-y-4">
               <div>
                 <label class="block text-sm text-gray-400 mb-1">Select Candidate</label>
@@ -835,17 +821,19 @@
                   <option>Amit Kumar (NIT Trichy)</option>
                 </select>
               </div>
-              
+
               <div>
                 <label class="block text-sm text-gray-400 mb-1">Position</label>
-                <input type="text" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent" placeholder="e.g., Software Engineer">
+                <input type="text" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent"
+                  placeholder="e.g., Software Engineer">
               </div>
-              
+
               <div>
                 <label class="block text-sm text-gray-400 mb-1">Salary Package</label>
-                <input type="text" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent" placeholder="e.g., ₹15 LPA">
+                <input type="text" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent"
+                  placeholder="e.g., ₹15 LPA">
               </div>
-              
+
               <div>
                 <label class="block text-sm text-gray-400 mb-1">Offer Letter Template</label>
                 <select class="w-full p-2 rounded-lg border border-gray-700 bg-transparent">
@@ -854,17 +842,20 @@
                   <option>Full-time Employment</option>
                 </select>
               </div>
-              
+
               <div class="flex space-x-2">
-                <button class="px-4 py-2 rounded-lg bg-emerald-400 text-white hover:bg-emerald-500 transition">Upload Custom Letter</button>
-                <button class="px-4 py-2 rounded-lg border border-emerald-400 text-emerald-400 hover:bg-emerald-400 hover:text-white transition">Send Offer</button>
+                <button class="px-4 py-2 rounded-lg bg-emerald-400 text-white hover:bg-emerald-500 transition">Upload
+                  Custom Letter</button>
+                <button
+                  class="px-4 py-2 rounded-lg border border-emerald-400 text-emerald-400 hover:bg-emerald-400 hover:text-white transition">Send
+                  Offer</button>
               </div>
             </div>
           </div>
-          
+
           <div class="card p-6 rounded-2xl">
             <h3 class="text-xl font-semibold text-emerald-400 mb-4">Offer Status Tracking</h3>
-            
+
             <div class="space-y-4">
               <div class="border border-gray-700 rounded-lg p-4">
                 <div class="flex justify-between items-center">
@@ -876,7 +867,7 @@
                 </div>
                 <p class="text-sm text-gray-400 mt-2">Sent: Nov 28, 2023 • Accepted: Dec 2, 2023</p>
               </div>
-              
+
               <div class="border border-gray-700 rounded-lg p-4">
                 <div class="flex justify-between items-center">
                   <div>
@@ -887,7 +878,7 @@
                 </div>
                 <p class="text-sm text-gray-400 mt-2">Sent: Dec 1, 2023 • Viewed: Dec 3, 2023</p>
               </div>
-              
+
               <div class="border border-gray-700 rounded-lg p-4">
                 <div class="flex justify-between items-center">
                   <div>
@@ -911,11 +902,11 @@
             <i class="fas fa-plus mr-2"></i>New Message
           </button>
         </div>
-        
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="card p-6 rounded-2xl">
             <h3 class="text-xl font-semibold text-emerald-400 mb-4">TPC Contacts</h3>
-            
+
             <div class="space-y-4">
               <div class="border border-gray-700 rounded-lg p-4 hover:bg-gray-800/50 cursor-pointer">
                 <div class="flex items-center space-x-3">
@@ -928,7 +919,7 @@
                   </div>
                 </div>
               </div>
-              
+
               <div class="border border-gray-700 rounded-lg p-4 hover:bg-gray-800/50 cursor-pointer">
                 <div class="flex items-center space-x-3">
                   <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
@@ -940,7 +931,7 @@
                   </div>
                 </div>
               </div>
-              
+
               <div class="border border-gray-700 rounded-lg p-4 hover:bg-gray-800/50 cursor-pointer">
                 <div class="flex items-center space-x-3">
                   <div class="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center">
@@ -954,10 +945,10 @@
               </div>
             </div>
           </div>
-          
+
           <div class="lg:col-span-2 card p-6 rounded-2xl">
             <h3 class="text-xl font-semibold text-emerald-400 mb-4">Messages</h3>
-            
+
             <div class="border border-gray-700 rounded-lg p-4 h-96 overflow-y-auto">
               <div class="space-y-4">
                 <div class="flex justify-start">
@@ -966,26 +957,29 @@
                     <p class="text-xs text-gray-400 mt-1">Dr. Sharma • 10:30 AM</p>
                   </div>
                 </div>
-                
+
                 <div class="flex justify-end">
                   <div class="bg-emerald-500/20 rounded-lg p-3 max-w-xs">
                     <p class="text-sm">Sure, I'll send the schedule by EOD today.</p>
                     <p class="text-xs text-gray-400 mt-1">You • 10:32 AM</p>
                   </div>
                 </div>
-                
+
                 <div class="flex justify-start">
                   <div class="rounded-lg p-3 max-w-xs" style="background-color: rgb(98, 131, 177);">
-                    <p class="text-sm">Thank you! Also, we have 5 additional students who meet your criteria. Should I include them?</p>
+                    <p class="text-sm">Thank you! Also, we have 5 additional students who meet your criteria. Should I
+                      include them?</p>
                     <p class="text-xs text-gray-400 mt-1">Dr. Sharma • 10:35 AM</p>
                   </div>
                 </div>
               </div>
             </div>
-            
+
             <div class="mt-4 flex space-x-2">
-              <input type="text" class="flex-1 p-2 rounded-lg border border-gray-700 bg-transparent" placeholder="Type your message...">
-              <button class="px-4 py-2 rounded-lg bg-emerald-400 text-white hover:bg-emerald-500 transition">Send</button>
+              <input type="text" class="flex-1 p-2 rounded-lg border border-gray-700 bg-transparent"
+                placeholder="Type your message...">
+              <button
+                class="px-4 py-2 rounded-lg bg-emerald-400 text-white hover:bg-emerald-500 transition">Send</button>
             </div>
           </div>
         </div>
@@ -994,7 +988,7 @@
       <!-- Analytics Tab -->
       <div id="analytics" class="tab-content">
         <h2 class="text-2xl font-bold mb-6">Recruitment Analytics</h2>
-        
+
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           <div class="card p-6 rounded-2xl">
             <h3 class="text-xl font-semibold text-emerald-400 mb-4">Drive Performance</h3>
@@ -1002,7 +996,7 @@
               <p class="text-gray-400">Performance chart visualization</p>
             </div>
           </div>
-          
+
           <div class="card p-6 rounded-2xl">
             <h3 class="text-xl font-semibold text-emerald-400 mb-4">Offer Acceptance Rate</h3>
             <div class="h-64 flex items-center justify-center border border-gray-700 rounded-lg">
@@ -1010,7 +1004,7 @@
             </div>
           </div>
         </div>
-        
+
         <div class="card p-6 rounded-2xl">
           <h3 class="text-xl font-semibold text-emerald-400 mb-4">College-wise Statistics</h3>
           <div class="overflow-x-auto">
@@ -1060,55 +1054,40 @@
     © 2025 LaunchPad. All Rights Reserved.
   </footer>
 
-  <script>
-    // Sample college data
-    const collegesData = [
-      { id: 1, name: "College of Engineering, Cherthala", state: "Kerala", district: "Aalappuzha" },
-      { id: 2, name: "College of Engineering, Chengannur", state: "Kerala", district: "Aalappuzha" },
-      { id: 3, name: "SJCET", state: "Kerala", district: "Kottayam" },
-      { id: 4, name: "Mangalam College of Engineering", state: "Kerala", district: "Kottayam" },
-      { id: 5, name: "IIIT Hyderabad", state: "Telangana", district: "Hyderabad" },
-      { id: 6, name: "IIT Madras", state: "Tamil Nadu", district: "Chennai" },
-      { id: 7, name: "IIT Kharagpur", state: "West Bengal", district: "Kharagpur" },
-      { id: 8, name: "IIT Kanpur", state: "Uttar Pradesh", district: "Kanpur" },
-      { id: 9, name: "NIT Surathkal", state: "Karnataka", district: "Mangalore" },
-      { id: 10, name: "DTU Delhi", state: "Delhi", district: "North Delhi" }
-    ];
+  <!-- College data from database, injected as JSON to avoid template tag issues in <script> -->
 
-    // State to district mapping
-    const stateDistricts = {
-      Kerala: ["Aalappuzha", "Kottayam", "Ernakulam", "Thiruvananthapuram"],
-      Maharashtra: ["Mumbai", "Pune", "Nagpur"],
-      "Tamil Nadu": ["Chennai", "Tiruchirappalli", "Coimbatore"],
-      Karnataka: ["Bangalore", "Mangalore", "Mysore"],
-      "West Bengal": ["Kolkata", "Kharagpur", "Durgapur"]
-    };
+  <script id="colleges-data" type="application/json">
+    [
+      {% for college in all_colleges %}
+        { "id": {{ college.id }}, "name": "{{ college|escapejs }}" }{% if not forloop.last %},{% endif %}
+      {% endfor %}
+    ]
+  </script>
+
+  <script>
+    // Parse college data from the JSON block
+    const collegesData = JSON.parse(document.getElementById('colleges-data').textContent);
 
     // DOM elements
     const dashboardCreateDriveBtn = document.getElementById('dashboardCreateDriveBtn');
     const createDriveSubmit = document.getElementById('createDriveSubmit');
-    const collegeSelection = document.querySelector('.college-selection');
-    const selectedCollegesDisplay = document.querySelector('.selected-colleges-display');
-    const actionButtons = document.querySelector('.action-buttons');
-    const stateSelect = document.getElementById('stateSelect');
-    const districtSelect = document.getElementById('districtSelect');
+    const goToCollegeSelector = document.getElementById('goToCollegeSelector');
+    const collegeSelectionSection = document.getElementById('collegeSelectionSection');
     const collegeSearch = document.getElementById('collegeSearch');
     const searchCollegesBtn = document.getElementById('searchColleges');
+    const showAllCollegesBtn = document.getElementById('showAllColleges');
+    const collegeHiddenInputs = document.getElementById('collegeHiddenInputs');
     const collegesList = document.getElementById('collegesList');
-    const selectedCollegesList = document.getElementById('selectedCollegesList');
     const selectedCount = document.getElementById('selectedCount');
-    const backToDrive = document.getElementById('backToDrive');
-    const doneSelection = document.getElementById('doneSelection');
-    const openCollegeSelectorBtn = document.getElementById('openCollegeSelectorBtn');
 
     let selectedColleges = new Set();
 
     // Dashboard Create Drive button click handler
-    dashboardCreateDriveBtn.addEventListener('click', function() {
+    dashboardCreateDriveBtn.addEventListener('click', function () {
       // Switch to recruitment tab
       document.querySelectorAll('.sidebar-menu a').forEach(tab => tab.classList.remove('active'));
       document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-      
+
       document.querySelector('[data-tab="recruitment"]').classList.add('active');
       document.getElementById('recruitment').classList.add('active');
     });
@@ -1117,7 +1096,7 @@
     function initializeCollegeSelection() {
       const collegesList = document.getElementById('collegesList');
       const collegesPlaceholder = document.getElementById('collegesPlaceholder');
-      
+
       collegesList.style.display = 'none';
       collegesPlaceholder.style.display = 'block';
     }
@@ -1126,10 +1105,10 @@
     function populateCollegesList(colleges) {
       const collegesList = document.getElementById('collegesList');
       const collegesPlaceholder = document.getElementById('collegesPlaceholder');
-      
+
       // Clear previous list
       collegesList.innerHTML = '';
-      
+
       if (colleges.length === 0) {
         // Show placeholder if no colleges found
         collegesPlaceholder.style.display = 'block';
@@ -1140,11 +1119,11 @@
         `;
         return;
       }
-      
+
       // Hide placeholder and show colleges list
       collegesPlaceholder.style.display = 'none';
       collegesList.style.display = 'grid';
-      
+
       colleges.forEach(college => {
         const collegeItem = document.createElement('div');
         collegeItem.className = 'flex items-center p-3 border border-gray-700 rounded-lg';
@@ -1153,28 +1132,27 @@
                  ${selectedColleges.has(college.id) ? 'checked' : ''}>
           <div>
             <p class="font-medium">${college.name}</p>
-            <p class="text-sm text-gray-400">${college.state} • ${college.district}</p>
           </div>
         `;
         collegesList.appendChild(collegeItem);
       });
-      
+
       // Add event listeners to checkboxes
       document.querySelectorAll('.college-checkbox').forEach(checkbox => {
-        checkbox.addEventListener('change', function() {
+        checkbox.addEventListener('change', function () {
           const collegeId = parseInt(this.getAttribute('data-id'));
           const college = collegesData.find(c => c.id === collegeId);
-          
+
           if (this.checked) {
             selectedColleges.add(collegeId);
           } else {
             selectedColleges.delete(collegeId);
           }
-          
+
           updateSelectedCount();
         });
       });
-      
+
       updateSelectedCount();
     }
 
@@ -1186,12 +1164,12 @@
     // Display selected colleges
     function displaySelectedColleges() {
       selectedCollegesList.innerHTML = '';
-      
+
       if (selectedColleges.size === 0) {
         selectedCollegesList.innerHTML = '<p class="text-gray-400 text-center">No colleges selected</p>';
         return;
       }
-      
+
       selectedColleges.forEach(collegeId => {
         const college = collegesData.find(c => c.id === collegeId);
         if (college) {
@@ -1200,7 +1178,6 @@
           collegeItem.innerHTML = `
             <div>
               <p class="font-medium">${college.name}</p>
-              <p class="text-sm text-gray-400">${college.state} • ${college.district}</p>
             </div>
           `;
           selectedCollegesList.appendChild(collegeItem);
@@ -1208,104 +1185,52 @@
       });
     }
 
-    // Open College Selection Modal
-    if (openCollegeSelectorBtn) {
-      openCollegeSelectorBtn.addEventListener('click', function() {
-        // Show college selection section
-        collegeSelection.classList.add('active');
-        
-        // Explicitly show it (removes display: none)
-        collegeSelection.style.display = 'block'; 
+    // "Done — Select Colleges" button: scroll to college selection section
+    goToCollegeSelector.addEventListener('click', function () {
+      collegeSelectionSection.scrollIntoView({ behavior: 'smooth' });
+    });
 
-        // Initialize with placeholder
-        initializeCollegeSelection();
-        
-        // Scroll to college selection
-        collegeSelection.scrollIntoView({ behavior: 'smooth' });
+    // "Create Recruitment Drive" button: inject hidden inputs and submit form
+    createDriveSubmit.addEventListener('click', function () {
+      // Inject hidden inputs for selected colleges into the form
+      collegeHiddenInputs.innerHTML = '';
+      selectedColleges.forEach(collegeId => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'colleges';
+        input.value = collegeId;
+        collegeHiddenInputs.appendChild(input);
       });
-    }
 
-    // Back to Drive Details button
-    backToDrive.addEventListener('click', function() {
-      collegeSelection.classList.remove('active');
+      // Submit the form
+      document.getElementById('driveForm').submit();
     });
 
-    // Done Selection button
-    doneSelection.addEventListener('click', function() {
-      collegeSelection.classList.remove('active');
-      
-      // Show selected colleges display
-      selectedCollegesDisplay.classList.add('active');
-      
-      // Show action buttons
-      actionButtons.classList.add('active');
-      
-      // Display selected colleges
-      displaySelectedColleges();
-      
-      // Scroll to action buttons
-      actionButtons.scrollIntoView({ behavior: 'smooth' });
-    });
-
-    // State selection change handler
-    stateSelect.addEventListener('change', function() {
-      const state = this.value;
-      districtSelect.innerHTML = '<option value="">Select District</option>';
-      
-      if (state && stateDistricts[state]) {
-        districtSelect.disabled = false;
-        stateDistricts[state].forEach(district => {
-          const option = document.createElement('option');
-          option.value = district;
-          option.textContent = district;
-          districtSelect.appendChild(option);
-        });
-      } else {
-        districtSelect.disabled = true;
-      }
-      
-      // Filter colleges by state - only if state is selected
-      if (state) {
-        const filteredColleges = collegesData.filter(college => college.state === state);
-        populateCollegesList(filteredColleges);
-      } else {
-        // If no state selected, show placeholder
-        initializeCollegeSelection();
-      }
-    });
-
-    // District selection change handler
-    districtSelect.addEventListener('change', function() {
-      const state = stateSelect.value;
-      const district = this.value;
-      
-      if (state && district) {
-        const filteredColleges = collegesData.filter(college => 
-          college.state === state && college.district === district
-        );
-        populateCollegesList(filteredColleges);
-      } else if (state) {
-        // If only state is selected, show colleges for that state
-        const filteredColleges = collegesData.filter(college => college.state === state);
-        populateCollegesList(filteredColleges);
-      } else {
-        // If nothing selected, show placeholder
-        initializeCollegeSelection();
-      }
+    // Show All Colleges button
+    showAllCollegesBtn.addEventListener('click', function () {
+      populateCollegesList(collegesData);
     });
 
     // Search colleges handler
-    searchCollegesBtn.addEventListener('click', function() {
+    searchCollegesBtn.addEventListener('click', function () {
       const searchTerm = collegeSearch.value.toLowerCase();
-      
+
       if (searchTerm) {
-        const filteredColleges = collegesData.filter(college => 
+        const filteredColleges = collegesData.filter(college =>
           college.name.toLowerCase().includes(searchTerm)
         );
         populateCollegesList(filteredColleges);
       } else {
-        // If search is empty, show placeholder
-        initializeCollegeSelection();
+        // If search is empty, show all colleges
+        populateCollegesList(collegesData);
+      }
+    });
+
+    // Allow searching by pressing Enter
+    collegeSearch.addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        searchCollegesBtn.click();
       }
     });
 
@@ -1315,16 +1240,16 @@
     const overlay = document.getElementById('overlay');
     let sidebarCollapsed = false;
 
-    sidebarToggle.addEventListener('click', function() {
+    sidebarToggle.addEventListener('click', function () {
       sidebarCollapsed = !sidebarCollapsed;
       sidebar.classList.toggle('collapsed', sidebarCollapsed);
     });
 
     // Theme toggle functionality
-    document.getElementById('themeToggle').addEventListener('click', function() {
+    document.getElementById('themeToggle').addEventListener('click', function () {
       const body = document.body;
       const icon = this.querySelector('i');
-      
+
       if (body.classList.contains('light-mode')) {
         body.classList.remove('light-mode');
         icon.classList.remove('fa-sun');
@@ -1341,7 +1266,7 @@
     // Notification toggle functionality
     const notificationToggle = document.getElementById('notificationToggle');
     const notificationDropdown = document.getElementById('notificationDropdown');
-    
+
     notificationToggle.addEventListener('click', () => {
       notificationDropdown.classList.toggle('active');
     });
@@ -1355,20 +1280,20 @@
 
     // Tab functionality
     document.querySelectorAll('.sidebar-menu a').forEach(tab => {
-      tab.addEventListener('click', function(e) {
+      tab.addEventListener('click', function (e) {
         e.preventDefault();
-        
+
         // Remove active class from all tabs
         document.querySelectorAll('.sidebar-menu a').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-        
+
         // Add active class to clicked tab
         this.classList.add('active');
-        
+
         // Show corresponding content
         const tabId = this.getAttribute('data-tab');
         document.getElementById(tabId).classList.add('active');
-        
+
         // Close sidebar on mobile after selection
         if (window.innerWidth < 768) {
           sidebar.classList.remove('active');
@@ -1378,11 +1303,11 @@
     });
 
     // Check for saved theme preference
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
       const savedTheme = localStorage.getItem('theme');
       const themeToggle = document.getElementById('themeToggle');
       const icon = themeToggle.querySelector('i');
-      
+
       if (savedTheme === 'light') {
         document.body.classList.add('light-mode');
         icon.classList.remove('fa-moon');
@@ -1401,7 +1326,7 @@
     const driveFilter = document.getElementById('driveFilter');
 
     if (driveFilter) {
-      driveFilter.addEventListener('change', function() {
+      driveFilter.addEventListener('change', function () {
         const selectedDrive = this.value;
         const cards = document.querySelectorAll('.candidate-card');
 
@@ -1444,7 +1369,7 @@
     }
 
     // Close on outside click
-    document.getElementById('studentModal').addEventListener('click', function(e) {
+    document.getElementById('studentModal').addEventListener('click', function (e) {
       if (e.target === this) {
         closeStudentModal();
       }
@@ -1453,9 +1378,11 @@
   </script>
 
 
-  <div id="studentModal" class="fixed inset-0 bg-black bg-opacity-70 hidden z-[9999] flex items-center justify-center p-4">
-    <div class="bg-[#1e293b] rounded-2xl max-w-2xl w-full border border-gray-700 shadow-2xl transform transition-all flex flex-col max-h-[90vh]">
-      
+  <div id="studentModal"
+    class="fixed inset-0 bg-black bg-opacity-70 hidden z-[9999] flex items-center justify-center p-4">
+    <div
+      class="bg-[#1e293b] rounded-2xl max-w-2xl w-full border border-gray-700 shadow-2xl transform transition-all flex flex-col max-h-[90vh]">
+
       <div class="p-6 border-b border-gray-700 flex justify-between items-start bg-[#0f172a] rounded-t-2xl">
         <div>
           <h3 id="modalStudentName" class="text-2xl font-bold text-white mb-1">Student Name</h3>
@@ -1467,24 +1394,27 @@
       </div>
 
       <div class="p-6 space-y-6 overflow-y-auto">
-        
+
         <div>
           <h4 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-2">Professional Summary</h4>
-          <div id="modalSummary" class="text-gray-300 text-sm leading-relaxed bg-gray-800/50 p-3 rounded-lg border border-gray-700">
+          <div id="modalSummary"
+            class="text-gray-300 text-sm leading-relaxed bg-gray-800/50 p-3 rounded-lg border border-gray-700">
             --
           </div>
         </div>
 
         <div>
           <h4 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-2">Technical Skills</h4>
-          <div id="modalSkills" class="text-emerald-300 text-sm font-medium bg-emerald-900/20 p-3 rounded-lg border border-emerald-900/50">
+          <div id="modalSkills"
+            class="text-emerald-300 text-sm font-medium bg-emerald-900/20 p-3 rounded-lg border border-emerald-900/50">
             --
           </div>
         </div>
 
         <div>
           <h4 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-2">Projects</h4>
-          <div id="modalProjects" class="text-gray-300 text-sm leading-relaxed whitespace-pre-line bg-gray-800/50 p-3 rounded-lg border border-gray-700">
+          <div id="modalProjects"
+            class="text-gray-300 text-sm leading-relaxed whitespace-pre-line bg-gray-800/50 p-3 rounded-lg border border-gray-700">
             --
           </div>
         </div>
@@ -1492,11 +1422,13 @@
       </div>
 
       <div class="p-4 border-t border-gray-700 flex justify-end bg-[#0f172a] rounded-b-2xl">
-        <button onclick="closeStudentModal()" class="px-6 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition">
+        <button onclick="closeStudentModal()"
+          class="px-6 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition">
           Close
         </button>
       </div>
     </div>
   </div>
 </body>
+
 </html>

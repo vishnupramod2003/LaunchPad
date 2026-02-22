@@ -117,6 +117,7 @@ class PlacementDrive(models.Model):
     position = models.CharField(max_length=200)
     minimum_cgpa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
     job_description = models.TextField()
+    colleges = models.ManyToManyField('CollegePartner', blank=True, related_name='drives')
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='Pending')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
