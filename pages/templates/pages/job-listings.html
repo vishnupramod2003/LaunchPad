@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Listings - LaunchPad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    integrity="sha512-Fo3rlrZj/k7ujTnHg4CGR2D7kSs0v4LLanw2qksYuRlEzO+tcaEPQogQ0KaoGN26/zrn20ImR1DfuLWnOo7aBA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    :root {
+      --bg-primary: #0b1324;
+      --bg-secondary: #1e293b;
+      --bg-card: #1e293b;
+      --text-primary: #d1d5db;
+      --text-secondary: #94a3b8;
+      --accent-color: #10b981;
+      --accent-hover: #059669;
+      --border-color: #334155;
+      --reject-color: #ef4444;
+      --reject-hover: #dc2626;
+    }
+
+    .light-mode {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --bg-card: #ffffff;
+      --text-primary: #333333;
+      --text-secondary: #64748b;
+      --accent-color: #10b981;
+      --accent-hover: #059669;
+      --border-color: #d1d5db;
+      --reject-color: #ef4444;
+      --reject-hover: #dc2626;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .content {
+      flex: 1 0 auto;
+      display: flex;
+    }
+
+    footer {
+      flex-shrink: 0;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+
+    select {
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent-color);
+    }
+
+    /* Sidebar styles - Fixed positioning */
+    .sidebar {
+      width: 250px;
+      background-color: var(--bg-secondary);
+      transition: all 0.3s;
+      overflow-y: auto;
+      height: calc(100vh - 80px);
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar.collapsed {
+      width: 60px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar-menu li {
+      margin: 0;
+    }
+
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: all 0.3s;
+      border-left: 3px solid transparent;
+    }
+
+    .sidebar-menu a:hover {
+      background-color: rgba(16, 185, 129, 0.1);
+      color: var(--accent-color);
+      border-left: 3px solid var(--accent-color);
+    }
+
+    .sidebar-menu a.active {
+      background-color: rgba(16, 185, 129, 0.2);
+      color: var(--accent-color);
+      border-left: 3px solid var(--accent-color);
+    }
+
+    .sidebar-menu i {
+      width: 20px;
+      margin-right: 10px;
+      text-align: center;
+    }
+
+    .sidebar.collapsed .menu-text {
+      display: none;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .dashboard-header {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .notification-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      width: 320px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      display: none;
+    }
+
+    .notification-dropdown.active {
+      display: block;
+    }
+
+    .notification-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      font-weight: 600;
+    }
+
+    .notification-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color 0.2s;
+    }
+
+    .notification-item:hover {
+      background-color: var(--border-color);
+    }
+
+    .notification-item:last-child {
+      border-bottom: none;
+    }
+
+    .notification-footer {
+      padding: 12px 16px;
+      text-align: center;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .job-table {
+      width: 100%;
+      max-width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+
+    .job-table th,
+    .job-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .job-table th {
+      background-color: var(--bg-secondary);
+      font-weight: 600;
+    }
+
+    .job-table td a {
+      padding: 6px 12px;
+      border-radius: 4px;
+      text-decoration: none;
+      transition: background-color 0.2s;
+      cursor: pointer;
+    }
+
+    .job-table td a.approve {
+      background-color: var(--accent-color);
+      color: white;
+    }
+
+    .job-table td a.approve:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .job-table td a.reject {
+      background-color: var(--reject-color);
+      color: white;
+    }
+
+    .job-table td a.reject:hover {
+      background-color: var(--reject-hover);
+    }
+
+    .job-table td a.disabled {
+      background-color: #4b5563;
+      color: #9ca3af;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="dashboard-header flex justify-between items-center px-6 py-4">
+    <div class="flex items-center">
+      <button id="sidebarToggle" class="mr-4 text-gray-300">
+        <i class="fas fa-bars text-xl"></i>
+      </button>
+      <h2 class="text-xl font-semibold text-emerald-400">Job Listings</h2>
+    </div>
+
+    <div class="flex items-center space-x-6">
+      <div class="relative">
+        <button id="notificationToggle" class="relative p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
+          <i class="fas fa-bell text-gray-300 text-xl"></i>
+          <span
+            class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+        </button>
+
+        <!-- Notification Dropdown -->
+        <div class="notification-dropdown" id="notificationDropdown">
+          <div class="notification-header">
+            Notifications
+          </div>
+          <div class="notification-item">
+            <div class="font-medium">New job listing added</div>
+            <div class="text-sm text-gray-400">TechCorp Inc. - Software Engineer</div>
+            <div class="text-xs text-gray-500 mt-1">2 hours ago</div>
+          </div>
+          <div class="notification-item">
+            <div class="font-medium">Application submitted</div>
+            <div class="text-sm text-gray-400">John Doe applied to Google</div>
+            <div class="text-xs text-gray-500 mt-1">5 hours ago</div>
+          </div>
+          <div class="notification-item">
+            <div class="font-medium">Job listing rejected</div>
+            <div class="text-sm text-gray-400">Microsoft - Mechanical Engineer</div>
+            <div class="text-xs text-gray-500 mt-1">1 day ago</div>
+          </div>
+          <div class="notification-footer">
+            <a href="#" class="text-emerald-400 hover:text-emerald-300 text-sm font-medium">View All Notifications</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative">
+        <button id="themeToggle" class="p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
+          <i class="fas fa-moon text-gray-300"></i>
+        </button>
+      </div>
+
+      <div class="relative">
+        <form action="{% url 'logout' %}" method="POST" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="p-2 block rounded-lg bg-gray-700 hover:bg-red-500 transition" title="Logout">
+            <i class="fas fa-sign-out-alt text-gray-300"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+    <!-- Sidebar - Fixed -->
+    <aside id="sidebar" class="sidebar">
+      <ul class="sidebar-menu">
+        <li>
+          <a href="{% url 'tpc-admin' %}">
+            <i class="fas fa-home"></i>
+            <span class="menu-text">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'placement-applications' %}">
+            <i class="fas fa-file-alt"></i>
+            <span class="menu-text">Applications</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'job-listings' %}" class="active">
+            <i class="fas fa-briefcase"></i>
+            <span class="menu-text">Job Listings</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'manage-students' %}">
+            <i class="fas fa-users"></i>
+            <span class="menu-text">Student Data</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'lab-management' %}">
+            <i class="fas fa-flask"></i>
+            <span class="menu-text">Lab Management</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'poster_generation' %}">
+            <i class="fas fa-image"></i>
+            <span class="menu-text">Poster Generation</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'statistics' %}">
+            <i class="fas fa-chart-pie"></i>
+            <span class="menu-text">Statistics</span>
+          </a>
+        </li>
+        <li>
+          <a href="#">
+            <i class="fas fa-cog"></i>
+            <span class="menu-text">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <section class="py-8">
+        <h2 class="text-3xl font-bold text-white mb-6">Job Listings</h2>
+        <div class="card p-6 rounded-2xl border">
+          <table class="job-table">
+            <thead>
+              <tr>
+                <th>Drive Name</th>
+                <th>Position</th>
+                <th>Company</th>
+                <th>Date</th>
+                <th>Min CGPA</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for drive in drives %}
+              <tr>
+                <td>{{ drive.drive_name }}</td>
+                <td>{{ drive.position }}</td>
+                <td>{{ drive.user.username }}</td>
+                <td>{{ drive.drive_date }}</td>
+                <td>{{ drive.minimum_cgpa }}</td>
+                <td>
+                  <span class="px-2 py-1 rounded-full text-xs 
+                    {% if drive.status == 'Approved' %}bg-green-500/20 text-green-400
+                    {% elif drive.status == 'Rejected' %}bg-red-500/20 text-red-400
+                    {% else %}bg-yellow-500/20 text-yellow-400{% endif %}">
+                    {{ drive.status }}
+                  </span>
+                </td>
+                <td>
+                  {% if drive.status == 'Pending' %}
+                  <form method="POST" action="{% url 'approve-drive' drive.id %}" class="inline-flex">
+                    {% csrf_token %}
+                    <button type="submit" name="action" value="approve"
+                      class="approve mr-2 px-3 py-1 bg-emerald-500 text-white rounded hover:bg-emerald-600 transition">Approve</button>
+                    <button type="submit" name="action" value="reject"
+                      class="reject px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition">Reject</button>
+                  </form>
+                  {% else %}
+                  <span class="text-gray-500 text-sm">No actions</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="7" class="text-center py-4 text-gray-500">No job listings found.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="py-10 bg-[#0b1324] text-center text-gray-300 text-sm">
+    © 2025 LaunchPad. All Rights Reserved.
+  </footer>
+
+  <script>
+    let isLightMode = false;
+    let sidebarCollapsed = false;
+
+    const themeToggle = document.getElementById('themeToggle');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('sidebar');
+    const notificationToggle = document.getElementById('notificationToggle');
+    const notificationDropdown = document.getElementById('notificationDropdown');
+    const jobTable = document.querySelector('.job-table');
+
+    // Theme toggle functionality
+    themeToggle.addEventListener('click', () => {
+      isLightMode = !isLightMode;
+      document.body.classList.toggle('light-mode', isLightMode);
+      if (isLightMode) {
+        themeToggle.innerHTML = '<i class="fas fa-sun text-gray-300"></i>';
+      } else {
+        themeToggle.innerHTML = '<i class="fas fa-moon text-gray-300"></i>';
+      }
+    });
+
+    // Sidebar toggle functionality
+    sidebarToggle.addEventListener('click', () => {
+      sidebarCollapsed = !sidebarCollapsed;
+      sidebar.classList.toggle('collapsed', sidebarCollapsed);
+    });
+
+    // Notification toggle functionality
+    notificationToggle.addEventListener('click', () => {
+      notificationDropdown.classList.toggle('active');
+    });
+
+    // Close notification dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
+        notificationDropdown.classList.remove('active');
+      }
+    });
+
+    // Handle job actions
+    jobTable.addEventListener('click', (e) => {
+      const actionLink = e.target.closest('a[data-action]');
+      if (!actionLink) return;
+
+      const row = actionLink.closest('tr');
+      const statusCell = row.querySelector('td:nth-child(5)');
+      const actionButtons = row.querySelectorAll('td:last-child a');
+
+      if (actionLink.classList.contains('disabled')) return;
+
+      const action = actionLink.getAttribute('data-action');
+      switch (action) {
+        case 'approve':
+          if (confirm('Approve this job listing for eligible students?')) {
+            statusCell.textContent = 'Approved';
+            // Simulate notification to eligible students
+            console.log('Notifying eligible students about: ' + row.querySelector('td:first-child').textContent);
+          }
+          break;
+        case 'reject':
+          if (confirm('Are you sure you want to reject this job listing?')) {
+            statusCell.textContent = 'Rejected';
+            row.querySelector('td:last-child').innerHTML = '';
+          }
+          break;
+      }
+
+      if (action === 'approve' || action === 'reject') {
+        actionButtons.forEach(button => {
+          button.classList.add('disabled');
+        });
+        row.dataset.status = statusCell.textContent.toLowerCase();
+      }
+    });
+  </script>
+</body>
+
+</html>

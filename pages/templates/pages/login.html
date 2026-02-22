@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - LaunchPad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../../static/pages/styles.css">
+</head>
+<body>
+  <header class="flex justify-between items-center px-8 py-4 bg-transparent">
+    <h1 class="text-2xl font-bold text-emerald-400">LaunchPad</h1>
+    <nav class="space-x-6 text-gray-300">
+      <a href="{% url 'landing'}" class="hover:text-emerald-400 transition">Home</a>
+      <a href="{% url 'landing'}#features" class="hover:text-emerald-400 transition">Features</a>
+      <a href="{% url 'landing'}#about" class="hover:text-emerald-400 transition">About</a>
+      <a href="{% url 'landing'}#contact" class="hover:text-emerald-400 transition">Contact</a>
+    </nav>
+    <div class="flex items-center space-x-4">
+      <button id="theme-toggle" class="px-3 py-1 rounded-lg text-emerald-400 hover:text-white transition">🌙</button>
+    </div>
+  </header>
+
+  <section class="auth-section flex justify-center items-center min-h-screen">
+  <div class="card p-8 rounded-2xl shadow-lg w-full max-w-md">
+    <h1 class="text-3xl font-bold text-emerald-400 mb-6 text-center">Login</h1>
+    
+    <form class="space-y-6" method="POST">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="p-4 mb-4 text-sm rounded-lg bg-red-100 text-red-800" role="alert">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+      
+      {{ form.as_p }}
+
+      <button type="submit" class="w-full btn-primary px-6 py-3 rounded-lg text-lg font-semibold shadow-md transition">Login</button>
+    </form>
+    
+    <p class="text-center mt-4">Don't have an account? <a href="{% url 'register' %}" class="text-emerald-400">Sign Up</a></p>
+  </div>
+</section>
+
+  <footer class="py-10 bg-[#0b1324] text-center text-gray-300 text-sm">
+    © 2025 LaunchPad. All Rights Reserved.
+  </footer>
+  <script src="../../static/pages/theme-toggle.js"></script>
+</body>
+</html>

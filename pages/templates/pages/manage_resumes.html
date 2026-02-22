@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Resumes - LaunchPad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --accent-color: #0d9488;
+            --accent-hover: #059669;
+            --border-color: #334155;
+        }
+
+        .light-mode {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-color: #0d9488;
+            --accent-hover: #059669;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .file-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            user-select: none;
+        }
+
+        .file-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(13, 148, 136, 0.2);
+            border-color: var(--accent-color);
+        }
+
+        .file-card.selected {
+            background-color: rgba(13, 148, 136, 0.15);
+            border-color: var(--accent-color);
+        }
+
+        .context-menu {
+            position: fixed;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            min-width: 200px;
+            padding: 4px 0;
+            display: none;
+        }
+
+        .context-menu.active {
+            display: block;
+        }
+
+        .context-menu-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-primary);
+            transition: all 0.15s ease;
+        }
+
+        .context-menu-item:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .context-menu-item.danger:hover {
+            background-color: #dc2626;
+        }
+
+        .context-menu-divider {
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 4px 0;
+        }
+
+        .pdf-icon {
+            font-size: 4rem;
+            color: #dc2626;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .breadcrumb a {
+            color: var(--accent-color);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--accent-hover);
+        }
+
+        .toolbar {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .toolbar-btn {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+        }
+
+        .toolbar-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .toolbar-btn.secondary {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .toolbar-btn.secondary:hover {
+            background-color: var(--bg-primary);
+            border-color: var(--accent-color);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container mx-auto px-6 py-8">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-3xl font-bold text-emerald-400 mb-2">Manage Resumes</h1>
+                <div class="breadcrumb">
+                    <a href="{% url 'student-dashboard' %}">Dashboard</a>
+                    <span>/</span>
+                    <span>Resumes</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="{% url 'student-dashboard' %}"
+                    class="p-3 rounded-lg bg-gray-700 hover:bg-emerald-500 transition flex items-center gap-2">
+                    <i class="fas fa-arrow-left text-gray-300"></i>
+                    <span class="text-gray-300 text-sm">Go Back</span>
+                </a>
+                <button id="themeToggle" class="p-3 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
+                    <i class="fas fa-moon text-gray-300"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="flex gap-3 flex-wrap">
+                <button class="toolbar-btn" id="uploadBtn">
+                    <i class="fas fa-upload"></i>
+                    Upload Resume
+                </button>
+                <button class="toolbar-btn secondary" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+                <button class="toolbar-btn secondary" id="selectAllBtn">
+                    <i class="fas fa-check-square"></i>
+                    Select All
+                </button>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-sm text-gray-400" id="fileCount">0 files</span>
+            </div>
+        </div>
+
+        <!-- File Grid -->
+        <div id="fileGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+            <!-- Files will be dynamically loaded here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="text-center py-16 hidden">
+            <i class="fas fa-file-pdf text-6xl text-gray-600 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-400 mb-2">No resumes yet</h3>
+            <p class="text-gray-500 mb-6">Upload your first resume to get started</p>
+            <button class="toolbar-btn" onclick="document.getElementById('uploadBtn').click()">
+                <i class="fas fa-upload"></i>
+                Upload Resume
+            </button>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div id="contextMenu" class="context-menu">
+        <div class="context-menu-item" data-action="open">
+            <i class="fas fa-folder-open"></i>
+            <span>Open</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" data-action="cut">
+            <i class="fas fa-cut"></i>
+            <span>Cut</span>
+        </div>
+        <div class="context-menu-item" data-action="copy">
+            <i class="fas fa-copy"></i>
+            <span>Copy</span>
+        </div>
+        <div class="context-menu-item" data-action="paste">
+            <i class="fas fa-paste"></i>
+            <span>Paste</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" data-action="share">
+            <i class="fas fa-share-alt"></i>
+            <span>Share</span>
+        </div>
+        <div class="context-menu-item danger" data-action="delete">
+            <i class="fas fa-trash"></i>
+            <span>Delete</span>
+        </div>
+    </div>
+
+    <!-- Hidden file input for uploads -->
+    <input type="file" id="fileInput" accept=".pdf" multiple style="display: none;">
+
+    <script>
+        // Sample resume data (in real app, this would come from backend)
+        let resumes = [
+            { id: 1, name: 'Resume_John_Doe_2024.pdf', uploadDate: '2024-12-10', size: '245 KB', url: '#' },
+            { id: 2, name: 'Resume_Software_Engineer.pdf', uploadDate: '2024-12-08', size: '189 KB', url: '#' },
+            { id: 3, name: 'Resume_Updated_Dec2024.pdf', uploadDate: '2024-12-15', size: '312 KB', url: '#' },
+            { id: 4, name: 'Resume_Frontend_Developer.pdf', uploadDate: '2024-11-28', size: '198 KB', url: '#' },
+        ];
+
+        let clipboard = null; // For cut/copy operations
+        let clipboardAction = null; // 'cut' or 'copy'
+        let selectedFiles = new Set();
+        let currentContextTarget = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            renderFiles();
+            updateFileCount();
+
+            // Theme toggle
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+            // Check for saved theme
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                document.getElementById('themeToggle').querySelector('i').classList.replace('fa-moon', 'fa-sun');
+            }
+        });
+
+        // Render files
+        function renderFiles() {
+            const fileGrid = document.getElementById('fileGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (resumes.length === 0) {
+                fileGrid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            fileGrid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            fileGrid.innerHTML = resumes.map(file => `
+        <div class="file-card" data-file-id="${file.id}" onclick="handleFileClick(event, ${file.id})" oncontextmenu="handleRightClick(event, ${file.id})">
+          <div class="flex flex-col items-center text-center">
+            <i class="fas fa-file-pdf pdf-icon mb-3"></i>
+            <p class="text-sm font-medium text-gray-300 break-words w-full">${file.name}</p>
+            <p class="text-xs text-gray-500 mt-2">${file.size}</p>
+            <p class="text-xs text-gray-600 mt-1">${file.uploadDate}</p>
+          </div>
+        </div>
+      `).join('');
+        }
+
+        // Handle left click
+        function handleFileClick(event, fileId) {
+            event.preventDefault();
+
+            if (event.ctrlKey || event.metaKey) {
+                // Multi-select with Ctrl/Cmd
+                toggleFileSelection(fileId);
+            } else {
+                // Single click - open file
+                clearSelection();
+                openFile(fileId);
+            }
+        }
+
+        // Handle right click
+        function handleRightClick(event, fileId) {
+            event.preventDefault();
+
+            currentContextTarget = fileId;
+
+            // Select the file if not already selected
+            if (!selectedFiles.has(fileId)) {
+                clearSelection();
+                toggleFileSelection(fileId);
+            }
+
+            showContextMenu(event.clientX, event.clientY);
+        }
+
+        // Show context menu
+        function showContextMenu(x, y) {
+            const contextMenu = document.getElementById('contextMenu');
+            contextMenu.style.left = x + 'px';
+            contextMenu.style.top = y + 'px';
+            contextMenu.classList.add('active');
+        }
+
+        // Hide context menu
+        function hideContextMenu() {
+            document.getElementById('contextMenu').classList.remove('active');
+        }
+
+        // Click outside to close context menu
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.context-menu')) {
+                hideContextMenu();
+            }
+        });
+
+        // Context menu actions
+        document.querySelectorAll('.context-menu-item').forEach(item => {
+            item.addEventListener('click', function () {
+                const action = this.dataset.action;
+                handleContextAction(action);
+                hideContextMenu();
+            });
+        });
+
+        // Handle context menu actions
+        function handleContextAction(action) {
+            const selectedIds = Array.from(selectedFiles);
+
+            switch (action) {
+                case 'open':
+                    if (currentContextTarget) {
+                        openFile(currentContextTarget);
+                    }
+                    break;
+
+                case 'cut':
+                    clipboard = selectedIds;
+                    clipboardAction = 'cut';
+                    showNotification('Cut ' + selectedIds.length + ' file(s)');
+                    break;
+
+                case 'copy':
+                    clipboard = selectedIds;
+                    clipboardAction = 'copy';
+                    showNotification('Copied ' + selectedIds.length + ' file(s)');
+                    break;
+
+                case 'paste':
+                    if (clipboard && clipboard.length > 0) {
+                        pasteFiles();
+                    } else {
+                        showNotification('Nothing to paste', 'warning');
+                    }
+                    break;
+
+                case 'share':
+                    shareFiles(selectedIds);
+                    break;
+
+                case 'delete':
+                    deleteFiles(selectedIds);
+                    break;
+            }
+        }
+
+        // Open file in new tab
+        function openFile(fileId) {
+            const file = resumes.find(f => f.id === fileId);
+            if (file) {
+                // In real app, this would open the actual PDF
+                // For demo, we'll simulate opening
+                showNotification('Opening ' + file.name);
+                // window.open(file.url, '_blank');
+
+                // Simulate PDF viewer
+                alert('Opening PDF: ' + file.name + '\n\nIn a real application, this would open the PDF in a viewer.');
+            }
+        }
+
+        // Toggle file selection
+        function toggleFileSelection(fileId) {
+            const fileCard = document.querySelector(`[data-file-id="${fileId}"]`);
+
+            if (selectedFiles.has(fileId)) {
+                selectedFiles.delete(fileId);
+                fileCard.classList.remove('selected');
+            } else {
+                selectedFiles.add(fileId);
+                fileCard.classList.add('selected');
+            }
+
+            updateFileCount();
+        }
+
+        // Clear selection
+        function clearSelection() {
+            selectedFiles.clear();
+            document.querySelectorAll('.file-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            updateFileCount();
+        }
+
+        // Paste files
+        function pasteFiles() {
+            if (clipboardAction === 'copy') {
+                // Duplicate files
+                clipboard.forEach(fileId => {
+                    const file = resumes.find(f => f.id === fileId);
+                    if (file) {
+                        const newFile = {
+                            ...file,
+                            id: Date.now() + Math.random(),
+                            name: file.name.replace('.pdf', '_copy.pdf')
+                        };
+                        resumes.push(newFile);
+                    }
+                });
+                showNotification('Pasted ' + clipboard.length + ' file(s)');
+            } else if (clipboardAction === 'cut') {
+                // In a real file system, this would move files
+                showNotification('Files moved (simulated)');
+                clipboard = null;
+                clipboardAction = null;
+            }
+
+            renderFiles();
+            updateFileCount();
+        }
+
+        // Share files
+        function shareFiles(fileIds) {
+            const fileNames = fileIds.map(id => {
+                const file = resumes.find(f => f.id === id);
+                return file ? file.name : '';
+            }).filter(n => n).join(', ');
+
+            showNotification('Sharing: ' + fileNames);
+
+            // In real app, implement actual sharing (email, link, etc.)
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Resume Files',
+                    text: 'Check out these resumes: ' + fileNames,
+                }).catch(err => console.log('Share failed:', err));
+            } else {
+                alert('Share functionality:\n\n' + fileNames + '\n\nIn a real app, this would allow sharing via email, link, etc.');
+            }
+        }
+
+        // Delete files
+        function deleteFiles(fileIds) {
+            if (confirm('Are you sure you want to delete ' + fileIds.length + ' file(s)?')) {
+                resumes = resumes.filter(file => !fileIds.includes(file.id));
+                clearSelection();
+                renderFiles();
+                updateFileCount();
+                showNotification('Deleted ' + fileIds.length + ' file(s)', 'success');
+            }
+        }
+
+        // Update file count
+        function updateFileCount() {
+            const count = selectedFiles.size > 0
+                ? `${selectedFiles.size} of ${resumes.length} selected`
+                : `${resumes.length} file${resumes.length !== 1 ? 's' : ''}`;
+            document.getElementById('fileCount').textContent = count;
+        }
+
+        // Upload button
+        document.getElementById('uploadBtn').addEventListener('click', function () {
+            document.getElementById('fileInput').click();
+        });
+
+        // File input change
+        document.getElementById('fileInput').addEventListener('change', function (e) {
+            const files = Array.from(e.target.files);
+
+            files.forEach(file => {
+                const newResume = {
+                    id: Date.now() + Math.random(),
+                    name: file.name,
+                    uploadDate: new Date().toISOString().split('T')[0],
+                    size: formatFileSize(file.size),
+                    url: URL.createObjectURL(file)
+                };
+                resumes.push(newResume);
+            });
+
+            renderFiles();
+            updateFileCount();
+            showNotification('Uploaded ' + files.length + ' file(s)', 'success');
+
+            // Reset input
+            e.target.value = '';
+        });
+
+        // Refresh button
+        document.getElementById('refreshBtn').addEventListener('click', function () {
+            renderFiles();
+            showNotification('Refreshed', 'success');
+        });
+
+        // Select all button
+        document.getElementById('selectAllBtn').addEventListener('click', function () {
+            if (selectedFiles.size === resumes.length) {
+                clearSelection();
+            } else {
+                resumes.forEach(file => {
+                    selectedFiles.add(file.id);
+                    const fileCard = document.querySelector(`[data-file-id="${file.id}"]`);
+                    if (fileCard) fileCard.classList.add('selected');
+                });
+                updateFileCount();
+            }
+        });
+
+        // Theme toggle
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeToggle').querySelector('i');
+
+            if (body.classList.contains('light-mode')) {
+                body.classList.remove('light-mode');
+                icon.classList.replace('fa-sun', 'fa-moon');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.add('light-mode');
+                icon.classList.replace('fa-moon', 'fa-sun');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Utility: Format file size
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            // Simple alert for now, can be replaced with toast notifications
+            console.log(`[${type.toUpperCase()}] ${message}`);
+
+            // You can implement a toast notification system here
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: var(--accent-color);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        z-index: 9999;
+        animation: slideIn 0.3s ease;
+      `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function (e) {
+            // Ctrl/Cmd + A - Select all
+            if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
+                e.preventDefault();
+                document.getElementById('selectAllBtn').click();
+            }
+
+            // Delete key
+            if (e.key === 'Delete' && selectedFiles.size > 0) {
+                deleteFiles(Array.from(selectedFiles));
+            }
+
+            // Ctrl/Cmd + C - Copy
+            if ((e.ctrlKey || e.metaKey) && e.key === 'c' && selectedFiles.size > 0) {
+                handleContextAction('copy');
+            }
+
+            // Ctrl/Cmd + X - Cut
+            if ((e.ctrlKey || e.metaKey) && e.key === 'x' && selectedFiles.size > 0) {
+                handleContextAction('cut');
+            }
+
+            // Ctrl/Cmd + V - Paste
+            if ((e.ctrlKey || e.metaKey) && e.key === 'v') {
+                handleContextAction('paste');
+            }
+        });
+    </script>
+
+    <style>
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+    </style>
+</body>
+
+</html>

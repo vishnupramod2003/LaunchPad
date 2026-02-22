@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaunchPad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Shared variables from your other pages */
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #e2e8f0;
+            --accent-color: #0d9488;
+        }
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <nav class="bg-[#1e293b] border-b border-gray-700 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <a href="/" class="text-2xl font-bold text-emerald-400">LaunchPad</a>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="{% url 'student-dashboard' %}" class="text-gray-400 hover:text-white transition text-sm">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <main class="flex-grow">
+        {% if messages %}
+            <div class="max-w-4xl mx-auto mt-4 px-4">
+                {% for message in messages %}
+                    <div class="p-4 rounded-lg mb-4 
+                        {% if message.tags == 'success' %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/50
+                        {% elif message.tags == 'error' %}bg-red-500/20 text-red-400 border border-red-500/50
+                        {% else %}bg-blue-500/20 text-blue-400{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="bg-[#0b1324] text-center text-gray-400 text-sm py-6 border-t border-gray-800">
+        &copy; 2025 LaunchPad. All Rights Reserved.
+    </footer>
+
+</body>
+</html>

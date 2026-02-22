@@ -1,0 +1,58 @@
+from django.urls import path, include
+from . import views
+from . import api_views # Import API views
+from django.contrib.auth import views as auth_views
+from .forms import StudentAuthenticationForm
+
+urlpatterns = [
+    path('', views.landing_redirect_view, name='landing'),
+    path('college-partner/', views.college_partner_view, name='college-partner'),
+    path('college-request/', views.college_request_view, name='college-request'),
+    path('company-request/', views.company_request_view, name='company-request'),
+    path('company8/', views.company8_view, name='company8'),
+    path('job-listings/', views.job_listings_view, name='job-listings'),
+    path('lab-management/', views.lab_management_view, name='lab-management'),
+    #path('login/', auth_views.LoginView.as_view(template_name='pages/login.html'), name='login'),
+    path('logout/', views.logout_view, name='logout'), # Use your custom view from views.py
+    path('manage-students/', views.manage_students_view, name='manage-students'),
+    path('placement-applications/', views.placement_applications_view, name='placement-applications'),
+    path('student-dashboard/', views.student_dashboard_view, name='student-dashboard'),
+    
+    # Student Management Pages
+    path('manage-resumes/', views.manage_resumes_view, name='manage-resumes'),
+    path('manage-documents/', views.manage_documents_view, name='manage-documents'),
+    path('manage-certifications/', views.manage_certifications_view, name='manage-certifications'),
+    path('manage-gradecards/', views.manage_gradecards_view, name='manage-gradecards'),
+    
+    path('tpc-admin/', views.tpc_admin_view, name='tpc-admin'),
+    
+    # Statistics and Poster Generation
+    path('poster-generation/', views.poster_generation_view, name='poster_generation'),
+    path('statistics/', views.statistics_view, name='statistics'),
+    
+    # Custom login view with role-based redirection
+    path('login/', views.custom_login_view, name='login'),
+    path('register/', views.register_view, name='register'),
+    
+    # Recruitment Drive Approval
+    path('approve-drive/<int:drive_id>/', views.approve_drive_view, name='approve-drive'),
+    
+    # Lab Management API endpoints
+    path('api/labs/', views.get_all_labs_api, name='api-all-labs'),
+    path('api/lab-schedule/', views.get_lab_schedule_api, name='api-lab-schedule'),
+    path('api/book-slot/', views.book_lab_slot_api, name='api-book-slot'),
+    path('api/booking-details/', views.get_booking_details_api, name='api-booking-details'),
+    path('apply/<int:drive_id>/', views.apply_to_drive_view, name='apply_to_drive'),
+    path('application/<int:app_id>/update/<str:status>/', views.update_application_status, name='update_application_status'),
+    path('resume-builder/', views.resume_builder_view, name='resume-builder'),
+    path('download-resume/<int:student_id>/', views.generate_resume_pdf, name='download-resume'),
+    path('download-resume/<int:student_id>/', views.generate_resume_pdf, name='download-resume'),
+    
+    # --- Flutter App API V1 ---
+    path('api/v1/login/', api_views.LoginAPIView.as_view(), name='api-login'),
+    path('api/v1/dashboard/', api_views.StudentDashboardAPI.as_view(), name='api-dashboard'),
+    path('api/v1/apply/<int:drive_id>/', api_views.ApplyDriveAPI.as_view(), name='api-apply'),
+    path('api/v1/my-applications/', api_views.MyApplicationsAPI.as_view(), name='api-my-applications'),
+    path('api/v1/resume/', api_views.ResumeAPI.as_view(), name='api-resume'),
+
+]

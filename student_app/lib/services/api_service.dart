@@ -1,0 +1,139 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+class ApiService {
+  // For Android Emulator, use 10.0.2.2. For valid physical device, use your IP.
+  static const String baseUrl = 'http://127.0.0.1:8000/api/v1'; 
+
+  static Future<Map<String, dynamic>> login(String username, String password) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/login/'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'username': username, 'password': password}),
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('token', data['token']);
+      await prefs.setInt('user_id', data['user_id']);
+      await prefs.setString('username', data['username']);
+      return data;
+    } else {
+      throw Exception('Login Failed: ${response.body}');
+    }
+  }
+
+  static Future<List<dynamic>> getDashboardDrives() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+    print('DEBUG: Sending Token: $token'); // Debug Log
+
+    final response = await http.get(
+      Uri.parse('$baseUrl/dashboard/'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Token $token',
+      },
+    );
+
+    print('DEBUG: Dashboard Response: ${response.statusCode}');
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else if (response.statusCode == 401) {
+      throw Exception('Unauthorized: Please log in again');
+    } else {
+      throw Exception('Failed to load drives: ${response.body}');
+    }
+  }
+
+  static Future<void> applyToDrive(int driveId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+
+    final response = await http.post(
+      Uri.parse('$baseUrl/apply/$driveId/'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Token $token',
+      },
+    );
+
+    if (response.statusCode == 401) {
+        throw Exception('Unauthorized: Please log in again');
+    }
+
+    if (response.statusCode != 201) {
+      throw Exception('Failed to apply: ${response.body}');
+    }
+  }
+
+  static Future<List<dynamic>> getMyApplications() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+    
+    final response = await http.get(
+      Uri.parse('$baseUrl/my-applications/'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Token $token',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else if (response.statusCode == 401) {
+      throw Exception('Unauthorized: Please log in again');
+    } else {
+      throw Exception('Failed to load applications: ${response.body}');
+    }
+  }
+
+  static Future<Map<String, dynamic>> getResume() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+    print('DEBUG: Fetching Resume with Token: $token'); // Debug Log
+    
+    final response = await http.get(
+      Uri.parse('$baseUrl/resume/'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Token $token',
+      },
+    );
+
+    print('DEBUG: Resume Response: ${response.statusCode}');
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else if (response.statusCode == 401) {
+      throw Exception('Unauthorized: Please log in again');
+    } else {
+      throw Exception('Failed to load resume: ${response.body}');
+    }
+  }
+
+  static Future<void> updateResume(Map<String, dynamic> data) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+    
+    final response = await http.put(
+      Uri.parse('$baseUrl/resume/'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(data),
+    );
+
+    if (response.statusCode == 401) {
+        throw Exception('Unauthorized: Please log in again');
+    }
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to update resume: ${response.body}');
+    }
+  }
+}

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pending Applications - LaunchPad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    integrity="sha512-Fo3rlrZj/k7ujTnHg4CGR2D7kSs0v4LLanw2qksYuRlEzO+tcaEPQogQ0KaoGN26/zrn20ImR1DfuLWnOo7aBA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    :root {
+      --bg-primary: #0b1324;
+      --bg-secondary: #1e293b;
+      --bg-card: #1e293b;
+      --text-primary: #d1d5db;
+      --text-secondary: #94a3b8;
+      --accent-color: #10b981;
+      --accent-hover: #059669;
+      --border-color: #334155;
+      --reject-color: #ef4444;
+      --reject-hover: #dc2626;
+    }
+
+    .light-mode {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --bg-card: #ffffff;
+      --text-primary: #333333;
+      --text-secondary: #64748b;
+      --accent-color: #10b981;
+      --accent-hover: #059669;
+      --border-color: #d1d5db;
+      --reject-color: #ef4444;
+      --reject-hover: #dc2626;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    /* Layout Structure from tpc-admin */
+    .layout-container {
+      display: flex;
+      flex: 1;
+      margin-top: 80px;
+      margin-bottom: 60px;
+      height: calc(100vh - 140px);
+    }
+
+    .content {
+      flex: 1 0 auto;
+      display: flex;
+      height: 100%;
+    }
+
+    footer {
+      flex-shrink: 0;
+      height: 60px;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      transition: margin-left 0.3s;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border-color: var(--border-color);
+      color: var(--text-primary);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    select {
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent-color);
+    }
+
+    /* Sidebar styles - Fixed positioning */
+    .sidebar {
+      width: 250px;
+      background-color: var(--bg-secondary);
+      transition: all 0.3s;
+      overflow-y: auto;
+      height: 100%;
+      position: fixed;
+      left: 0;
+      top: 80px;
+      bottom: 60px;
+      z-index: 10;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar.collapsed {
+      width: 60px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar-menu li {
+      margin: 0;
+    }
+
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: all 0.3s;
+      border-left: 3px solid transparent;
+    }
+
+    .sidebar-menu a:hover {
+      background-color: rgba(16, 185, 129, 0.1);
+      color: var(--accent-color);
+      border-left: 3px solid var(--accent-color);
+    }
+
+    .sidebar-menu a.active {
+      background-color: rgba(16, 185, 129, 0.2);
+      color: var(--accent-color);
+      border-left: 3px solid var(--accent-color);
+    }
+
+    .sidebar-menu i {
+      width: 20px;
+      margin-right: 10px;
+      text-align: center;
+    }
+
+    .sidebar.collapsed .menu-text {
+      display: none;
+    }
+
+    /* Main content - Scrollable */
+    .main-content {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      margin-left: 250px;
+      transition: margin-left 0.3s;
+      height: 100%;
+    }
+
+    .main-content.sidebar-collapsed {
+      margin-left: 60px;
+    }
+
+    .dashboard-header {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      height: 80px;
+    }
+
+    /* Notification dropdown */
+    .notification-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      width: 320px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      display: none;
+    }
+
+    .notification-dropdown.active {
+      display: block;
+    }
+
+    .notification-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      font-weight: 600;
+    }
+
+    .notification-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color 0.2s;
+    }
+
+    .notification-item:hover {
+      background-color: var(--border-color);
+    }
+
+    .notification-item:last-child {
+      border-bottom: none;
+    }
+
+    .notification-footer {
+      padding: 12px 16px;
+      text-align: center;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* Flash Message Styles */
+    .flash-messages-container {
+      position: fixed;
+      top: 80px;
+      left: 250px;
+      right: 0;
+      z-index: 25;
+      transition: left 0.3s;
+      padding: 20px;
+      pointer-events: none;
+    }
+
+    .flash-messages-container.sidebar-collapsed {
+      left: 60px;
+    }
+
+    .flash-message {
+      pointer-events: auto;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Application Table Styles */
+    .application-table {
+      width: 100%;
+      max-width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+
+    .application-table th,
+    .application-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .application-table th {
+      background-color: var(--bg-secondary);
+      font-weight: 600;
+    }
+
+    .application-table td a {
+      padding: 6px 12px;
+      border-radius: 4px;
+      text-decoration: none;
+      transition: background-color 0.2s;
+      cursor: pointer;
+    }
+
+    .application-table td a.view {
+      background-color: #3b82f6;
+      color: white;
+    }
+
+    .application-table td a.view:hover {
+      background-color: #2563eb;
+    }
+
+    .application-table td a.review {
+      background-color: #f59e0b;
+      color: white;
+    }
+
+    .application-table td a.review:hover {
+      background-color: #d97706;
+    }
+
+    .application-table td a.approve {
+      background-color: var(--accent-color);
+      color: white;
+    }
+
+    .application-table td a.approve:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .application-table td a.reject {
+      background-color: var(--reject-color);
+      color: white;
+    }
+
+    .application-table td a.reject:hover {
+      background-color: var(--reject-hover);
+    }
+
+    .application-table td a.disabled {
+      background-color: #4b5563;
+      color: #9ca3af;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="dashboard-header flex justify-between items-center px-6 py-4">
+    <div class="flex items-center">
+      <button id="sidebarToggle" class="mr-4 text-gray-300 hover:text-emerald-400 transition">
+        <i class="fas fa-bars text-xl"></i>
+      </button>
+      <h2 class="text-xl font-semibold text-emerald-400">LaunchPad Admin</h2>
+    </div>
+
+    <div class="flex items-center space-x-6">
+      <div class="relative">
+        <button id="notificationToggle" class="relative p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
+          <i class="fas fa-bell text-gray-300 text-xl"></i>
+          <span
+            class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+        </button>
+
+        <!-- Notification Dropdown -->
+        <div class="notification-dropdown" id="notificationDropdown">
+          <div class="notification-header">
+            Notifications
+          </div>
+          <div class="notification-item">
+            <div class="font-medium">New application submitted</div>
+            <div class="text-sm text-gray-400">Student: John Doe - Company: TechCorp Inc.</div>
+            <div class="text-xs text-gray-500 mt-1">2 hours ago</div>
+          </div>
+          <div class="notification-item">
+            <div class="font-medium">Company registration approved</div>
+            <div class="text-sm text-gray-400">TechCorp Inc. has been verified</div>
+            <div class="text-xs text-gray-500 mt-1">5 hours ago</div>
+          </div>
+          <div class="notification-item">
+            <div class="font-medium">Placement drive scheduled</div>
+            <div class="text-sm text-gray-400">Google campus drive on Dec 15</div>
+            <div class="text-xs text-gray-500 mt-1">1 day ago</div>
+          </div>
+          <div class="notification-footer">
+            <a href="#" class="text-emerald-400 hover:text-emerald-300 text-sm font-medium">View All Notifications</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative">
+        <button id="themeToggle" class="p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
+          <i class="fas fa-moon text-gray-300"></i>
+        </button>
+      </div>
+
+      <div class="relative">
+        <form action="{% url 'logout' %}" method="POST" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="p-2 block rounded-lg bg-gray-700 hover:bg-red-500 transition" title="Logout">
+            <i class="fas fa-sign-out-alt text-gray-300"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <!-- Flash Messages Container -->
+  <div id="flash-messages-container" class="flash-messages-container">
+    {% if messages %}
+    {% for message in messages %}
+    <div class="flash-message p-4 mb-4 text-sm rounded-lg 
+          {% if message.tags == 'success' %} bg-emerald-100 text-emerald-800 
+          {% elif message.tags == 'error' %} bg-red-100 text-red-800 
+          {% elif message.tags == 'warning' %} bg-yellow-100 text-yellow-800
+          {% else %} bg-blue-100 text-blue-800 {% endif %}" role="alert">
+      {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+
+  <!-- Layout Container -->
+  <div class="layout-container">
+    <!-- Sidebar - Fixed -->
+    <aside id="sidebar" class="sidebar">
+      <ul class="sidebar-menu">
+        <li>
+          <a href="{% url 'tpc-admin' %}">
+            <i class="fas fa-home"></i>
+            <span class="menu-text">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'placement-applications' %}" class="active">
+            <i class="fas fa-file-alt"></i>
+            <span class="menu-text">Applications</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'job-listings' %}">
+            <i class="fas fa-briefcase"></i>
+            <span class="menu-text">Job Listings</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'manage-students' %}">
+            <i class="fas fa-users"></i>
+            <span class="menu-text">Student Data</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'lab-management' %}">
+            <i class="fas fa-flask"></i>
+            <span class="menu-text">Lab Management</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'poster_generation' %}">
+            <i class="fas fa-image"></i>
+            <span class="menu-text">Poster Generation</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'statistics' %}">
+            <i class="fas fa-chart-pie"></i>
+            <span class="menu-text">Statistics</span>
+          </a>
+        </li>
+        <li>
+          <a href="#">
+            <i class="fas fa-cog"></i>
+            <span class="menu-text">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content - Scrollable -->
+    <main class="main-content" id="mainContent">
+      <section class="py-8">
+        <h2 class="text-3xl font-bold text-white mb-6">Pending Applications</h2>
+        <div class="card p-6 rounded-2xl border">
+          <table class="application-table" id="applicationTable">
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>Company</th>
+                <th>Register Number</th>
+                <th>Branch</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for app in applications %}
+              <tr class="border-b border-gray-700 hover:bg-gray-800/30 transition">
+                
+                <td class="py-3 px-4">
+                  <div class="font-medium text-white">
+                    {{ app.student.user.first_name }} {{ app.student.user.last_name }}
+                  </div>
+                  <div class="text-xs text-gray-500">{{ app.student.user.email }}</div>
+                </td>
+
+                <td class="py-3 px-4 text-gray-300">
+                  {{ app.drive.drive_name }}
+                  <div class="text-xs text-gray-500">{{ app.drive.position }}</div>
+                </td>
+
+                <td class="py-3 px-4 text-gray-300">
+                  {{ app.student.roll_no }}
+                </td>
+
+                <td class="py-3 px-4 text-gray-300">
+                  {{ app.student.branch|default:"--" }}
+                </td>
+
+                <td class="py-3 px-4">
+                  <span class="px-2 py-1 rounded-full text-xs font-semibold
+                    {% if app.status == 'Approved' %} bg-emerald-500/20 text-emerald-400
+                    {% elif app.status == 'Rejected' %} bg-red-500/20 text-red-400
+                    {% else %} bg-yellow-500/20 text-yellow-400 {% endif %}">
+                    {{ app.status }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="flex items-center space-x-2">
+                    <button class="px-3 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs transition">
+                      View
+                    </button>
+
+                    {% if app.status == 'Pending' %}
+                      <a href="{% url 'update_application_status' app.id 'approve' %}" 
+                        class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs transition">
+                        Approve
+                      </a>
+                      <a href="{% url 'update_application_status' app.id 'reject' %}" 
+                        class="px-3 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs transition">
+                        Reject
+                      </a>
+                    {% else %}
+                      <span class="text-gray-500 text-xs italic">
+                        Action taken
+                      </span>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="6" class="text-center py-8 text-gray-500">
+                  <div class="flex flex-col items-center justify-center">
+                    <i class="fas fa-inbox text-4xl mb-3 text-gray-600"></i>
+                    <p>No pending applications found.</p>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="py-4 bg-[#0b1324] text-center text-gray-300 text-sm" style="margin-left: 250px;">
+    © 2025 LaunchPad. All Rights Reserved.
+  </footer>
+
+  <script>
+    let isLightMode = false;
+    let sidebarCollapsed = false;
+
+    const themeToggle = document.getElementById('themeToggle');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+    const flashMessagesContainer = document.getElementById('flash-messages-container');
+    const notificationToggle = document.getElementById('notificationToggle');
+    const notificationDropdown = document.getElementById('notificationDropdown');
+    const footer = document.querySelector('footer');
+    const applicationTable = document.getElementById('applicationTable');
+
+    // Theme toggle functionality
+    themeToggle.addEventListener('click', () => {
+      isLightMode = !isLightMode;
+      document.body.classList.toggle('light-mode', isLightMode);
+      if (isLightMode) {
+        themeToggle.innerHTML = '<i class="fas fa-sun text-gray-300"></i>';
+      } else {
+        themeToggle.innerHTML = '<i class="fas fa-moon text-gray-300"></i>';
+      }
+    });
+
+    // Sidebar toggle functionality
+    sidebarToggle.addEventListener('click', () => {
+      sidebarCollapsed = !sidebarCollapsed;
+      sidebar.classList.toggle('collapsed', sidebarCollapsed);
+      mainContent.classList.toggle('sidebar-collapsed', sidebarCollapsed);
+      if (flashMessagesContainer) {
+        flashMessagesContainer.classList.toggle('sidebar-collapsed', sidebarCollapsed);
+      }
+
+      if (sidebarCollapsed) {
+        footer.style.marginLeft = '60px';
+      } else {
+        footer.style.marginLeft = '250px';
+      }
+    });
+
+    // Notification toggle functionality
+    notificationToggle.addEventListener('click', () => {
+      notificationDropdown.classList.toggle('active');
+    });
+
+    // Close notification dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
+        notificationDropdown.classList.remove('active');
+      }
+    });
+
+    // Handle application actions
+    if (applicationTable) {
+      applicationTable.addEventListener('click', (e) => {
+        const actionLink = e.target.closest('a[data-action]');
+        if (!actionLink) return;
+
+        const row = actionLink.closest('tr');
+        const statusCell = row.querySelector('td:nth-child(5)');
+        const actionButtons = row.querySelectorAll('td:nth-child(6) a');
+
+        if (actionLink.classList.contains('disabled')) return;
+
+        const action = actionLink.getAttribute('data-action');
+        switch (action) {
+          case 'view':
+            alert('Viewing application details for ' + row.querySelector('td:first-child').textContent);
+            break;
+          case 'review':
+            statusCell.textContent = 'Under Review';
+            break;
+          case 'approve':
+            statusCell.textContent = 'Approved';
+            break;
+          case 'reject':
+            statusCell.textContent = 'Rejected';
+            break;
+        }
+
+        if (action !== 'view' && action !== 'review') {
+          // Disable all action buttons except View after Approve or Reject
+          actionButtons.forEach(button => {
+            if (button.getAttribute('data-action') !== 'view') {
+              button.classList.add('disabled');
+            }
+          });
+
+          // Move row to bottom if rejected
+          if (action === 'reject') {
+            const tbody = row.parentElement;
+            tbody.appendChild(row);
+          }
+        }
+
+        // Update row status
+        row.dataset.status = statusCell.textContent.toLowerCase();
+      });
+    }
+  </script>
+</body>
+
+</html>

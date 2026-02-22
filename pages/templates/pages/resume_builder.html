@@ -1,0 +1,46 @@
+{% extends 'pages/base_layout.html' %}
+
+{% block content %}
+<div class="container mx-auto p-6 max-w-4xl">
+    <h1 class="text-3xl font-bold text-emerald-400 mb-2">Edit Your Resume</h1>
+    <p class="text-gray-400 mb-8">Update your details below. These will be visible to recruiters.</p>
+
+    <div class="bg-[#1e293b] p-8 rounded-2xl border border-gray-700 shadow-2xl">
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-emerald-400 font-medium mb-2">Professional Summary</label>
+                {{ form.summary }}
+            </div>
+
+            <div>
+                <label class="block text-emerald-400 font-medium mb-2">Technical Skills</label>
+                <p class="text-xs text-gray-500 mb-2">Separate skills with commas (e.g., Python, SQL, React)</p>
+                {{ form.technical_skills }}
+            </div>
+
+            <div>
+                <label class="block text-emerald-400 font-medium mb-2">Projects</label>
+                {{ form.projects }}
+            </div>
+
+            <div>
+                <label class="block text-emerald-400 font-medium mb-2">Education</label>
+                {{ form.education }}
+            </div>
+
+            <div>
+                <label class="block text-emerald-400 font-medium mb-2">Achievements & Certifications</label>
+                {{ form.achievements }}
+            </div>
+
+            <div class="pt-4">
+                <button type="submit" class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg transition shadow-lg shadow-emerald-500/20">
+                    Save Resume
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

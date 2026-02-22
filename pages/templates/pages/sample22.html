@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaunchPad – Smarter Training for Success</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../../static/pages/styles.css">
+</head>
+
+
+<body>
+    {% if messages %}
+      <div id="messages-container" class="p-4">
+        {% for message in messages %}
+          <div id="flash-message" class="p-4 mb-4 text-sm rounded-lg
+            {% if message.tags == 'success' %} bg-emerald-100 text-emerald-800 {% endif %}
+            {% if message.tags == 'info' %} bg-blue-100 text-blue-800 {% endif %}
+            {% if message.tags == 'error' %} bg-red-100 text-red-800 {% endif %}
+            " role="alert">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+
+      <script>
+        const flashMessage = document.getElementById('flash-message');
+        if (flashMessage) {
+          setTimeout(() => {
+            flashMessage.style.transition = 'opacity 0.5s ease';
+            flashMessage.style.opacity = '0';
+            setTimeout(() => { flashMessage.remove(); }, 500);
+          }, 5000);
+        }
+      </script>
+    {% endif %}
+  <header class="flex justify-between items-center px-8 py-4 bg-transparent">
+    <h1 class="text-2xl font-bold text-emerald-400">LaunchPad</h1>
+    <nav class="space-x-6 text-gray-300">
+      <a href="{% url 'landing' %}" class="hover:text-emerald-400 transition">Home</a>
+      <a href="#features" class="hover:text-emerald-400 transition">Features</a>
+      <a href="#about" class="hover:text-emerald-400 transition">About</a>
+      <a href="#contact" class="hover:text-emerald-400 transition">Contact</a>
+    </nav>
+    <div class="flex items-center space-x-4">
+      <a href="{% url 'company-request' %}" class="px-4 py-2 rounded-lg text-emerald-400 hover:text-white transition">Are you a recruiter?</a>
+      <a href="{% url 'college-partner' %}" class="px-4 py-2 rounded-lg text-emerald-400 hover:text-white transition">Partner as a College</a>
+      <a href="{% url 'login' %}" class="px-4 py-2 rounded-lg text-white btn-primary transition">Login</a>
+      <button id="theme-toggle" class="px-3 py-1 rounded-lg text-emerald-400 hover:text-white transition">🌙</button>
+    </div>
+  </header>
+
+  <section class="hero-gradient flex flex-col md:flex-row items-center justify-between px-8 md:px-20 py-20 rounded-3xl shadow-lg">
+    <div class="md:w-1/2">
+      <h2 class="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+        Elevate Your <span class="text-emerald-400">Placement Journey</span>
+      </h2>
+      <p class="text-gray-300 text-lg mb-8">
+        A smarter platform connecting <span class="text-emerald-400">Students</span>, 
+        <span class="text-emerald-400">Teachers</span>, and 
+        <span class="text-emerald-400">Companies</span> — to learn, train, and hire seamlessly.
+      </p>
+      <div class="space-x-4">
+        <a href="{% url 'login' %}" class="btn-primary px-6 py-3 rounded-lg text-lg font-semibold shadow-md transition">Get Started</a>
+        <a href="#features" class="px-6 py-3 rounded-lg border border-emerald-400 text-emerald-400 hover:bg-emerald-400 hover:text-white transition">Learn More</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="py-16 px-8 md:px-20">
+    <h3 class="text-3xl font-bold text-center mb-12 text-white">What We Offer</h3>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="card p-8 rounded-2xl hover:scale-105 transition transform">
+        <h4 class="text-xl font-semibold text-emerald-400 mb-4">For Students</h4>
+        <p class="text-gray-400">Access personalized training modules, mock interviews, and AI-based performance analytics.</p>
+      </div>
+      <div class="card p-8 rounded-2xl hover:scale-105 transition transform">
+        <h4 class="text-xl font-semibold text-emerald-400 mb-4">For Teachers</h4>
+        <p class="text-gray-400">Monitor progress, create challenges, and guide students through live sessions and assessments.</p>
+      </div>
+      <div class="card p-8 rounded-2xl hover:scale-105 transition transform">
+        <h4 class="text-xl font-semibold text-emerald-400 mb-4">For Companies</h4>
+        <p class="text-gray-400">Post job listings, assess candidates, and recruit top-performing students directly.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="py-16 px-8 md:px-20">
+    <h3 class="text-3xl font-bold text-center mb-12 text-white">Contact Us</h3>
+    <p class="text-center text-gray-400">For more information, please contact the website owner.</p>
+  </section>
+
+  <footer class="py-10 bg-[#0b1324] text-center text-gray-300 text-sm">
+    © 2025 LaunchPad. All Rights Reserved.
+  </footer>
+  <script src="../../static/pages/theme-toggle.js"></script>
+</body>
+</html>

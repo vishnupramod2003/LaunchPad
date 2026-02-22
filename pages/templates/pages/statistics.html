@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Statistics - LaunchPad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+        integrity="sha512-Fo3rlrZj/k7ujTnHg4CGR2D7kSs0v4LLanw2qksYuRlEzO+tcaEPQogQ0KaoGN26/zrn20ImR1DfuLWnOo7aBA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        :root {
+            --bg-primary: #0b1324;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #d1d5db;
+            --text-secondary: #94a3b8;
+            --accent-color: #10b981;
+            --accent-hover: #059669;
+            --border-color: #334155;
+        }
+
+        .light-mode {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-card: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #64748b;
+            --accent-color: #10b981;
+            --accent-hover: #059669;
+            --border-color: #d1d5db;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* New layout structure */
+        .layout-container {
+            display: flex;
+            flex: 1;
+            margin-top: 80px;
+            margin-bottom: 60px;
+            height: calc(100vh - 140px);
+        }
+
+        /* Sidebar styles - Fixed positioning */
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-secondary);
+            transition: all 0.3s;
+            overflow-y: auto;
+            height: 100%;
+            position: fixed;
+            left: 0;
+            top: 80px;
+            bottom: 60px;
+            z-index: 10;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar.collapsed {
+            width: 60px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li {
+            margin: 0;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--accent-color);
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .sidebar-menu a.active {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: var(--accent-color);
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .sidebar-menu i {
+            width: 20px;
+            margin-right: 10px;
+            text-align: center;
+        }
+
+        .sidebar.collapsed .menu-text {
+            display: none;
+        }
+
+        /* Main content - Scrollable */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            margin-left: 250px;
+            transition: margin-left 0.3s;
+            height: 100%;
+        }
+
+        .main-content.sidebar-collapsed {
+            margin-left: 60px;
+        }
+
+        .dashboard-header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            height: 80px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            transition: transform 0.2s;
+            color: var(--text-primary);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Flash Message Styles */
+        .flash-messages-container {
+            position: fixed;
+            top: 80px;
+            left: 250px;
+            right: 0;
+            z-index: 25;
+            transition: left 0.3s;
+            padding: 20px;
+            pointer-events: none;
+        }
+
+        .flash-messages-container.sidebar-collapsed {
+            left: 60px;
+        }
+
+        .flash-message {
+            pointer-events: auto;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 320px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: none;
+        }
+
+        .notification-dropdown.active {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="dashboard-header flex justify-between items-center px-6 py-4">
+        <div class="flex items-center">
+            <button id="sidebarToggle" class="mr-4 text-gray-300 hover:text-emerald-400 transition">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+            <h2 class="text-xl font-semibold text-emerald-400">LaunchPad Statistics</h2>
+        </div>
+
+        <div class="flex items-center space-x-6">
+            <div class="relative">
+                <button id="notificationToggle"
+                    class="relative p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
+                    <i class="fas fa-bell text-gray-300 text-xl"></i>
+                    <span
+                        class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+                </button>
+                <!-- Notification Dropdown -->
+                <div class="notification-dropdown" id="notificationDropdown">
+                    <div class="p-4 border-b border-gray-700 font-bold" style="border-color: var(--border-color)">
+                        Notifications</div>
+                    <div class="p-4 text-sm text-gray-400">No new notifications</div>
+                </div>
+            </div>
+
+            <div class="relative">
+                <button id="themeToggle" class="p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
+                    <i class="fas fa-moon text-gray-300"></i>
+                </button>
+            </div>
+
+            <div class="relative">
+                <form action="{% url 'logout' %}" method="POST" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="p-2 block rounded-lg bg-gray-700 hover:bg-red-500 transition"
+                        title="Logout">
+                        <i class="fas fa-sign-out-alt text-gray-300"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <!-- Layout Container -->
+    <div class="layout-container">
+        <!-- Sidebar - Fixed -->
+        <aside id="sidebar" class="sidebar">
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="{% url 'tpc-admin' %}">
+                        <i class="fas fa-home"></i>
+                        <span class="menu-text">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'placement-applications' %}">
+                        <i class="fas fa-file-alt"></i>
+                        <span class="menu-text">Applications</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'job-listings' %}">
+                        <i class="fas fa-briefcase"></i>
+                        <span class="menu-text">Job Listings</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'manage-students' %}">
+                        <i class="fas fa-users"></i>
+                        <span class="menu-text">Student Data</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'lab-management' %}">
+                        <i class="fas fa-flask"></i>
+                        <span class="menu-text">Lab Management</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'poster_generation' %}">
+                        <i class="fas fa-image"></i>
+                        <span class="menu-text">Poster Generation</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'statistics' %}" class="active">
+                        <i class="fas fa-chart-pie"></i>
+                        <span class="menu-text">Statistics</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="fas fa-cog"></i>
+                        <span class="menu-text">Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content - Scrollable -->
+        <main class="main-content" id="mainContent">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold" style="color:var(--text-primary)">Placement Statistics</h2>
+                    <p style="color:var(--text-secondary)" class="mt-1">Overview of placement performance for 2024-2025
+                    </p>
+                </div>
+            </div>
+
+            <!-- Metric Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="card border-l-4 border-blue-500">
+                    <div class="text-sm font-medium mb-1" style="color:var(--text-secondary)">Students Placed</div>
+                    <div class="text-3xl font-bold" style="color:var(--text-primary)">482</div>
+                    <div class="text-emerald-500 text-sm mt-2 flex items-center gap-1">
+                        <i class="fas fa-arrow-up"></i> 12% vs last year
+                    </div>
+                </div>
+                <div class="card border-l-4 border-emerald-500">
+                    <div class="text-sm font-medium mb-1" style="color:var(--text-secondary)">Average Package</div>
+                    <div class="text-3xl font-bold" style="color:var(--text-primary)">12.5 LPA</div>
+                    <div class="text-emerald-500 text-sm mt-2 flex items-center gap-1">
+                        <i class="fas fa-arrow-up"></i> 8.4% vs last year
+                    </div>
+                </div>
+                <div class="card border-l-4 border-purple-500">
+                    <div class="text-sm font-medium mb-1" style="color:var(--text-secondary)">Highest Package</div>
+                    <div class="text-3xl font-bold" style="color:var(--text-primary)">45.0 LPA</div>
+                    <div class="text-sm mt-2" style="color:var(--text-secondary)">Offered by Microsoft</div>
+                </div>
+                <div class="card border-l-4 border-orange-500">
+                    <div class="text-sm font-medium mb-1" style="color:var(--text-secondary)">Companies Visited</div>
+                    <div class="text-3xl font-bold" style="color:var(--text-primary)">64</div>
+                    <div class="text-emerald-500 text-sm mt-2 flex items-center gap-1">
+                        <i class="fas fa-arrow-up"></i> 5 new partners
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="card">
+                    <h3 class="text-lg font-bold mb-4 border-b pb-2"
+                        style="color:var(--text-primary); border-color:var(--border-color)">Branch-wise Placements</h3>
+                    <div class="relative h-64">
+                        <canvas id="branchChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 class="text-lg font-bold mb-4 border-b pb-2"
+                        style="color:var(--text-primary); border-color:var(--border-color)">Placement Trends (Monthly)
+                    </h3>
+                    <div class="relative h-64">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Top Recruiters -->
+                <div class="card col-span-2">
+                    <h3 class="text-lg font-bold mb-4 border-b pb-2"
+                        style="color:var(--text-primary); border-color:var(--border-color)">Top Recruiters</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-sm border-b"
+                                    style="color:var(--text-secondary); border-color:var(--border-color)">
+                                    <th class="p-3">Company</th>
+                                    <th class="p-3">Role</th>
+                                    <th class="p-3">Hired</th>
+                                    <th class="p-3">Avg CTC</th>
+                                </tr>
+                            </thead>
+                            <tbody style="color:var(--text-primary)">
+                                <tr class="border-b" style="border-color:var(--border-color)">
+                                    <td class="p-3 font-medium flex items-center gap-2">
+                                        <div
+                                            class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-xs">
+                                            G</div> Google
+                                    </td>
+                                    <td class="p-3">SDE I</td>
+                                    <td class="p-3">12</td>
+                                    <td class="p-3">28 LPA</td>
+                                </tr>
+                                <tr class="border-b" style="border-color:var(--border-color)">
+                                    <td class="p-3 font-medium flex items-center gap-2">
+                                        <div
+                                            class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold text-xs">
+                                            A</div> Amazon
+                                    </td>
+                                    <td class="p-3">SDE, BIE</td>
+                                    <td class="p-3">18</td>
+                                    <td class="p-3">24 LPA</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Status Chart -->
+                <div class="card">
+                    <h3 class="text-lg font-bold mb-4 border-b pb-2"
+                        style="color:var(--text-primary); border-color:var(--border-color)">Placement Status</h3>
+                    <div class="relative h-64 flex justify-center">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="py-4 text-center text-sm transition-colors duration-300"
+        style="margin-left: 250px; background-color: var(--bg-primary); color: var(--text-secondary); border-top: 1px solid var(--border-color);">
+        © 2025 LaunchPad. All Rights Reserved.
+    </footer>
+
+    <!-- Settings Modal -->
+
+
+    <script>
+        let isLightMode = false;
+
+
+        let sidebarCollapsed = false;
+
+        const themeToggle = document.getElementById('themeToggle');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        const notificationToggle = document.getElementById('notificationToggle');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        const footer = document.querySelector('footer');
+
+        // Theme toggle functionality
+        themeToggle.addEventListener('click', () => {
+            isLightMode = !isLightMode;
+            document.body.classList.toggle('light-mode', isLightMode);
+            if (isLightMode) {
+                themeToggle.innerHTML = '<i class="fas fa-sun text-gray-300"></i>';
+            } else {
+                themeToggle.innerHTML = '<i class="fas fa-moon text-gray-300"></i>';
+            }
+            // Re-trigger chart rendering if needed to update colors
+        });
+
+        // Sidebar toggle functionality
+        sidebarToggle.addEventListener('click', () => {
+            sidebarCollapsed = !sidebarCollapsed;
+            sidebar.classList.toggle('collapsed', sidebarCollapsed);
+            mainContent.classList.toggle('sidebar-collapsed', sidebarCollapsed);
+
+            if (sidebarCollapsed) {
+                footer.style.marginLeft = '60px';
+            } else {
+                footer.style.marginLeft = '250px';
+            }
+        });
+
+        // Notification toggle
+        notificationToggle.addEventListener('click', () => {
+            notificationDropdown.classList.toggle('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
+                notificationDropdown.classList.remove('active');
+            }
+        });
+
+        // --- Charts ---
+        const ctxBranch = document.getElementById('branchChart').getContext('2d');
+        new Chart(ctxBranch, {
+            type: 'bar',
+            data: {
+                labels: ['CSE', 'ECE', 'ME', 'IT', 'CE'],
+                datasets: [{
+                    label: 'Students Placed',
+                    data: [150, 120, 80, 95, 37],
+                    backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'],
+                    borderRadius: 6
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } } }
+        });
+
+        const ctxTrend = document.getElementById('trendChart').getContext('2d');
+        new Chart(ctxTrend, {
+            type: 'line',
+            data: {
+                labels: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan'],
+                datasets: [{
+                    label: 'Placements',
+                    data: [12, 45, 120, 80, 60, 165],
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { borderDash: [2, 2] } }, x: { grid: { display: false } } } }
+        });
+
+        const ctxStatus = document.getElementById('statusChart').getContext('2d');
+        new Chart(ctxStatus, {
+            type: 'doughnut',
+            data: {
+                labels: ['Placed', 'Offers Received', 'Unplaced'],
+                datasets: [{
+                    data: [482, 120, 58],
+                    backgroundColor: ['#10b981', '#3b82f6', '#e2e8f0'],
+                    borderWidth: 0
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } } } }
+        });
+    </script>
+</body>
+
+</html>
