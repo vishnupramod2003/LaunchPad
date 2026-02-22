@@ -2,7 +2,7 @@ from django import forms
 from .models import CollegeRequest, CollegePartner, PlacementDrive, StudentResume
 from django.core.exceptions import ValidationError
 from django.contrib.auth.forms import AuthenticationForm
-from .models import Student
+from .models import Student, TrainingSession
 
 # Define your CSS classes in a variable for easy reuse
 tailwind_input_classes = "w-full px-4 py-2 rounded-lg bg-[#1e293b] border border-[#334155] text-white focus:outline-none focus:ring-2 focus:ring-emerald-400"
@@ -119,4 +119,20 @@ class ResumeForm(forms.ModelForm):
             'projects': forms.Textarea(attrs={'class': 'w-full p-3 rounded bg-gray-700 border border-gray-600 text-white', 'rows': 5}),
             'education': forms.Textarea(attrs={'class': 'w-full p-3 rounded bg-gray-700 border border-gray-600 text-white', 'rows': 3}),
             'achievements': forms.Textarea(attrs={'class': 'w-full p-3 rounded bg-gray-700 border border-gray-600 text-white', 'rows': 3}),
+        }
+
+
+class TrainingSessionForm(forms.ModelForm):
+    class Meta:
+        model = TrainingSession
+        fields = ['topic', 'category', 'trainer_name', 'date', 'description', 'study_material_link', 'assessment_link']
+        widgets = {
+            'topic': forms.TextInput(attrs={'class': 'w-full p-2 border rounded', 'placeholder': 'e.g., Advanced Python Interview Prep'}),
+            'category': forms.Select(attrs={'class': 'w-full p-2 border rounded'}),
+            'trainer_name': forms.TextInput(attrs={'class': 'w-full p-2 border rounded', 'placeholder': 'e.g., John Doe'}),
+            # 'datetime-local' gives us a native calendar/clock picker in the browser
+            'date': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'w-full p-2 border rounded'}),
+            'description': forms.Textarea(attrs={'class': 'w-full p-2 border rounded', 'rows': 3, 'placeholder': 'What will be covered?'}),
+            'study_material_link': forms.URLInput(attrs={'class': 'w-full p-2 border rounded', 'placeholder': 'Google Drive / Meeting Link'}),
+            'assessment_link': forms.URLInput(attrs={'class': 'w-full p-2 border rounded', 'placeholder': 'HackerRank / Google Form Link'}),
         }

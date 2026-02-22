@@ -825,15 +825,15 @@
           <tbody>
             {% for student in students %}
             <tr>
-              <td>{{ student.first_name }}</td>
-              <td>{{ student.last_name }}</td>
-              <td>{{ student.registration_number }}</td>
-              <td>{{ student.email }}</td>
-              <td>{{ student.branch }}</td>
-              <td>{{ student.cgpa }}</td>
-              <td>{{ student.skills }}</td>
+              <td>{{ student.user.first_name }}</td>
+              <td>{{ student.user.last_name }}</td>
+              <td>{{ student.roll_no }}</td>
+              <td>{{ student.user.email }}</td>
+              <td>{{ student.branch|default:"-" }}</td>
+              <td>{{ student.cgpa|default:"-" }}</td>
+              <td>{{ student.resume.first.technical_skills|default:"-" }}</td>
               <td>
-                <button class="btn-edit" onclick="editStudent('{{ student.id }}')">Edit</button>
+                <button class="btn-edit" onclick="editStudent('{{ student.user.id }}')">Edit</button>
               </td>
             </tr>
             {% empty %}

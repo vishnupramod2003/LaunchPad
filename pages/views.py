@@ -6,14 +6,13 @@ from django.contrib.auth import logout, authenticate, login
 from django.contrib.auth.decorators import login_required
 import io
 from django.db import transaction, IntegrityError
-from .forms import StudentDataUploadForm, PlacementDriveForm
-from .models import Student, CustomUser
+from .forms import StudentDataUploadForm, PlacementDriveForm, TrainingSessionForm
+from .models import Student, CustomUser, TrainingSession
 import csv
 from django.contrib.auth.forms import UserCreationForm
-from django.core.mail import send_mail
+from django.core.mail import send_mail, send_mass_mail
 from django.contrib.auth.forms import AuthenticationForm
 from .decorators import tpc_admin_required, student_required, company_required
-from django.core.mail import send_mail
 from django.conf import settings
 from django.http import HttpResponse
 from reportlab.lib.pagesizes import letter
@@ -153,6 +152,7 @@ def manage_students_view(request):
                         cgpa = row[3] if row[3] else None
                         resume_url = row[4] if row[4] else None
                         profile_picture_url = row[5] if row[5] else None
+                        branch = row[10] if len(row) > 10 and row[10] else None
 
                         with transaction.atomic():
                             user = CustomUser.objects.create_user(
@@ -161,14 +161,16 @@ def manage_students_view(request):
                                 password=plain_password, # Use the password here
                                 first_name=first_name,
                                 last_name=last_name,
-                                role=CustomUser.Role.STUDENT  # Set role to STUDENT
+                                role=CustomUser.Role.STUDENT,  # Set role to STUDENT
+                                college=request.user.college  # Assign to same college as TPC Admin
                             )
                             Student.objects.create(
                                 user=user,
                                 roll_no=roll_no,
                                 cgpa=cgpa,
                                 resume_url=resume_url,
-                                profile_picture_url=profile_picture_url
+                                profile_picture_url=profile_picture_url,
+                                branch=branch
                             )
                         
                         # --- Send the confirmation email ---
@@ -212,14 +214,14 @@ The LaunchPad Team"""
             return redirect('manage-students')
 
     # ... (Keep the GET request handling) ...
-    students = Student.objects.select_related('user').all()
+    students = Student.objects.filter(user__college=request.user.college).select_related('user').prefetch_related('resume')
     context = { 'students': students, 'upload_form': upload_form }
     return render(request, 'pages/manage-students.html', context)
 
 @tpc_admin_required
 def placement_applications_view(request):
-    # Fetch all applications, ordered by newest first
-    applications = JobApplication.objects.select_related('student__user', 'drive').all()
+    # Fetch all applications, ordered by newest first, filtered by college
+    applications = JobApplication.objects.filter(student__user__college=request.user.college).select_related('student__user', 'drive')
     
     context = {
         'applications': applications
@@ -366,7 +368,7 @@ def approve_drive_view(request, drive_id):
         
         drive.save()
 
-        # Send Email Notification
+        # --- 1. Send Email Notification to the COMPANY ---
         if drive.user.email:
             try:
                 send_mail(
@@ -377,9 +379,59 @@ def approve_drive_view(request, drive_id):
                     fail_silently=True,
                 )
             except Exception as e:
-                # Log error or handle silently
+                print(f"Error sending company email: {e}")
                 pass
-            
+        
+        # --- 2. Send Mass Email to ELIGIBLE STUDENTS (Only on Approve) ---
+        if action == 'approve':
+            try:
+                print(f"--- Finding eligible students for {drive.drive_name} (Min CGPA: {drive.minimum_cgpa}) ---")
+                
+                # Filter students meeting the CGPA criteria
+                eligible_students = Student.objects.filter(
+                    cgpa__gte=drive.minimum_cgpa
+                ).select_related('user')
+                
+                print(f"Found {eligible_students.count()} eligible students.")
+
+                if eligible_students.exists():
+                    email_messages = []
+                    for student in eligible_students:
+                        student_subject = f"🚀 New Placement Drive Alert: {drive.drive_name}"
+                        student_message = f"""Hi {student.user.first_name},
+
+Great news! A new recruitment drive has been approved, and your profile meets the eligibility criteria.
+
+🎯 Drive Details:
+-----------------------------------------
+Company / Drive: {drive.drive_name}
+Position: {drive.position}
+Required CGPA: {drive.minimum_cgpa}
+-----------------------------------------
+
+Please log in to your Launch Pad Student Dashboard to view the full job description and submit your application before the deadline.
+
+Best regards,
+Training and Placement Cell
+Launch Pad
+"""
+                        # Tuple format required by send_mass_mail
+                        email_messages.append((
+                            student_subject, 
+                            student_message, 
+                            'noreply@launchpad.com', 
+                            [student.user.email]
+                        ))
+                    
+                    # Send mass email efficiently
+                    send_mass_mail(tuple(email_messages), fail_silently=False)
+                    print("✅ Eligibility emails sent to students successfully!")
+                    messages.success(request, f"Notified {eligible_students.count()} eligible students via email.")
+                    
+            except Exception as e:
+                print(f"❌ Error sending emails to students: {e}")
+                messages.error(request, f"Drive approved, but an error occurred while notifying students.")
+
     return redirect('tpc-admin')
 
 
@@ -882,3 +934,64 @@ def generate_resume_pdf(request, student_id):
     p.showPage()
     p.save()
     return response
+
+
+@login_required
+@tpc_admin_required
+def manage_training(request):
+    if request.method == 'POST':
+        form = TrainingSessionForm(request.POST)
+        if form.is_valid():
+            # 1. Save the training session
+            session = form.save()
+            
+            # 2. Get all students to notify them
+            students = Student.objects.select_related('user').all()
+            
+            if students.exists():
+                print(f"--- Sending Training Notification to {students.count()} students ---")
+                email_messages = []
+                
+                for student in students:
+                    if student.user.email:
+                        subject = f"📢 New Placement Training: {session.topic}"
+                        message = f"""Hi {student.user.first_name},
+
+A new placement training session has been scheduled by the TPC!
+
+📚 Topic: {session.topic}
+🧑‍🏫 Trainer: {session.trainer_name}
+🗓️ Date & Time: {session.date.strftime('%B %d, %Y at %I:%M %p')}
+🏷️ Category: {session.get_category_display()}
+
+Details:
+{session.description}
+
+Please check your Student Dashboard for more information and resources.
+
+Best regards,
+Training and Placement Cell
+Launch Pad
+"""
+                        email_messages.append((
+                            subject, 
+                            message, 
+                            'noreply@launchpad.com', 
+                            [student.user.email]
+                        ))
+                
+                # 3. Send the mass email
+                send_mass_mail(tuple(email_messages), fail_silently=False)
+                print("✅ Training emails sent successfully!")
+
+            messages.success(request, f"Training session '{session.topic}' scheduled and students notified!")
+            return redirect('manage-training')
+        else:
+            messages.error(request, "Error creating session. Please check the form.")
+    else:
+        form = TrainingSessionForm()
+
+    # Fetch existing sessions to display in a table
+    sessions = TrainingSession.objects.all().order_by('-date')
+    
+    return render(request, 'pages/manage_training.html', {'form': form, 'sessions': sessions})

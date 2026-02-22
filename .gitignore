@@ -1,29 +1,74 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
-.DS_Store
-.atom/
-.build/
-.buildlog/
-.history
-.svn/
-.swiftpm/
-migrate_working_dir/
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
 
-# IntelliJ related
+# Virtual Environments
+venv/
+env/
+.venv/
+certs/
+
+# SQLite database
+db.sqlite3
+*.sqlite3
+
+# Environment variables
+.env
+.env.*
+
+# Logs
+*.log
+
+# Coverage reports
+htmlcov/
+.coverage
+.coverage.*
+.cache
+.pytest_cache/
+
+# Django stuff
+*.pot
+*.mo
+media/
+staticfiles/
+
+# =========================
+# IDEs & Editors
+# =========================
+
+# VS Code
+.vscode/
+
+# IntelliJ / PyCharm
 *.iml
 *.ipr
 *.iws
 .idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# Atom
+.atom/
 
-# Flutter/Dart/Pub related
+# =========================
+# OS Files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Build / Misc
+# =========================
+.build/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# =========================
+# Flutter/Dart (keeping yours)
+# =========================
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
@@ -33,15 +78,17 @@ migrate_working_dir/
 .pub/
 /build/
 
-# Symbolication related
-app.*.symbols
-
-# Obfuscation related
-app.*.map.json
-
-# Android Studio will place build artifacts here
+# Android
 /android/app/debug
 /android/app/profile
 /android/app/release
-/venv
-/certs
+
+# Obfuscation / Symbols
+app.*.symbols
+app.*.map.json
+
+# =========================
+# Optional Test Data
+# =========================
+test_students.csv
+test_students_college_b.csv

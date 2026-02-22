@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 # Create your models here.
 
@@ -17,6 +18,8 @@ class CustomUser(AbstractUser):
         default=Role.STUDENT,
         help_text='User role for access control and redirection'
     )
+    
+    college = models.ForeignKey('CollegePartner', on_delete=models.SET_NULL, null=True, blank=True, related_name='users')
     
     def __str__(self):
         return f"{self.username} ({self.get_role_display()})"
@@ -65,8 +68,7 @@ class Student(models.Model):
     cgpa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
     resume_url = models.URLField(max_length=255, null=True, blank=True) # Increased length
     profile_picture_url = models.URLField(max_length=255, null=True, blank=True) # Increased length
-
-    # Removed branch as it wasn't in the new field list, add back if needed.
+    branch = models.CharField(max_length=100, null=True, blank=True)
 
     def __str__(self):
         # Use user's name which should be populated from CSV
@@ -183,3 +185,49 @@ class StudentResume(models.Model):
 
     def __str__(self):
         return f"Resume of {self.student.user.first_name}"
+
+
+class TrainingSession(models.Model):
+    CATEGORY_CHOICES = [
+        ('Technical', 'Technical Skills'),
+        ('Soft Skills', 'Soft Skills & Communication'),
+        ('Aptitude', 'Quantitative & Aptitude'),
+        ('Resume', 'Resume Building & Interview Prep'),
+        ('Other', 'Other'),
+    ]
+
+    topic = models.CharField(max_length=255)
+    description = models.TextField()
+    trainer_name = models.CharField(max_length=150)
+    date = models.DateTimeField()
+    category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, default='Technical')
+    
+    # Optional resources for students
+    study_material_link = models.URLField(blank=True, null=True, help_text="Link to PPT, Drive, or recording")
+    assessment_link = models.URLField(blank=True, null=True, help_text="Link to Google Form quiz or HackerRank")
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.topic} - {self.date.strftime('%b %d, %Y')}"
+
+
+class TrainingFeedback(models.Model):
+    session = models.ForeignKey(TrainingSession, on_delete=models.CASCADE, related_name='feedbacks')
+    student = models.ForeignKey('Student', on_delete=models.CASCADE, related_name='training_feedbacks')
+    
+    # 1 to 5 star rating
+    rating = models.IntegerField(
+        # validators=[MinValueValidator(1), MaxValueValidator(5)] # Uncomment if you imported validators
+        choices=[(i, str(i)) for i in range(1, 6)],
+        help_text="Rate from 1 (Poor) to 5 (Excellent)"
+    )
+    comments = models.TextField(help_text="What did you learn? How can we improve?")
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        # A student can only submit one feedback per session
+        unique_together = ('session', 'student')
+
+    def __str__(self):
+        return f"Feedback by {self.student.user.username} for {self.session.topic}"
