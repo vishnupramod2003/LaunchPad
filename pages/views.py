@@ -558,6 +558,8 @@ def poster_generation_view(request):
     return render(request, 'pages/poster.html', {'placements': placements})
 
 
+@login_required
+@tpc_admin_required
 def statistics_view(request):
     """
     View for displaying placement statistics dashboard.
