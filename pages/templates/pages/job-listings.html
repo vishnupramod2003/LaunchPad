@@ -298,7 +298,7 @@
 
   <div class="content">
     <!-- Sidebar - Fixed -->
-    <aside id="sidebar" class="sidebar">
+        <aside id="sidebar" class="sidebar">
       <ul class="sidebar-menu">
         <li>
           <a href="{% url 'tpc-admin' %}">
@@ -342,13 +342,25 @@
             <span class="menu-text">Statistics</span>
           </a>
         </li>
-                <li>
+        <li>
           <a href="{% url 'manage-training' %}">
             <i class="fas fa-chalkboard-teacher"></i>
             <span class="menu-text">Manage Training</span>
           </a>
         </li>
-      <li>
+        <li>
+          <a href="{% url 'manage-announcements' %}">
+            <i class="fas fa-bullhorn"></i>
+            <span class="menu-text">Announcements</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'upload-statistics' %}">
+            <i class="fas fa-upload"></i>
+            <span class="menu-text">Upload Statistics</span>
+          </a>
+        </li>
+        <li>
           <a href="#">
             <i class="fas fa-cog"></i>
             <span class="menu-text">Settings</span>
@@ -500,4 +512,3 @@
 </body>
 
 </html>
-

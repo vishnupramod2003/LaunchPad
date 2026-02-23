@@ -586,13 +586,25 @@
             <span class="menu-text">Statistics</span>
           </a>
         </li>
-                <li>
+        <li>
           <a href="{% url 'manage-training' %}">
             <i class="fas fa-chalkboard-teacher"></i>
             <span class="menu-text">Manage Training</span>
           </a>
         </li>
-      <li>
+        <li>
+          <a href="{% url 'manage-announcements' %}">
+            <i class="fas fa-bullhorn"></i>
+            <span class="menu-text">Announcements</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'upload-statistics' %}">
+            <i class="fas fa-upload"></i>
+            <span class="menu-text">Upload Statistics</span>
+          </a>
+        </li>
+        <li>
           <a href="#">
             <i class="fas fa-cog"></i>
             <span class="menu-text">Settings</span>
@@ -649,28 +661,28 @@
             <div class="stat-icon">
               <i class="fas fa-file-alt text-xl"></i>
             </div>
-            <div class="stat-value">12</div>
+            <div class="stat-value">{{ pending_applications }}</div>
             <div class="stat-label">Pending Applications</div>
           </div>
           <div class="stat-card">
             <div class="stat-icon">
               <i class="fas fa-briefcase text-xl"></i>
             </div>
-            <div class="stat-value">8</div>
+            <div class="stat-value">{{ active_jobs }}</div>
             <div class="stat-label">Active Job Listings</div>
           </div>
           <div class="stat-card">
             <div class="stat-icon">
               <i class="fas fa-users text-xl"></i>
             </div>
-            <div class="stat-value">156</div>
+            <div class="stat-value">{{ total_students }}</div>
             <div class="stat-label">Registered Students</div>
           </div>
           <div class="stat-card">
             <div class="stat-icon">
               <i class="fas fa-calendar-check text-xl"></i>
             </div>
-            <div class="stat-value">5</div>
+            <div class="stat-value">{{ upcoming_drives }}</div>
             <div class="stat-label">Upcoming Drives</div>
           </div>
         </div>
@@ -688,7 +700,7 @@
                 <i class="fas fa-file-alt"></i>
               </div>
             </div>
-            <p class="text-gray-400 mb-4">12 students awaiting review</p>
+            <p class="text-gray-400 mb-4">{{ pending_applications }} students awaiting review</p>
             <a href="placement-applications.html" class="btn-primary">
               <i class="fas fa-eye"></i>
               Review Now
@@ -702,7 +714,7 @@
                 <i class="fas fa-briefcase"></i>
               </div>
             </div>
-            <p class="text-gray-400 mb-4">8 jobs posted by companies</p>
+            <p class="text-gray-400 mb-4">{{ active_jobs }} jobs posted by companies</p>
             <a href="job-listings.html" class="btn-primary">
               <i class="fas fa-list"></i>
               View Jobs
@@ -778,14 +790,9 @@
           <div class="chart-controls">
             <select id="yearSelect"
               class="px-4 py-2 rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
-              <option value="2023">2023</option>
-              <option value="2024">2024</option>
-              <option value="2025" selected>2025</option>
-            </select>
-            <select id="dataTypeSelect"
-              class="px-4 py-2 rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
-              <option value="branches">Branch-wise</option>
-              <option value="companies">Company-wise</option>
+              {% for year in available_years %}
+              <option value="{{ year }}" {% if forloop.first %}selected{% endif %}>{{ year }}</option>
+              {% endfor %}
             </select>
             <button id="toggleGraph" class="chart-btn active">
               <i class="fas fa-chart-bar"></i>
@@ -809,6 +816,8 @@
     © 2025 LaunchPad. All Rights Reserved.
   </footer>
 
+  {{ placement_data_json|json_script:"placement-data" }}
+
   <script>
     let chartInstance = null;
     let isLightMode = false;
@@ -816,7 +825,6 @@
 
     const ctx = document.getElementById('placementChart').getContext('2d');
     const yearSelect = document.getElementById('yearSelect');
-    const dataTypeSelect = document.getElementById('dataTypeSelect');
     const toggleGraph = document.getElementById('toggleGraph');
     const togglePie = document.getElementById('togglePie');
     const themeToggle = document.getElementById('themeToggle');
@@ -828,35 +836,28 @@
     const notificationDropdown = document.getElementById('notificationDropdown');
     const footer = document.querySelector('footer');
 
-    // Mock data (replace with dynamic data later)
-    const placementData = {
-      2023: {
-        branches: { CSE: 10, ECE: 5, ME: 5, EE: 3, CE: 2 },
-        companies: { 'Company A': 8, 'Company B': 7, 'Company C': 5 }
-      },
-      2024: {
-        branches: { CSE: 12, ECE: 6, ME: 4, EE: 4, CE: 3 },
-        companies: { 'Company A': 10, 'Company B': 6, 'Company C': 6, 'Company D': 4 }
-      },
-      2025: {
-        branches: { CSE: 15, ECE: 7, ME: 3, EE: 5, CE: 4 },
-        companies: { 'Company A': 12, 'Company B': 8, 'Company C': 5, 'Company D': 6, 'Company E': 3 }
-      }
-    };
+    // Load placement data from Django context (DB-driven)
+    const placementData = JSON.parse(document.getElementById('placement-data').textContent);
 
     let currentChartType = 'bar';
-    let currentDataType = 'branches';
 
     function updateChart() {
       if (chartInstance) chartInstance.destroy();
 
       const year = yearSelect.value;
-      const data = placementData[year][currentDataType];
+      const yearData = placementData[year];
+
+      if (!yearData || !yearData.branches) {
+        // No data for this year
+        return;
+      }
+
+      const data = yearData.branches;
       const labels = Object.keys(data);
       const values = Object.values(data);
 
       // Multiple colors for each data point
-      const colors = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#6366f1'];
+      const colors = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#6366f1', '#ec4899', '#14b8a6'];
       const backgroundColors = labels.map((_, index) => colors[index % colors.length]);
       const borderColors = currentChartType === 'bar' ? backgroundColors.map(color => color.replace('0.8', '1')) : 'transparent';
 
@@ -865,7 +866,7 @@
         data: {
           labels: labels,
           datasets: [{
-            label: `${currentDataType === 'branches' ? 'Branch-wise' : 'Company-wise'} Placements ${year}`,
+            label: `Branch-wise Placements ${year}`,
             data: values,
             backgroundColor: backgroundColors,
             borderColor: borderColors,
@@ -932,10 +933,6 @@
     });
 
     yearSelect.addEventListener('change', updateChart);
-    dataTypeSelect.addEventListener('change', () => {
-      currentDataType = dataTypeSelect.value;
-      updateChart();
-    });
     toggleGraph.addEventListener('click', () => {
       currentChartType = 'bar';
       updateChart();
@@ -990,4 +987,3 @@
 </body>
 
 </html>
-

@@ -1,6 +1,9 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from .models import CollegeRequest, CollegePartner, Student, Lab, LabSchedule, CustomUser, PlacementDrive
+from .models import TrainingSession, TrainingFeedback
+from .models import Announcement
+from .models import Branch, PlacementStatistic
 
 # Register your models here.
 
@@ -48,3 +51,33 @@ class PlacementDriveAdmin(admin.ModelAdmin):
     search_fields = ['drive_name', 'position', 'user__username', 'user__email']
     date_hierarchy = 'drive_date'
     readonly_fields = ['created_at', 'updated_at']
+
+
+@admin.register(TrainingSession)
+class TrainingSessionAdmin(admin.ModelAdmin):
+    list_display = ('topic', 'trainer_name', 'date', 'category')
+    list_filter = ('category', 'date')
+    search_fields = ('topic', 'trainer_name')
+
+@admin.register(TrainingFeedback)
+class TrainingFeedbackAdmin(admin.ModelAdmin):
+    list_display = ('session', 'student', 'rating', 'submitted_at')
+    list_filter = ('rating', 'session')
+
+
+@admin.register(Announcement)
+class AnnouncementAdmin(admin.ModelAdmin):
+    list_display = ('title', 'date_posted')
+    ordering = ('-date_posted',)
+
+
+@admin.register(Branch)
+class BranchAdmin(admin.ModelAdmin):
+    list_display = ('code', 'name', 'is_active')
+    search_fields = ('code', 'name')
+
+@admin.register(PlacementStatistic)
+class PlacementStatisticAdmin(admin.ModelAdmin):
+    list_display = ('branch', 'passing_year', 'total_students', 'placed_students')
+    list_filter = ('passing_year', 'branch')
+

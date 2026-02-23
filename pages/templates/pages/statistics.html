@@ -7,30 +7,54 @@
     <title>Placement Statistics - LaunchPad</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
         integrity="sha512-Fo3rlrZj/k7ujTnHg4CGR2D7kSs0v4LLanw2qksYuRlEzO+tcaEPQogQ0KaoGN26/zrn20ImR1DfuLWnOo7aBA=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
     <style>
         :root {
-            --bg-primary: #0b1324;
-            --bg-secondary: #1e293b;
-            --bg-card: #1e293b;
-            --text-primary: #d1d5db;
-            --text-secondary: #94a3b8;
-            --accent-color: #10b981;
-            --accent-hover: #059669;
-            --border-color: #334155;
+            --bg-primary: #060810;
+            --bg-secondary: #0d1117;
+            --bg-card: #0d1117;
+            --text-primary: #e2e8f0;
+            --text-secondary: #64748b;
+            --text-muted: #334155;
+            --accent-color: #00ff87;
+            --accent-dim: rgba(0, 255, 135, 0.12);
+            --accent-glow: rgba(0, 255, 135, 0.25);
+            --accent-hover: #00e878;
+            --border-color: rgba(255, 255, 255, 0.06);
+            --border-accent: rgba(0, 255, 135, 0.3);
+            --sidebar-width: 260px;
+            --header-height: 72px;
+            --footer-height: 56px;
         }
 
         .light-mode {
-            --bg-primary: #ffffff;
-            --bg-secondary: #f8fafc;
+            --bg-primary: #f4f5f7;
+            --bg-secondary: #ffffff;
             --bg-card: #ffffff;
-            --text-primary: #333333;
+            --text-primary: #0f172a;
             --text-secondary: #64748b;
-            --accent-color: #10b981;
-            --accent-hover: #059669;
-            --border-color: #d1d5db;
+            --text-muted: #94a3b8;
+            --accent-color: #059669;
+            --accent-dim: rgba(5, 150, 105, 0.08);
+            --accent-glow: rgba(5, 150, 105, 0.2);
+            --accent-hover: #047857;
+            --border-color: rgba(0, 0, 0, 0.07);
+            --border-accent: rgba(5, 150, 105, 0.3);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
@@ -39,394 +63,849 @@
             min-height: 100vh;
             background-color: var(--bg-primary);
             color: var(--text-primary);
-            transition: background-color 0.3s, color 0.3s;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            transition: background-color 0.4s, color 0.4s;
             overflow-x: hidden;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
-        /* New layout structure */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.4;
+        }
+
+        .light-mode body::after {
+            opacity: 0;
+        }
+
         .layout-container {
             display: flex;
             flex: 1;
-            margin-top: 80px;
-            margin-bottom: 60px;
-            height: calc(100vh - 140px);
+            margin-top: var(--header-height);
+            margin-bottom: var(--footer-height);
+            height: calc(100vh - var(--header-height) - var(--footer-height));
         }
 
-        /* Sidebar styles - Fixed positioning */
-        .sidebar {
-            width: 250px;
-            background-color: var(--bg-secondary);
-            transition: all 0.3s;
-            overflow-y: auto;
-            height: 100%;
+        footer {
+            flex-shrink: 0;
+            height: var(--footer-height);
             position: fixed;
+            bottom: 0;
             left: 0;
-            top: 80px;
-            bottom: 60px;
-            z-index: 10;
-            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            right: 0;
+            z-index: 20;
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        .sidebar.collapsed {
-            width: 60px;
-        }
-
-        .sidebar-menu {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .sidebar-menu li {
-            margin: 0;
-        }
-
-        .sidebar-menu a {
-            display: flex;
-            align-items: center;
-            padding: 12px 20px;
-            color: var(--text-primary);
-            text-decoration: none;
-            transition: all 0.3s;
-            border-left: 3px solid transparent;
-        }
-
-        .sidebar-menu a:hover {
-            background-color: rgba(16, 185, 129, 0.1);
-            color: var(--accent-color);
-            border-left: 3px solid var(--accent-color);
-        }
-
-        .sidebar-menu a.active {
-            background-color: rgba(16, 185, 129, 0.2);
-            color: var(--accent-color);
-            border-left: 3px solid var(--accent-color);
-        }
-
-        .sidebar-menu i {
-            width: 20px;
-            margin-right: 10px;
-            text-align: center;
-        }
-
-        .sidebar.collapsed .menu-text {
-            display: none;
-        }
-
-        /* Main content - Scrollable */
-        .main-content {
-            flex: 1;
-            padding: 20px;
-            overflow-y: auto;
-            margin-left: 250px;
-            transition: margin-left 0.3s;
-            height: 100%;
-        }
-
-        .main-content.sidebar-collapsed {
-            margin-left: 60px;
-        }
-
+        /* ─── HEADER ─── */
         .dashboard-header {
-            background-color: var(--bg-secondary);
+            background-color: rgba(6, 8, 16, 0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
             border-bottom: 1px solid var(--border-color);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
             z-index: 20;
-            height: 80px;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
         }
 
-        .card {
-            background-color: var(--bg-card);
+        .light-mode .dashboard-header {
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .sidebar-toggle-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--border-color);
             border: 1px solid var(--border-color);
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            padding: 1.5rem;
-            transition: transform 0.2s;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sidebar-toggle-btn:hover {
+            background: var(--accent-dim);
+            border-color: var(--border-accent);
+            color: var(--accent-color);
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-icon i {
+            color: #060810;
+            font-size: 14px;
+        }
+
+        .brand-name {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 17px;
+            letter-spacing: -0.02em;
             color: var(--text-primary);
         }
 
-        .card:hover {
-            transform: translateY(-2px);
+        .brand-name span {
+            color: var(--accent-color);
         }
 
-        /* Flash Message Styles */
-        .flash-messages-container {
-            position: fixed;
-            top: 80px;
-            left: 250px;
-            right: 0;
-            z-index: 25;
-            transition: left 0.3s;
-            padding: 20px;
-            pointer-events: none;
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        .flash-messages-container.sidebar-collapsed {
-            left: 60px;
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--border-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
         }
 
-        .flash-message {
-            pointer-events: auto;
-            margin-bottom: 10px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        .icon-btn:hover {
+            background: var(--accent-dim);
+            border-color: var(--border-accent);
+            color: var(--accent-color);
         }
 
+        .icon-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 16px;
+            height: 16px;
+            background: #ef4444;
+            border-radius: 50%;
+            font-size: 9px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            border: 2px solid var(--bg-primary);
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #ef4444;
+        }
+
+        /* ─── NOTIFICATION ─── */
         .notification-dropdown {
             position: absolute;
-            top: 100%;
+            top: calc(100% + 10px);
             right: 0;
-            width: 320px;
-            background-color: var(--bg-card);
+            width: 340px;
+            background-color: var(--bg-secondary);
             border: 1px solid var(--border-color);
-            border-radius: 8px;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.04);
             z-index: 1000;
             display: none;
+            overflow: hidden;
         }
 
         .notification-dropdown.active {
             display: block;
+            animation: fadeSlideDown 0.2s ease;
+        }
+
+        @keyframes fadeSlideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .notification-header {
+            padding: 16px 20px 14px;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .notification-empty {
+            padding: 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* ─── SIDEBAR ─── */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            height: 100%;
+            position: fixed;
+            left: 0;
+            top: var(--header-height);
+            bottom: var(--footer-height);
+            z-index: 10;
+        }
+
+        .sidebar.collapsed {
+            width: 64px;
+        }
+
+        .sidebar-inner {
+            padding: 20px 12px;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .sidebar-section-label {
+            font-family: 'Syne', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 0 10px;
+            margin-bottom: 8px;
+            margin-top: 20px;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: opacity 0.2s;
+        }
+
+        .sidebar.collapsed .sidebar-section-label {
+            opacity: 0;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 2px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.2s;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-menu a:hover {
+            background: var(--accent-dim);
+            color: var(--text-primary);
+        }
+
+        .sidebar-menu a.active {
+            background: var(--accent-dim);
+            color: var(--accent-color);
+        }
+
+        .sidebar-menu a.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 60%;
+            background: var(--accent-color);
+            border-radius: 0 3px 3px 0;
+        }
+
+        .menu-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            transition: background 0.2s;
+        }
+
+        .sidebar-menu a:hover .menu-icon,
+        .sidebar-menu a.active .menu-icon {
+            background: var(--accent-dim);
+        }
+
+        .menu-text {
+            font-size: 14px;
+            transition: opacity 0.2s;
+        }
+
+        .sidebar.collapsed .menu-text {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ─── MAIN CONTENT ─── */
+        .main-content {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-content.sidebar-collapsed {
+            margin-left: 64px;
+        }
+
+        /* ─── PAGE HEADER ─── */
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-eyebrow {
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .page-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .page-desc {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* ─── METRIC CARDS ─── */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 22px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .metric-card:hover {
+            border-color: var(--border-accent);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .metric-card:hover::before {
+            opacity: 1;
+        }
+
+        .metric-card.blue::before {
+            background: linear-gradient(90deg, #3b82f6, transparent);
+        }
+
+        .metric-card.green::before {
+            background: linear-gradient(90deg, var(--accent-color), transparent);
+        }
+
+        .metric-card.purple::before {
+            background: linear-gradient(90deg, #8b5cf6, transparent);
+        }
+
+        .metric-card.orange::before {
+            background: linear-gradient(90deg, #f59e0b, transparent);
+        }
+
+        .metric-accent-bar {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            border-radius: 16px 0 0 16px;
+        }
+
+        .metric-card.blue .metric-accent-bar {
+            background: #3b82f6;
+        }
+
+        .metric-card.green .metric-accent-bar {
+            background: var(--accent-color);
+        }
+
+        .metric-card.purple .metric-accent-bar {
+            background: #8b5cf6;
+        }
+
+        .metric-card.orange .metric-accent-bar {
+            background: #f59e0b;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .metric-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+
+        .metric-trend {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .metric-trend.up {
+            color: var(--accent-color);
+        }
+
+        .metric-trend.neutral {
+            color: var(--text-secondary);
+        }
+
+        /* ─── CHART CARDS ─── */
+        .chart-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            transition: border-color 0.3s;
+        }
+
+        .chart-card:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .chart-card-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+            letter-spacing: -0.01em;
+        }
+
+        .chart-wrap {
+            position: relative;
+            height: 240px;
+        }
+
+        /* ─── TABLE ─── */
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .stats-table thead tr {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .stats-table th {
+            padding: 10px 14px;
+            text-align: left;
+            font-family: 'Syne', sans-serif;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .stats-table td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            vertical-align: middle;
+        }
+
+        .stats-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .stats-table tbody tr {
+            transition: background 0.15s;
+        }
+
+        .stats-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .company-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .company-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        /* ─── FOOTER ─── */
+        .site-footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            height: var(--footer-height);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .footer-text {
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .footer-text span {
+            color: var(--accent-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 100px;
         }
     </style>
 </head>
 
 <body>
-    <!-- Header -->
-    <header class="dashboard-header flex justify-between items-center px-6 py-4">
-        <div class="flex items-center">
-            <button id="sidebarToggle" class="mr-4 text-gray-300 hover:text-emerald-400 transition">
-                <i class="fas fa-bars text-xl"></i>
+    <!-- ─── HEADER ─── -->
+    <header class="dashboard-header">
+        <div class="header-brand">
+            <button id="sidebarToggle" class="sidebar-toggle-btn">
+                <i class="fas fa-bars" style="font-size:14px;"></i>
             </button>
-            <h2 class="text-xl font-semibold text-emerald-400">LaunchPad Statistics</h2>
+            <div class="brand-logo">
+                <div class="brand-icon"><i class="fas fa-rocket"></i></div>
+                <div class="brand-name">Launch<span>Pad</span></div>
+            </div>
         </div>
 
-        <div class="flex items-center space-x-6">
-            <div class="relative">
-                <button id="notificationToggle"
-                    class="relative p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
-                    <i class="fas fa-bell text-gray-300 text-xl"></i>
-                    <span
-                        class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+        <div class="header-actions">
+            <div style="position:relative;">
+                <button id="notificationToggle" class="icon-btn">
+                    <i class="fas fa-bell" style="font-size:15px;"></i>
+                    <span class="badge">3</span>
                 </button>
-                <!-- Notification Dropdown -->
                 <div class="notification-dropdown" id="notificationDropdown">
-                    <div class="p-4 border-b border-gray-700 font-bold" style="border-color: var(--border-color)">
-                        Notifications</div>
-                    <div class="p-4 text-sm text-gray-400">No new notifications</div>
+                    <div class="notification-header">Notifications</div>
+                    <div class="notification-empty">No new notifications</div>
                 </div>
             </div>
 
-            <div class="relative">
-                <button id="themeToggle" class="p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
-                    <i class="fas fa-moon text-gray-300"></i>
-                </button>
-            </div>
+            <button id="themeToggle" class="icon-btn" title="Toggle Theme">
+                <i class="fas fa-moon" style="font-size:14px;"></i>
+            </button>
 
-            <div class="relative">
+            <div>
                 <form action="{% url 'logout' %}" method="POST" class="inline">
                     {% csrf_token %}
-                    <button type="submit" class="p-2 block rounded-lg bg-gray-700 hover:bg-red-500 transition"
-                        title="Logout">
-                        <i class="fas fa-sign-out-alt text-gray-300"></i>
+                    <button type="submit" class="icon-btn logout-btn" title="Logout">
+                        <i class="fas fa-sign-out-alt" style="font-size:14px;"></i>
                     </button>
                 </form>
             </div>
         </div>
     </header>
 
-    <!-- Layout Container -->
+    <!-- ─── LAYOUT ─── -->
     <div class="layout-container">
-        <!-- Sidebar - Fixed -->
+        <!-- Sidebar -->
         <aside id="sidebar" class="sidebar">
-            <ul class="sidebar-menu">
-                <li>
-                    <a href="{% url 'tpc-admin' %}">
-                        <i class="fas fa-home"></i>
-                        <span class="menu-text">Dashboard</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{% url 'placement-applications' %}">
-                        <i class="fas fa-file-alt"></i>
-                        <span class="menu-text">Applications</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{% url 'job-listings' %}">
-                        <i class="fas fa-briefcase"></i>
-                        <span class="menu-text">Job Listings</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{% url 'manage-students' %}">
-                        <i class="fas fa-users"></i>
-                        <span class="menu-text">Student Data</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{% url 'lab-management' %}">
-                        <i class="fas fa-flask"></i>
-                        <span class="menu-text">Lab Management</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{% url 'poster_generation' %}">
-                        <i class="fas fa-image"></i>
-                        <span class="menu-text">Poster Generation</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{% url 'statistics' %}" class="active">
-                        <i class="fas fa-chart-pie"></i>
-                        <span class="menu-text">Statistics</span>
-                    </a>
-                </li>
-                        <li>
-          <a href="{% url 'manage-training' %}">
-            <i class="fas fa-chalkboard-teacher"></i>
-            <span class="menu-text">Manage Training</span>
-          </a>
-        </li>
-      <li>
-                    <a href="#">
-                        <i class="fas fa-cog"></i>
-                        <span class="menu-text">Settings</span>
-                    </a>
-                </li>
-            </ul>
+            <div class="sidebar-inner">
+                <div class="sidebar-section-label">Main</div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="{% url 'tpc-admin' %}">
+                            <span class="menu-icon"><i class="fas fa-home"></i></span>
+                            <span class="menu-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'placement-applications' %}">
+                            <span class="menu-icon"><i class="fas fa-file-alt"></i></span>
+                            <span class="menu-text">Applications</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'job-listings' %}">
+                            <span class="menu-icon"><i class="fas fa-briefcase"></i></span>
+                            <span class="menu-text">Job Listings</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label">Manage</div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="{% url 'manage-students' %}">
+                            <span class="menu-icon"><i class="fas fa-users"></i></span>
+                            <span class="menu-text">Student Data</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'lab-management' %}">
+                            <span class="menu-icon"><i class="fas fa-flask"></i></span>
+                            <span class="menu-text">Lab Management</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'manage-training' %}">
+                            <span class="menu-icon"><i class="fas fa-chalkboard-teacher"></i></span>
+                            <span class="menu-text">Placement Training</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-section-label">Tools</div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="{% url 'poster_generation' %}">
+                            <span class="menu-icon"><i class="fas fa-image"></i></span>
+                            <span class="menu-text">Poster Generation</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'statistics' %}" class="active">
+                            <span class="menu-icon"><i class="fas fa-chart-pie"></i></span>
+                            <span class="menu-text">Statistics</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#">
+                            <span class="menu-icon"><i class="fas fa-cog"></i></span>
+                            <span class="menu-text">Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </aside>
 
-        <!-- Main Content - Scrollable -->
+        <!-- Main Content -->
         <main class="main-content" id="mainContent">
-            <!-- Header -->
-            <div class="flex justify-between items-center mb-8">
-                <div>
-                    <h2 class="text-3xl font-bold" style="color:var(--text-primary)">Placement Statistics</h2>
-                    <p style="color:var(--text-secondary)" class="mt-1">Overview of placement performance for 2024-2025
-                    </p>
+
+            <div class="page-header">
+                <div class="page-eyebrow">Class of {{ latest_year|default:"N/A" }}</div>
+                <h2 class="page-title">Placement Statistics</h2>
+                <p class="page-desc">Overview of placement performance for the recent academic year</p>
+            </div>
+
+            {% if has_data %}
+            <div class="metrics-grid">
+                <div class="metric-card blue">
+                    <div class="metric-accent-bar"></div>
+                    <div class="metric-label" style="padding-left:8px;">Students Placed</div>
+                    <div class="metric-value" style="padding-left:8px;">{{ total_placed }}</div>
+                    <div class="metric-trend up" style="padding-left:8px;">
+                        <i class="fas fa-check-circle" style="font-size:10px;"></i> Successfully placed
+                    </div>
+                </div>
+                <div class="metric-card green">
+                    <div class="metric-accent-bar"></div>
+                    <div class="metric-label" style="padding-left:8px;">Average Package</div>
+                    <div class="metric-value" style="padding-left:8px;">{{ overall_avg }} LPA</div>
+                    <div class="metric-trend up" style="padding-left:8px;">
+                        <i class="fas fa-chart-line" style="font-size:10px;"></i> Across all branches
+                    </div>
+                </div>
+                <div class="metric-card purple">
+                    <div class="metric-accent-bar"></div>
+                    <div class="metric-label" style="padding-left:8px;">Highest Package</div>
+                    <div class="metric-value" style="padding-left:8px;">{{ max_package }} LPA</div>
+                    <div class="metric-trend neutral" style="padding-left:8px;">
+                        Top offer this year
+                    </div>
+                </div>
+                <div class="metric-card orange">
+                    <div class="metric-accent-bar"></div>
+                    <div class="metric-label" style="padding-left:8px;">Total Unplaced</div>
+                    <div class="metric-value" style="padding-left:8px;">{{ unplaced_students }}</div>
+                    <div class="metric-trend neutral" style="padding-left:8px;">
+                        Still seeking opportunities
+                    </div>
                 </div>
             </div>
 
-            <!-- Metric Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                <div class="card border-l-4 border-blue-500">
-                    <div class="text-sm font-medium mb-1" style="color:var(--text-secondary)">Students Placed</div>
-                    <div class="text-3xl font-bold" style="color:var(--text-primary)">482</div>
-                    <div class="text-emerald-500 text-sm mt-2 flex items-center gap-1">
-                        <i class="fas fa-arrow-up"></i> 12% vs last year
-                    </div>
-                </div>
-                <div class="card border-l-4 border-emerald-500">
-                    <div class="text-sm font-medium mb-1" style="color:var(--text-secondary)">Average Package</div>
-                    <div class="text-3xl font-bold" style="color:var(--text-primary)">12.5 LPA</div>
-                    <div class="text-emerald-500 text-sm mt-2 flex items-center gap-1">
-                        <i class="fas fa-arrow-up"></i> 8.4% vs last year
-                    </div>
-                </div>
-                <div class="card border-l-4 border-purple-500">
-                    <div class="text-sm font-medium mb-1" style="color:var(--text-secondary)">Highest Package</div>
-                    <div class="text-3xl font-bold" style="color:var(--text-primary)">45.0 LPA</div>
-                    <div class="text-sm mt-2" style="color:var(--text-secondary)">Offered by Microsoft</div>
-                </div>
-                <div class="card border-l-4 border-orange-500">
-                    <div class="text-sm font-medium mb-1" style="color:var(--text-secondary)">Companies Visited</div>
-                    <div class="text-3xl font-bold" style="color:var(--text-primary)">64</div>
-                    <div class="text-emerald-500 text-sm mt-2 flex items-center gap-1">
-                        <i class="fas fa-arrow-up"></i> 5 new partners
-                    </div>
-                </div>
-            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
 
-            <!-- Charts Section -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-                <div class="card">
-                    <h3 class="text-lg font-bold mb-4 border-b pb-2"
-                        style="color:var(--text-primary); border-color:var(--border-color)">Branch-wise Placements</h3>
-                    <div class="relative h-64">
+                <div class="chart-card">
+                    <div class="chart-card-title">Branch-wise Placements</div>
+                    <div class="chart-wrap">
                         <canvas id="branchChart"></canvas>
                     </div>
                 </div>
-                <div class="card">
-                    <h3 class="text-lg font-bold mb-4 border-b pb-2"
-                        style="color:var(--text-primary); border-color:var(--border-color)">Placement Trends (Monthly)
-                    </h3>
-                    <div class="relative h-64">
-                        <canvas id="trendChart"></canvas>
-                    </div>
-                </div>
-            </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <!-- Top Recruiters -->
-                <div class="card col-span-2">
-                    <h3 class="text-lg font-bold mb-4 border-b pb-2"
-                        style="color:var(--text-primary); border-color:var(--border-color)">Top Recruiters</h3>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="text-sm border-b"
-                                    style="color:var(--text-secondary); border-color:var(--border-color)">
-                                    <th class="p-3">Company</th>
-                                    <th class="p-3">Role</th>
-                                    <th class="p-3">Hired</th>
-                                    <th class="p-3">Avg CTC</th>
-                                </tr>
-                            </thead>
-                            <tbody style="color:var(--text-primary)">
-                                <tr class="border-b" style="border-color:var(--border-color)">
-                                    <td class="p-3 font-medium flex items-center gap-2">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-xs">
-                                            G</div> Google
-                                    </td>
-                                    <td class="p-3">SDE I</td>
-                                    <td class="p-3">12</td>
-                                    <td class="p-3">28 LPA</td>
-                                </tr>
-                                <tr class="border-b" style="border-color:var(--border-color)">
-                                    <td class="p-3 font-medium flex items-center gap-2">
-                                        <div
-                                            class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold text-xs">
-                                            A</div> Amazon
-                                    </td>
-                                    <td class="p-3">SDE, BIE</td>
-                                    <td class="p-3">18</td>
-                                    <td class="p-3">24 LPA</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Status Chart -->
-                <div class="card">
-                    <h3 class="text-lg font-bold mb-4 border-b pb-2"
-                        style="color:var(--text-primary); border-color:var(--border-color)">Placement Status</h3>
-                    <div class="relative h-64 flex justify-center">
+                <div class="chart-card">
+                    <div class="chart-card-title">Overall Placement Status</div>
+                    <div class="chart-wrap" style="height:220px; display:flex; justify-content:center;">
                         <canvas id="statusChart"></canvas>
                     </div>
                 </div>
+
             </div>
+
+            <div style="display:grid; grid-template-columns:1fr; gap:16px; margin-bottom:32px;">
+
+                <div class="chart-card">
+                    <div class="chart-card-title">Year-over-Year Placements</div>
+                    <div class="chart-wrap">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            {{ branches_json|json_script:"branches-data" }}
+            {{ placed_students_json|json_script:"placed-data" }}
+
+            {{ trend_years_json|json_script:"trend-years-data" }}
+            {{ trend_placed_json|json_script:"trend-placed-data" }}
+            {{ total_placed|json_script:"total-placed-data" }}
+            {{ unplaced_students|json_script:"unplaced-students-data" }}
+
+            {% else %}
+            <div class="text-center py-20 bg-gray-900 rounded-lg border border-gray-800 mt-8">
+                <i class="fas fa-chart-pie text-gray-700 text-6xl mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-500">No Statistics Available</h2>
+            </div>
+            {% endif %}
+
         </main>
     </div>
 
-    <footer class="py-4 text-center text-sm transition-colors duration-300"
-        style="margin-left: 250px; background-color: var(--bg-primary); color: var(--text-secondary); border-top: 1px solid var(--border-color);">
-        © 2025 LaunchPad. All Rights Reserved.
+    <footer class="site-footer" id="siteFooter" style="margin-left: var(--sidebar-width);">
+        <div class="footer-text">© 2026 <span>LaunchPad</span>. All Rights Reserved.</div>
     </footer>
-
-    <!-- Settings Modal -->
-
 
     <script>
         let isLightMode = false;
-
-
         let sidebarCollapsed = false;
 
         const themeToggle = document.getElementById('themeToggle');
@@ -435,92 +914,142 @@
         const mainContent = document.getElementById('mainContent');
         const notificationToggle = document.getElementById('notificationToggle');
         const notificationDropdown = document.getElementById('notificationDropdown');
-        const footer = document.querySelector('footer');
+        const footer = document.getElementById('siteFooter');
 
-        // Theme toggle functionality
+        // Theme toggle
         themeToggle.addEventListener('click', () => {
             isLightMode = !isLightMode;
             document.body.classList.toggle('light-mode', isLightMode);
-            if (isLightMode) {
-                themeToggle.innerHTML = '<i class="fas fa-sun text-gray-300"></i>';
-            } else {
-                themeToggle.innerHTML = '<i class="fas fa-moon text-gray-300"></i>';
-            }
-            // Re-trigger chart rendering if needed to update colors
+            themeToggle.innerHTML = isLightMode
+                ? '<i class="fas fa-sun" style="font-size:14px;"></i>'
+                : '<i class="fas fa-moon" style="font-size:14px;"></i>';
         });
 
-        // Sidebar toggle functionality
+        // Sidebar toggle
         sidebarToggle.addEventListener('click', () => {
             sidebarCollapsed = !sidebarCollapsed;
             sidebar.classList.toggle('collapsed', sidebarCollapsed);
             mainContent.classList.toggle('sidebar-collapsed', sidebarCollapsed);
-
-            if (sidebarCollapsed) {
-                footer.style.marginLeft = '60px';
-            } else {
-                footer.style.marginLeft = '250px';
-            }
+            footer.style.marginLeft = sidebarCollapsed ? '64px' : 'var(--sidebar-width)';
         });
 
         // Notification toggle
         notificationToggle.addEventListener('click', () => {
             notificationDropdown.classList.toggle('active');
         });
-
         document.addEventListener('click', (e) => {
             if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
                 notificationDropdown.classList.remove('active');
             }
         });
 
-        // --- Charts ---
-        const ctxBranch = document.getElementById('branchChart').getContext('2d');
-        new Chart(ctxBranch, {
-            type: 'bar',
-            data: {
-                labels: ['CSE', 'ECE', 'ME', 'IT', 'CE'],
-                datasets: [{
-                    label: 'Students Placed',
-                    data: [150, 120, 80, 95, 37],
-                    backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'],
-                    borderRadius: 6
-                }]
-            },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } } }
-        });
+        // ─── DYNAMIC CHARTS FROM DJANGO ───
+        // Parse Django Data
+        const branchDataEl = document.getElementById('branches-data');
+        if (branchDataEl) {
+            const branchLabels = JSON.parse(document.getElementById('branches-data').textContent);
+            const placedData = JSON.parse(document.getElementById('placed-data').textContent);
+            const totalPlaced = JSON.parse(document.getElementById('total-placed-data').textContent);
+            const unplacedStudents = JSON.parse(document.getElementById('unplaced-students-data').textContent);
 
-        const ctxTrend = document.getElementById('trendChart').getContext('2d');
-        new Chart(ctxTrend, {
-            type: 'line',
-            data: {
-                labels: ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan'],
-                datasets: [{
-                    label: 'Placements',
-                    data: [12, 45, 120, 80, 60, 165],
-                    borderColor: '#6366f1',
-                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
-                    tension: 0.4,
-                    fill: true
-                }]
-            },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { borderDash: [2, 2] } }, x: { grid: { display: false } } } }
-        });
 
-        const ctxStatus = document.getElementById('statusChart').getContext('2d');
-        new Chart(ctxStatus, {
-            type: 'doughnut',
-            data: {
-                labels: ['Placed', 'Offers Received', 'Unplaced'],
-                datasets: [{
-                    data: [482, 120, 58],
-                    backgroundColor: ['#10b981', '#3b82f6', '#e2e8f0'],
-                    borderWidth: 0
-                }]
-            },
-            options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } } } }
-        });
+            const chartDefaults = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            };
+
+            const gridColor = 'rgba(255,255,255,0.05)';
+            const tickColor = '#334155';
+
+            // 1. Dynamic Branch Chart
+            new Chart(document.getElementById('branchChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: branchLabels,
+                    datasets: [{
+                        label: 'Students Placed',
+                        data: placedData,
+                        backgroundColor: ['rgba(59,130,246,0.7)', 'rgba(0,255,135,0.7)', 'rgba(245,158,11,0.7)', 'rgba(139,92,246,0.7)', 'rgba(239,68,68,0.7)'],
+                        borderColor: ['#3b82f6', '#00ff87', '#f59e0b', '#8b5cf6', '#ef4444'],
+                        borderWidth: 1,
+                        borderRadius: 6,
+                    }]
+                },
+                options: {
+                    ...chartDefaults,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: gridColor, drawBorder: false }, ticks: { color: tickColor, font: { family: 'DM Sans' } }, border: { display: false } },
+                        x: { grid: { display: false }, ticks: { color: tickColor, font: { family: 'DM Sans' } }, border: { display: false } }
+                    }
+                }
+            });
+
+            // 2. Dynamic Status Doughnut
+            new Chart(document.getElementById('statusChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Placed', 'Unplaced'],
+                    datasets: [{
+                        data: [totalPlaced, unplacedStudents],
+                        backgroundColor: ['#00ff87', 'rgba(255,255,255,0.08)'],
+                        borderColor: ['rgba(0,255,135,0.3)', 'rgba(255,255,255,0.06)'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '72%',
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyleWidth: 8,
+                                color: tickColor,
+                                font: { family: 'DM Sans', size: 12 },
+                                padding: 16
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Parse the new Trend Data
+            const trendYears = JSON.parse(document.getElementById('trend-years-data').textContent);
+            const trendPlaced = JSON.parse(document.getElementById('trend-placed-data').textContent);
+
+            // 3. Dynamic Trend Chart (Line)
+            new Chart(document.getElementById('trendChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: trendYears, // DYNAMIC: [2024, 2025, etc.]
+                    datasets: [{
+                        label: 'Total Placements',
+                        data: trendPlaced, // DYNAMIC: [480, 520, etc.]
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99,102,241,0.08)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#6366f1',
+                        pointBorderColor: '#060810',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    ...chartDefaults,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: gridColor, drawBorder: false }, ticks: { color: tickColor, font: { family: 'DM Sans' } }, border: { display: false } },
+                        x: { grid: { display: false }, ticks: { color: tickColor, font: { family: 'DM Sans' } }, border: { display: false } }
+                    }
+                }
+            });
+        }
     </script>
 </body>
 
 </html>
-

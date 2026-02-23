@@ -19,6 +19,14 @@ from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from reportlab.lib import colors
 from textwrap import wrap
+from .models import TrainingFeedback, Announcement, Branch, PlacementStatistic
+from .forms import AnnouncementForm
+from django.db.models import Avg, Max, Sum
+from django.utils import timezone
+import pandas as pd
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib.styles import getSampleStyleSheet
+import json
 
 # Create your views here.
 
@@ -239,13 +247,24 @@ def placement_applications_view(request):
     }
     return render(request, 'pages/placement-applications.html', context)
 
+@login_required
 @student_required
 def student_dashboard_view(request):
     # Fetch approved drives that target the student's college
     approved_drives = PlacementDrive.objects.filter(
         status='Approved', colleges=request.user.college
     ).order_by('-created_at').distinct()
-    return render(request, 'pages/studentdashboard.html', {'drives': approved_drives})
+    
+    # Fetch the 5 most recent announcements
+    recent_announcements = Announcement.objects.all().order_by('-date_posted')[:5]
+    
+    context = {
+        'drives': approved_drives,
+        'announcements': recent_announcements,
+        'announcement_count': recent_announcements.count(),
+    }
+    
+    return render(request, 'pages/studentdashboard.html', context)
 
 @student_required
 def manage_resumes_view(request):
@@ -267,13 +286,53 @@ def manage_gradecards_view(request):
     """View for managing student grade cards"""
     return render(request, 'pages/manage_gradecards.html')
 
+@login_required
 @tpc_admin_required
 def tpc_admin_view(request):
-    # Only show pending drives that target this TPC admin's college
+    # --- 1. Existing Logic: Pending drives for this TPC admin's college ---
     pending_drives = PlacementDrive.objects.filter(
         status='Pending', colleges=request.user.college
     ).order_by('-created_at').distinct()
-    return render(request, 'pages/tpc-admin.html', {'pending_drives': pending_drives})
+
+    # --- 2. Live Counts for Quick Stats ---
+    try:
+        pending_applications = 0
+        active_jobs = 0
+        total_students = CustomUser.objects.filter(role='STUDENT').count()
+        upcoming_drives = PlacementDrive.objects.filter(drive_date__gte=timezone.now().date()).count()
+    except Exception as e:
+        print(f"Error fetching quick stats: {e}")
+        pending_applications = 0
+        active_jobs = 0
+        total_students = 0
+        upcoming_drives = 0
+
+    # --- 3. Gather Chart Data grouped by Year ---
+    stats = PlacementStatistic.objects.select_related('branch').order_by('-passing_year')
+    
+    placement_data = {}
+    available_years = []
+
+    for stat in stats:
+        year = str(stat.passing_year)
+        if stat.passing_year not in available_years:
+            available_years.append(stat.passing_year)
+        if year not in placement_data:
+            placement_data[year] = {'branches': {}}
+        placement_data[year]['branches'][stat.branch.code] = stat.placed_students
+
+    # --- 4. Pass Everything to the Template ---
+    context = {
+        'pending_drives': pending_drives,
+        'pending_applications': pending_applications,
+        'active_jobs': active_jobs,
+        'total_students': total_students,
+        'upcoming_drives': upcoming_drives,
+        'placement_data_json': placement_data,
+        'available_years': available_years,
+    }
+    
+    return render(request, 'pages/tpc-admin.html', context)
 
 def logout_view(request):
     # 1. Add the message to the session FIRST
@@ -502,9 +561,70 @@ def poster_generation_view(request):
 def statistics_view(request):
     """
     View for displaying placement statistics dashboard.
-    Data is hardcoded in the template.
+    DB-driven using PlacementStatistic model.
     """
-    return render(request, 'pages/statistics.html')
+    latest_year_dict = PlacementStatistic.objects.aggregate(Max('passing_year'))
+    latest_year = latest_year_dict['passing_year__max']
+    
+    context = {'latest_year': latest_year}
+    
+    if latest_year:
+        # --- 1. Data for the Current Year (Bar & Doughnut Charts) ---
+        stats = PlacementStatistic.objects.filter(passing_year=latest_year).select_related('branch')
+        
+        branches = []
+        placed_students_list = []
+        total_placed = 0
+        total_students = 0
+        max_package = 0.0
+        sum_avg_package = 0.0
+        count_branches = 0
+
+        for stat in stats:
+            branches.append(stat.branch.code)
+            placed_students_list.append(stat.placed_students)
+            total_placed += stat.placed_students
+            total_students += stat.total_students
+            
+            if stat.highest_package and float(stat.highest_package) > max_package:
+                max_package = float(stat.highest_package)
+            if stat.average_package:
+                sum_avg_package += float(stat.average_package)
+                count_branches += 1
+
+        overall_avg = round(sum_avg_package / count_branches, 2) if count_branches > 0 else 0
+        unplaced_students = total_students - total_placed
+
+        # --- 2. Data for the Historical Trend (Line Chart) ---
+        yearly_stats = PlacementStatistic.objects.values('passing_year').annotate(
+            yearly_total_placed=Sum('placed_students')
+        ).order_by('passing_year')
+
+        trend_years = []
+        trend_placed = []
+        
+        for yearly in yearly_stats:
+            trend_years.append(str(yearly['passing_year']))
+            trend_placed.append(yearly['yearly_total_placed'])
+
+        # --- 3. Pass everything to the template ---
+        context.update({
+            'has_data': True,
+            'total_placed': total_placed,
+            'max_package': max_package,
+            'overall_avg': overall_avg,
+            'unplaced_students': unplaced_students,
+            
+            # JSON for Charts
+            'branches_json': branches,
+            'placed_students_json': placed_students_list, 
+            'trend_years_json': trend_years,
+            'trend_placed_json': trend_placed,
+        })
+    else:
+        context['has_data'] = False
+
+    return render(request, 'pages/statistics.html', context)
 
 
 # ============ LAB MANAGEMENT API ENDPOINTS ============
@@ -1012,3 +1132,162 @@ Launch Pad
     sessions = TrainingSession.objects.all().order_by('-date')
     
     return render(request, 'pages/manage_training.html', {'form': form, 'sessions': sessions})
+
+
+@login_required
+def student_training_view(request):
+    student = request.user.student 
+    
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        session_id = request.POST.get('session_id')
+        session = get_object_or_404(TrainingSession, id=session_id)
+        
+        # LOGIC 1: Student clicks "Register"
+        if action == 'register':
+            if session.date > timezone.now():
+                session.registered_students.add(student)
+                messages.success(request, f"Successfully registered for {session.topic}!")
+            else:
+                messages.error(request, "You cannot register for a session that has already passed.")
+                
+        # LOGIC 2: Student submits "Feedback"
+        elif action == 'feedback':
+            rating = request.POST.get('rating')
+            comments = request.POST.get('comments')
+            
+            if TrainingFeedback.objects.filter(session=session, student=student).exists():
+                messages.error(request, "You have already submitted feedback for this session.")
+            else:
+                TrainingFeedback.objects.create(session=session, student=student, rating=rating, comments=comments)
+                messages.success(request, "Thank you! Your feedback has been recorded.")
+        
+        return redirect('student-training')
+
+    # --- GET REQUEST LOGIC (Displaying the page) ---
+    sessions = TrainingSession.objects.all().order_by('-date')
+    
+    reviewed_session_ids = TrainingFeedback.objects.filter(student=student).values_list('session_id', flat=True)
+    registered_session_ids = student.registered_trainings.values_list('id', flat=True)
+    
+    context = {
+        'sessions': sessions,
+        'reviewed_session_ids': reviewed_session_ids,
+        'registered_session_ids': registered_session_ids,
+        'now': timezone.now(),
+    }
+    return render(request, 'pages/student_training.html', context)
+
+
+@login_required
+@tpc_admin_required
+def download_training_report(request, session_id):
+    session = get_object_or_404(TrainingSession, id=session_id)
+    feedbacks = session.feedbacks.all()
+    
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="Training_Report_{session.id}.pdf"'
+    
+    doc = SimpleDocTemplate(response, pagesize=letter)
+    elements = []
+    styles = getSampleStyleSheet()
+    
+    # --- 1. Report Header ---
+    elements.append(Paragraph(f"Placement Training Report", styles['Title']))
+    elements.append(Paragraph(f"Topic: {session.topic}", styles['Heading2']))
+    elements.append(Spacer(1, 12))
+    
+    # --- 2. Session Statistics ---
+    elements.append(Paragraph(f"<b>Trainer:</b> {session.trainer_name}", styles['Normal']))
+    elements.append(Paragraph(f"<b>Date:</b> {session.date.strftime('%B %d, %Y')}", styles['Normal']))
+    elements.append(Paragraph(f"<b>Total Registered:</b> {session.registered_students.count()}", styles['Normal']))
+    elements.append(Paragraph(f"<b>Feedback Responses:</b> {feedbacks.count()}", styles['Normal']))
+    
+    avg_rating = feedbacks.aggregate(Avg('rating'))['rating__avg']
+    avg_str = f"{avg_rating:.1f} / 5.0" if avg_rating else "N/A"
+    elements.append(Paragraph(f"<b>Average Rating:</b> {avg_str}", styles['Normal']))
+    elements.append(Spacer(1, 20))
+    
+    # --- 3. Feedback Table ---
+    if feedbacks.exists():
+        data = [['Student', 'Rating', 'Comments']]
+        for f in feedbacks:
+            student_name = f.student.user.get_full_name() or f.student.user.username
+            comment_paragraph = Paragraph(f.comments, styles['Normal'])
+            data.append([student_name, f"{f.rating} Stars", comment_paragraph])
+        
+        t = Table(data, colWidths=[120, 60, 280])
+        t.setStyle(TableStyle([
+            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#2563eb')),
+            ('TEXTCOLOR', (0,0), (-1,0), colors.whitesmoke),
+            ('ALIGN', (0,0), (-1,-1), 'LEFT'),
+            ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+            ('BOTTOMPADDING', (0,0), (-1,0), 10),
+            ('BACKGROUND', (0,1), (-1,-1), colors.HexColor('#f8fafc')),
+            ('GRID', (0,0), (-1,-1), 1, colors.HexColor('#e2e8f0')),
+            ('VALIGN',(0,0),(-1,-1),'TOP'),
+        ]))
+        elements.append(t)
+    else:
+        elements.append(Paragraph("No feedback has been submitted for this session yet.", styles['Italic']))
+        
+    doc.build(elements)
+    return response
+
+
+@login_required
+@tpc_admin_required
+def manage_announcements(request):
+    if request.method == 'POST':
+        form = AnnouncementForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Announcement posted successfully! All students can now see it.")
+            return redirect('manage-announcements')
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = AnnouncementForm()
+
+    announcements = Announcement.objects.all().order_by('-date_posted')
+    
+    return render(request, 'pages/manage_announcements.html', {'form': form, 'announcements': announcements})
+
+
+@login_required
+@tpc_admin_required
+def upload_statistics(request):
+    if request.method == 'POST' and request.FILES.get('excel_file'):
+        excel_file = request.FILES['excel_file']
+        
+        try:
+            df = pd.read_excel(excel_file)
+            records_added = 0
+            
+            for index, row in df.iterrows():
+                branch, created = Branch.objects.get_or_create(
+                    code=str(row['Branch Code']).strip().upper(),
+                    defaults={'name': str(row['Branch Name']).strip()}
+                )
+                
+                stat, stat_created = PlacementStatistic.objects.update_or_create(
+                    branch=branch,
+                    passing_year=int(row['Year']),
+                    defaults={
+                        'total_students': int(row['Total Students']),
+                        'placed_students': int(row['Placed Students']),
+                        'highest_package': float(row['Highest Package']) if pd.notna(row['Highest Package']) else None,
+                        'average_package': float(row['Average Package']) if pd.notna(row['Average Package']) else None,
+                    }
+                )
+                records_added += 1
+                
+            messages.success(request, f"Successfully processed {records_added} records from the Excel file!")
+            
+        except Exception as e:
+            messages.error(request, f"Error processing file. Please ensure the columns match the template. Error: {str(e)}")
+            
+        return redirect('upload-statistics')
+
+    all_stats = PlacementStatistic.objects.all().select_related('branch').order_by('-passing_year', 'branch__code')
+    return render(request, 'pages/upload_statistics.html', {'stats': all_stats})

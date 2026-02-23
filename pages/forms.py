@@ -2,7 +2,7 @@ from django import forms
 from .models import CollegeRequest, CollegePartner, PlacementDrive, StudentResume
 from django.core.exceptions import ValidationError
 from django.contrib.auth.forms import AuthenticationForm
-from .models import Student, TrainingSession
+from .models import Student, TrainingSession, Announcement
 
 # Define your CSS classes in a variable for easy reuse
 tailwind_input_classes = "w-full px-4 py-2 rounded-lg bg-[#1e293b] border border-[#334155] text-white focus:outline-none focus:ring-2 focus:ring-emerald-400"
@@ -135,4 +135,14 @@ class TrainingSessionForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'class': 'w-full p-2 border rounded', 'rows': 3, 'placeholder': 'What will be covered?'}),
             'study_material_link': forms.URLInput(attrs={'class': 'w-full p-2 border rounded', 'placeholder': 'Google Drive / Meeting Link'}),
             'assessment_link': forms.URLInput(attrs={'class': 'w-full p-2 border rounded', 'placeholder': 'HackerRank / Google Form Link'}),
+        }
+
+
+class AnnouncementForm(forms.ModelForm):
+    class Meta:
+        model = Announcement
+        fields = ['title', 'message']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'w-full p-2 border rounded', 'placeholder': 'e.g., Important: Infosys Drive Tomorrow'}),
+            'message': forms.Textarea(attrs={'class': 'w-full p-2 border rounded', 'rows': 4, 'placeholder': 'Type your announcement here...'}),
         }

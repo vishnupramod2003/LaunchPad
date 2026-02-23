@@ -362,13 +362,13 @@
           </a>
         </li>
         <li>
-          <a href="#" data-tooltip="Placement Drives">
+          <a href="{% url 'student-dashboard' %}" data-tooltip="Placement Drives">
             <i class="fas fa-briefcase"></i>
             <span class="menu-text">Placement Drives</span>
           </a>
         </li>
         <li>
-          <a href="#" data-tooltip="Training Programs">
+          <a href="{% url 'student-training' %}" data-tooltip="Training Programs">
             <i class="fas fa-graduation-cap"></i>
             <span class="menu-text">Training Programs</span>
           </a>
@@ -532,50 +532,49 @@
           <div class="card p-6 rounded-2xl">
             <h4 class="text-lg font-semibold text-emerald-400 mb-4">Placement Drives</h4>
             <div class="space-y-4">
-              
+
               {% if drives %}
-                {% for drive in drives %}
-                <div class="flex items-center justify-between p-3 border border-gray-700 rounded-lg hover:bg-gray-800/50 transition cursor-pointer"
-                    onclick="openDriveModal(this)"
-                    data-name="{{ drive.drive_name }}"
-                    data-position="{{ drive.position }}"
-                    data-cgpa="{{ drive.minimum_cgpa }}"
-                    data-date="{{ drive.drive_date }}"
-                    data-desc="{{ drive.job_description }}">
-                    
-                  <div class="flex items-center space-x-3">
-                    <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                      <i class="fas fa-briefcase text-emerald-400"></i>
-                    </div>
-                    <div>
-                      <p class="font-medium">{{ drive.drive_name }}</p>
-                      <p class="text-sm text-gray-400">{{ drive.position }} • Min CGPA: {{ drive.minimum_cgpa }}</p>
-                    </div>
+              {% for drive in drives %}
+              <div
+                class="flex items-center justify-between p-3 border border-gray-700 rounded-lg hover:bg-gray-800/50 transition cursor-pointer"
+                onclick="openDriveModal(this)" data-name="{{ drive.drive_name }}" data-position="{{ drive.position }}"
+                data-cgpa="{{ drive.minimum_cgpa }}" data-date="{{ drive.drive_date }}"
+                data-desc="{{ drive.job_description }}">
+
+                <div class="flex items-center space-x-3">
+                  <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                    <i class="fas fa-briefcase text-emerald-400"></i>
                   </div>
-                  
-                  <div class="flex flex-col items-end">
-                    <span class="text-xs text-gray-500 mb-1">{{ drive.drive_date }}</span>
-                    <a href="{% url 'apply_to_drive' drive.id %}" 
-                      onclick="event.stopPropagation()"
-                      class="px-3 py-1 bg-emerald-500/20 text-emerald-400 rounded-full text-xs hover:bg-emerald-500 hover:text-white transition">
-                      Apply
-                    </a>
+                  <div>
+                    <p class="font-medium">{{ drive.drive_name }}</p>
+                    <p class="text-sm text-gray-400">{{ drive.position }} • Min CGPA: {{ drive.minimum_cgpa }}</p>
                   </div>
                 </div>
-                {% endfor %}
+
+                <div class="flex flex-col items-end">
+                  <span class="text-xs text-gray-500 mb-1">{{ drive.drive_date }}</span>
+                  <a href="{% url 'apply_to_drive' drive.id %}" onclick="event.stopPropagation()"
+                    class="px-3 py-1 bg-emerald-500/20 text-emerald-400 rounded-full text-xs hover:bg-emerald-500 hover:text-white transition">
+                    Apply
+                  </a>
+                </div>
+              </div>
+              {% endfor %}
               {% else %}
-                <div class="text-center py-6 text-gray-500">
-                  <i class="fas fa-search mb-2 text-2xl"></i>
-                  <p>No active placement drives found.</p>
-                </div>
+              <div class="text-center py-6 text-gray-500">
+                <i class="fas fa-search mb-2 text-2xl"></i>
+                <p>No active placement drives found.</p>
+              </div>
               {% endif %}
 
             </div>
           </div>
 
-          <div id="driveModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
-            <div class="bg-[#1e293b] rounded-2xl max-w-2xl w-full border border-gray-700 shadow-2xl transform transition-all">
-              
+          <div id="driveModal"
+            class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+            <div
+              class="bg-[#1e293b] rounded-2xl max-w-2xl w-full border border-gray-700 shadow-2xl transform transition-all">
+
               <div class="p-6 border-b border-gray-700 flex justify-between items-start">
                 <div>
                   <h3 id="modalTitle" class="text-2xl font-bold text-white mb-1">Drive Name</h3>
@@ -600,7 +599,8 @@
 
                 <div>
                   <h4 class="text-sm font-semibold text-gray-300 mb-2">Job Description</h4>
-                  <div id="modalDesc" class="text-gray-400 text-sm leading-relaxed whitespace-pre-line p-4 bg-gray-800/30 rounded-lg border border-gray-700">
+                  <div id="modalDesc"
+                    class="text-gray-400 text-sm leading-relaxed whitespace-pre-line p-4 bg-gray-800/30 rounded-lg border border-gray-700">
                     --
                   </div>
                 </div>
@@ -608,7 +608,7 @@
 
               <div class="p-6 border-t border-gray-700 flex justify-end">
                 <button onclick="closeDriveModal()" class="px-4 py-2 text-gray-300 hover:text-white mr-2">Close</button>
-                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -721,34 +721,34 @@
     document.getElementById("viewResumeBtn").addEventListener("click", openResume);
 
     function openDriveModal(element) {
-    // 1. Get data from the clicked element
-    const name = element.getAttribute('data-name');
-    const position = element.getAttribute('data-position');
-    const cgpa = element.getAttribute('data-cgpa');
-    const date = element.getAttribute('data-date');
-    const desc = element.getAttribute('data-desc');
+      // 1. Get data from the clicked element
+      const name = element.getAttribute('data-name');
+      const position = element.getAttribute('data-position');
+      const cgpa = element.getAttribute('data-cgpa');
+      const date = element.getAttribute('data-date');
+      const desc = element.getAttribute('data-desc');
 
-    // 2. Populate the modal
-    document.getElementById('modalTitle').innerText = name;
-    document.getElementById('modalPosition').innerText = position;
-    document.getElementById('modalCgpa').innerText = cgpa;
-    document.getElementById('modalDate').innerText = date;
-    document.getElementById('modalDesc').innerText = desc;
+      // 2. Populate the modal
+      document.getElementById('modalTitle').innerText = name;
+      document.getElementById('modalPosition').innerText = position;
+      document.getElementById('modalCgpa').innerText = cgpa;
+      document.getElementById('modalDate').innerText = date;
+      document.getElementById('modalDesc').innerText = desc;
 
-    // 3. Show the modal
-    document.getElementById('driveModal').classList.remove('hidden');
-  }
-
-  function closeDriveModal() {
-    document.getElementById('driveModal').classList.add('hidden');
-  }
-
-  // Close modal if clicking outside content
-  document.getElementById('driveModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-      closeDriveModal();
+      // 3. Show the modal
+      document.getElementById('driveModal').classList.remove('hidden');
     }
-  });
+
+    function closeDriveModal() {
+      document.getElementById('driveModal').classList.add('hidden');
+    }
+
+    // Close modal if clicking outside content
+    document.getElementById('driveModal').addEventListener('click', function (e) {
+      if (e.target === this) {
+        closeDriveModal();
+      }
+    });
 
 
   </script>

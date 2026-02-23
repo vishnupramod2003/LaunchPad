@@ -4,6 +4,10 @@ from . import api_views # Import API views
 from django.contrib.auth import views as auth_views
 from .forms import StudentAuthenticationForm
 from pages.views import manage_training
+from pages.views import student_training_view
+from pages.views import download_training_report
+from pages.views import manage_announcements
+from pages.views import upload_statistics
 
 urlpatterns = [
     path('', views.landing_redirect_view, name='landing'),
@@ -48,6 +52,10 @@ urlpatterns = [
     path('resume-builder/', views.resume_builder_view, name='resume-builder'),
     path('download-resume/<int:student_id>/', views.generate_resume_pdf, name='download-resume'),
     path('manage-training/', manage_training, name='manage-training'),
+    path('student-training/', student_training_view, name='student-training'),
+    path('manage-training/report/<int:session_id>/', download_training_report, name='download-training-report'),
+    path('manage-announcements/', manage_announcements, name='manage-announcements'),
+    path('admin-dashboard/statistics/upload/', upload_statistics, name='upload-statistics'),
     
     # --- Flutter App API V1 ---
     path('api/v1/login/', api_views.LoginAPIView.as_view(), name='api-login'),

@@ -206,6 +206,7 @@ class TrainingSession(models.Model):
     # Optional resources for students
     study_material_link = models.URLField(blank=True, null=True, help_text="Link to PPT, Drive, or recording")
     assessment_link = models.URLField(blank=True, null=True, help_text="Link to Google Form quiz or HackerRank")
+    registered_students = models.ManyToManyField('Student', related_name='registered_trainings', blank=True)
     
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -232,3 +233,41 @@ class TrainingFeedback(models.Model):
 
     def __str__(self):
         return f"Feedback by {self.student.user.username} for {self.session.topic}"
+
+
+class Announcement(models.Model):
+    title = models.CharField(max_length=255)
+    message = models.TextField()
+    date_posted = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
+
+class Branch(models.Model):
+    name = models.CharField(max_length=150, help_text="e.g., Computer Science and Engineering")
+    code = models.CharField(max_length=15, unique=True, help_text="e.g., CSE")
+    is_active = models.BooleanField(default=True, help_text="Uncheck if the college stops offering this course")
+
+    def __str__(self):
+        return f"{self.name} ({self.code})"
+
+class PlacementStatistic(models.Model):
+    branch = models.ForeignKey(Branch, on_delete=models.CASCADE, related_name='statistics')
+    passing_year = models.IntegerField(help_text="e.g., 2024")
+    total_students = models.IntegerField(default=0)
+    placed_students = models.IntegerField(default=0)
+    highest_package = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True, help_text="In LPA (e.g., 12.50)")
+    average_package = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True, help_text="In LPA (e.g., 4.50)")
+
+    class Meta:
+        unique_together = ('branch', 'passing_year')
+
+    def __str__(self):
+        return f"{self.branch.code} - {self.passing_year}"
+        
+    @property
+    def placement_percentage(self):
+        if self.total_students > 0:
+            return round((self.placed_students / self.total_students) * 100, 2)
+        return 0

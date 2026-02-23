@@ -395,7 +395,7 @@
   <!-- Layout Container -->
   <div class="layout-container">
     <!-- Sidebar - Fixed -->
-    <aside id="sidebar" class="sidebar">
+        <aside id="sidebar" class="sidebar">
       <ul class="sidebar-menu">
         <li>
           <a href="{% url 'tpc-admin' %}">
@@ -439,13 +439,25 @@
             <span class="menu-text">Statistics</span>
           </a>
         </li>
-                <li>
+        <li>
           <a href="{% url 'manage-training' %}">
             <i class="fas fa-chalkboard-teacher"></i>
             <span class="menu-text">Manage Training</span>
           </a>
         </li>
-      <li>
+        <li>
+          <a href="{% url 'manage-announcements' %}">
+            <i class="fas fa-bullhorn"></i>
+            <span class="menu-text">Announcements</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'upload-statistics' %}">
+            <i class="fas fa-upload"></i>
+            <span class="menu-text">Upload Statistics</span>
+          </a>
+        </li>
+        <li>
           <a href="#">
             <i class="fas fa-cog"></i>
             <span class="menu-text">Settings</span>
@@ -473,7 +485,7 @@
             <tbody>
               {% for app in applications %}
               <tr class="border-b border-gray-700 hover:bg-gray-800/30 transition">
-                
+
                 <td class="py-3 px-4">
                   <div class="font-medium text-white">
                     {{ app.student.user.first_name }} {{ app.student.user.last_name }}
@@ -510,18 +522,18 @@
                     </button>
 
                     {% if app.status == 'Pending' %}
-                      <a href="{% url 'update_application_status' app.id 'approve' %}" 
-                        class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs transition">
-                        Approve
-                      </a>
-                      <a href="{% url 'update_application_status' app.id 'reject' %}" 
-                        class="px-3 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs transition">
-                        Reject
-                      </a>
+                    <a href="{% url 'update_application_status' app.id 'approve' %}"
+                      class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs transition">
+                      Approve
+                    </a>
+                    <a href="{% url 'update_application_status' app.id 'reject' %}"
+                      class="px-3 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs transition">
+                      Reject
+                    </a>
                     {% else %}
-                      <span class="text-gray-500 text-xs italic">
-                        Action taken
-                      </span>
+                    <span class="text-gray-500 text-xs italic">
+                      Action taken
+                    </span>
                     {% endif %}
                   </div>
                 </td>
@@ -651,4 +663,3 @@
 </body>
 
 </html>
-
