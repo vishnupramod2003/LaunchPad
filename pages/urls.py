@@ -63,5 +63,13 @@ urlpatterns = [
     path('api/v1/apply/<int:drive_id>/', api_views.ApplyDriveAPI.as_view(), name='api-apply'),
     path('api/v1/my-applications/', api_views.MyApplicationsAPI.as_view(), name='api-my-applications'),
     path('api/v1/resume/', api_views.ResumeAPI.as_view(), name='api-resume'),
+    path('student/drives/', views.student_drives_board, name='student-drives'),
+    path('student/drives/<int:drive_id>/apply/', views.apply_for_drive, name='apply-drive'),
+    path('student/drives/<int:drive_id>/feedback/', views.submit_drive_feedback, name='submit-feedback'),
+    path('tpc-admin/drives/<int:drive_id>/feedback/pdf/', views.download_drive_feedback_pdf, name='download-feedback-pdf'),
+    path('tpc-admin/upload-alumni/', views.upload_alumni_data, name='upload-alumni'),
+    path('alumni-connect/', views.alumni_connect_view, name='alumni-connect'),
+    path('alumni-connect/post/', views.create_alumni_post, name='create-alumni-post'),
+    path('alumni-connect/reply/<int:post_id>/', views.create_alumni_reply, name='create-alumni-reply'),
 
 ]

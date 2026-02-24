@@ -1,32 +1,43 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from .forms import CollegeRequestForm, CollegePartnerForm, ResumeForm
-from .models import CollegePartner, PlacementDrive, JobApplication, StudentResume
 from django.contrib.auth import logout, authenticate, login
 from django.contrib.auth.decorators import login_required
-import io
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.db import transaction, IntegrityError
-from .forms import StudentDataUploadForm, PlacementDriveForm, TrainingSessionForm
-from .models import Student, CustomUser, TrainingSession
-import csv
-from django.contrib.auth.forms import UserCreationForm
 from django.core.mail import send_mail, send_mass_mail
-from django.contrib.auth.forms import AuthenticationForm
-from .decorators import tpc_admin_required, student_required, company_required
 from django.conf import settings
-from django.http import HttpResponse
+from django.http import HttpResponse, FileResponse, JsonResponse
+from django.utils import timezone
+from django.utils.crypto import get_random_string
+from django.db.models import Avg, Max, Sum
+from django.views.decorators.http import require_http_methods
+
+import io
+import csv
+import json
+import pandas as pd
+from textwrap import wrap
+
+# ReportLab Imports
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from reportlab.lib import colors
-from textwrap import wrap
-from .models import TrainingFeedback, Announcement, Branch, PlacementStatistic
-from .forms import AnnouncementForm
-from django.db.models import Avg, Max, Sum
-from django.utils import timezone
-import pandas as pd
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib.styles import getSampleStyleSheet
-import json
+
+# App-specific Imports
+from .models import (
+    CustomUser, Student, CollegePartner, PlacementDrive, 
+    JobApplication, StudentResume, TrainingSession, 
+    TrainingFeedback, Announcement, Branch, PlacementStatistic, 
+    DriveFeedback, AlumniPost, AlumniReply
+)
+from .forms import (
+    CollegeRequestForm, CollegePartnerForm, ResumeForm, 
+    StudentDataUploadForm, PlacementDriveForm, TrainingSessionForm, 
+    AnnouncementForm
+)
+from .decorators import role_required, tpc_admin_required, student_required, company_required
 
 # Create your views here.
 
@@ -349,18 +360,20 @@ def logout_view(request):
 
 def landing_redirect_view(request):
     if request.user.is_authenticated:
-        # Redirect based on user role
-        if request.user.role == CustomUser.Role.STUDENT:
+        # FIX: Access the role from request.user
+        role = request.user.role.upper() 
+        
+        if role == 'STUDENT':
             return redirect('student-dashboard')
-        elif request.user.role == CustomUser.Role.TPC_ADMIN:
+        elif role == 'TPC_ADMIN':
             return redirect('tpc-admin')
-        elif request.user.role == CustomUser.Role.COMPANY:
+        elif role == 'COMPANY':
             return redirect('company8')
+        elif role == 'ALUMNI':
+            return redirect('alumni-connect')
         else:
-            # Fallback to student dashboard
             return redirect('student-dashboard')
     else:
-        # If they are not logged in, show the normal landing page
         return render(request, 'pages/sample22.html')
     
 
@@ -399,6 +412,8 @@ def custom_login_view(request):
                     return redirect('tpc-admin')
                 elif user.role == CustomUser.Role.COMPANY:
                     return redirect('company8')
+                elif user.role == CustomUser.Role.ALUMNI:
+                    return redirect('alumni-connect')
                 else:
                     # Default fallback
                     return redirect('student-dashboard')
@@ -1293,3 +1308,243 @@ def upload_statistics(request):
 
     all_stats = PlacementStatistic.objects.all().select_related('branch').order_by('-passing_year', 'branch__code')
     return render(request, 'pages/upload_statistics.html', {'stats': all_stats})
+
+
+
+@login_required
+def student_drives_board(request):
+    today = timezone.now().date()
+    
+    # FIX: Changed 'date' to 'drive_date' to match your database!
+    upcoming_drives = PlacementDrive.objects.filter(drive_date__gte=today).order_by('drive_date')
+    past_drives = PlacementDrive.objects.filter(drive_date__lt=today).order_by('-drive_date')
+    
+    # 2. Find out which drives the student has already applied to
+    user_applications = JobApplication.objects.filter(student__user=request.user)
+    applied_drive_ids = user_applications.values_list('drive_id', flat=True)
+    
+    # 3. Find out which past drives the student has already reviewed
+    user_feedbacks = DriveFeedback.objects.filter(student=request.user)
+    feedback_drive_ids = user_feedbacks.values_list('drive_id', flat=True)
+
+    context = {
+        'upcoming_drives': upcoming_drives,
+        'past_drives': past_drives,
+        'applied_drive_ids': applied_drive_ids,
+        'feedback_drive_ids': feedback_drive_ids,
+    }
+    return render(request, 'pages/student_drives.html', context)
+
+@login_required
+def apply_for_drive(request, drive_id):
+    if request.method == 'POST':
+        drive = get_object_or_404(PlacementDrive, id=drive_id)
+        
+        # Check if they already applied (prevent double-clicking)
+        # Adjust 'student=request.user.student_profile' to match your setup!
+        if not JobApplication.objects.filter(student__user=request.user, drive=drive).exists():
+            JobApplication.objects.create(
+                student=request.user.student_profile, # Adjust this!
+                drive=drive,
+                status='Pending'
+            )
+            messages.success(request, f"Successfully applied to {drive.company_name}!")
+        else:
+            messages.warning(request, "You have already applied to this drive.")
+            
+    return redirect('student-drives')
+
+@login_required
+def submit_drive_feedback(request, drive_id):
+    if request.method == 'POST':
+        drive = get_object_or_404(PlacementDrive, id=drive_id)
+        rating = request.POST.get('rating')
+        comments = request.POST.get('comments')
+        
+        DriveFeedback.objects.update_or_create(
+            student=request.user,
+            drive=drive,
+            defaults={'rating': rating, 'comments': comments}
+        )
+        messages.success(request, "Thank you! Your feedback has been submitted.")
+        
+    return redirect('student-drives')
+
+
+
+import io
+from django.http import FileResponse
+from django.shortcuts import get_object_or_404
+from django.contrib.auth.decorators import login_required
+from reportlab.lib.pagesizes import letter
+from reportlab.lib import colors
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib.styles import getSampleStyleSheet
+# Make sure to import your models
+from .models import PlacementDrive, DriveFeedback
+
+@login_required
+@tpc_admin_required
+def download_drive_feedback_pdf(request, drive_id):
+    # Fetch the specific drive and its feedback
+    drive = get_object_or_404(PlacementDrive, id=drive_id)
+    feedbacks = DriveFeedback.objects.filter(drive=drive).select_related('student')
+
+    # Create an in-memory buffer for the PDF
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter, rightMargin=40, leftMargin=40, topMargin=40, bottomMargin=18)
+    elements = []
+    styles = getSampleStyleSheet()
+
+    # --- 1. Document Title ---
+    title_style = styles['Title']
+    elements.append(Paragraph(f"Student Feedback Report", title_style))
+    elements.append(Paragraph(f"<b>Drive:</b> {drive.drive_name}", styles['Normal']))
+    elements.append(Paragraph(f"<b>Date:</b> {drive.drive_date}", styles['Normal']))
+    elements.append(Spacer(1, 20))
+
+    # --- 2. Table Data Setup ---
+    # We wrap the comments in a Paragraph so long text wraps to the next line instead of running off the page
+    table_data = [['Student', 'Rating', 'Comments', 'Date Submitted']]
+    
+    for f in feedbacks:
+        student_name = f.student.get_full_name() or f.student.username
+        date_str = f.submitted_at.strftime("%b %d, %Y") if f.submitted_at else "N/A"
+        
+        # Wrap the comments text
+        comment_text = f.comments if f.comments else "No comments provided."
+        comment_paragraph = Paragraph(comment_text, styles['Normal'])
+        
+        table_data.append([
+            student_name, 
+            f"{f.rating} / 5", 
+            comment_paragraph, 
+            date_str
+        ])
+
+    # --- 3. Draw the Table ---
+    if len(table_data) > 1:
+        # Define column widths so the Comments section gets the most space
+        feedback_table = Table(table_data, colWidths=[100, 60, 270, 90])
+        
+        # Add styling to make it look professional
+        feedback_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#4f46e5')), # Indigo header
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#f8fafc')),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'), # Align text to the top of the cell
+        ]))
+        elements.append(feedback_table)
+    else:
+        elements.append(Paragraph("No feedback has been submitted for this drive yet.", styles['Italic']))
+
+    # --- 4. Build and Return ---
+    doc.build(elements)
+    buffer.seek(0)
+    
+    filename = f"FeedbackReport_{drive.drive_name.replace(' ', '')}.pdf"
+    return FileResponse(buffer, as_attachment=True, filename=filename)
+
+
+@login_required
+# @tpc_admin_required  <-- Uncomment if you have this decorator
+def upload_alumni_data(request):
+    if request.method == 'POST' and request.FILES.get('excel_file'):
+        excel_file = request.FILES['excel_file']
+        
+        try:
+            df = pd.read_excel(excel_file)
+            accounts_created = 0
+            
+            for index, row in df.iterrows():
+                email = str(row['Email']).strip()
+                first_name = str(row['First Name']).strip()
+                last_name = str(row['Last Name']).strip()
+                
+                # Check if user already exists
+                if not CustomUser.objects.filter(email=email).exists():
+                    temp_password = get_random_string(length=8)
+                    
+                    # Create the Alumni User
+                    user = CustomUser.objects.create_user(
+                        username=email.split('@')[0], 
+                        email=email,
+                        password=temp_password,
+                        first_name=first_name,
+                        last_name=last_name,
+                        role='ALUMNI' # Matches your exact role definition
+                    )
+                    
+                    # Send the Welcome Email
+                    # Send the Welcome Email
+                    subject = 'Welcome to LaunchPad Alumni Connect!'
+                    message = f"""
+Hello {first_name},
+
+Your Alumni account for LaunchPad has been successfully created. 
+Students are eager to connect with you and hear about your industry experience!
+
+Here are your login credentials:
+Username: {email.split('@')[0]}   <-- CHANGED THIS LINE
+Password: {temp_password}
+
+Please log in and change your password as soon as possible.
+
+Best Regards,
+The TPC Admin Team
+                    """
+                    # This will print the email and password to your VS Code terminal!
+                    send_mail(
+                        subject,
+                        message,
+                        settings.DEFAULT_FROM_EMAIL,
+                        [email],
+                        fail_silently=False,
+                    )
+                    accounts_created += 1
+            
+            messages.success(request, f"Successfully created {accounts_created} Alumni accounts and sent welcome emails!")
+            
+        except Exception as e:
+            messages.error(request, f"Error processing file. Make sure columns are 'First Name', 'Last Name', and 'Email'. Error: {str(e)}")
+            
+        return redirect('upload-alumni')
+
+    return render(request, 'pages/upload_alumni.html')
+
+
+@login_required
+@role_required(CustomUser.Role.STUDENT, CustomUser.Role.ALUMNI)
+def alumni_connect_view(request):
+    posts = AlumniPost.objects.select_related('author').prefetch_related(
+        'replies__author'
+    ).order_by('-created_at')
+    return render(request, 'pages/alumni_connect.html', {'posts': posts})
+
+@login_required
+def create_alumni_post(request):
+    if request.method == 'POST':
+        content = request.POST.get('content')
+        if content and content.strip():
+            AlumniPost.objects.create(author=request.user, content=content.strip())
+            messages.success(request, "Your post has been published!")
+        else:
+            messages.error(request, "Post content cannot be empty.")
+    return redirect('alumni-connect')
+
+@login_required
+def create_alumni_reply(request, post_id):
+    if request.method == 'POST':
+        post = get_object_or_404(AlumniPost, id=post_id)
+        content = request.POST.get('content')
+        if content and content.strip():
+            AlumniReply.objects.create(post=post, author=request.user, content=content.strip())
+            messages.success(request, "Your reply has been added!")
+        else:
+            messages.error(request, "Reply cannot be empty.")
+    return redirect('alumni-connect')

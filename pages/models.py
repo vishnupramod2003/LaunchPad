@@ -11,11 +11,12 @@ class CustomUser(AbstractUser):
         STUDENT = 'STUDENT', 'Student'
         TPC_ADMIN = 'TPC_ADMIN', 'TPC Admin'
         COMPANY = 'COMPANY', 'Company'
+        ALUMNI = 'ALUMNI', 'Alumni'  # <-- ADDED THIS LINE HERE!
     
     role = models.CharField(
         max_length=20,
         choices=Role.choices,
-        default=Role.STUDENT,
+        default=Role.STUDENT,        # <-- Notice this stays uppercase STUDENT
         help_text='User role for access control and redirection'
     )
     
@@ -271,3 +272,43 @@ class PlacementStatistic(models.Model):
         if self.total_students > 0:
             return round((self.placed_students / self.total_students) * 100, 2)
         return 0
+
+
+class DriveFeedback(models.Model):
+    # Assuming your user model is linked to a Student profile, adjust as needed
+    student = models.ForeignKey('CustomUser', on_delete=models.CASCADE) 
+    drive = models.ForeignKey('PlacementDrive', on_delete=models.CASCADE, related_name='feedbacks')
+    rating = models.IntegerField(choices=[(i, f"{i} Stars") for i in range(1, 6)], help_text="1 to 5 rating")
+    comments = models.TextField(blank=True, null=True)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        # A student can only submit feedback once per drive
+        unique_together = ('student', 'drive') 
+
+    def __str__(self):
+        return f"Feedback by {self.student.username} for {self.drive.company_name}"
+    
+
+class AlumniPost(models.Model):
+    author = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='alumni_posts')
+    content = models.TextField(help_text="The doubt, question, or advice being shared.")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Post by {self.author.username} at {self.created_at}"
+
+class AlumniReply(models.Model):
+    post = models.ForeignKey(AlumniPost, on_delete=models.CASCADE, related_name='replies')
+    author = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='alumni_replies')
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"Reply by {self.author.username} on Post #{self.post.id}"
