@@ -1452,7 +1452,7 @@ def download_drive_feedback_pdf(request, drive_id):
 
 
 @login_required
-# @tpc_admin_required  <-- Uncomment if you have this decorator
+@tpc_admin_required
 def upload_alumni_data(request):
     if request.method == 'POST' and request.FILES.get('excel_file'):
         excel_file = request.FILES['excel_file']
@@ -1470,14 +1470,15 @@ def upload_alumni_data(request):
                 if not CustomUser.objects.filter(email=email).exists():
                     temp_password = get_random_string(length=8)
                     
-                    # Create the Alumni User
+                    # Create the Alumni User, linked to the same college as the TPC admin
                     user = CustomUser.objects.create_user(
                         username=email.split('@')[0], 
                         email=email,
                         password=temp_password,
                         first_name=first_name,
                         last_name=last_name,
-                        role='ALUMNI' # Matches your exact role definition
+                        role='ALUMNI',  # Matches your exact role definition
+                        college=request.user.college  # Inherit college from the TPC Admin
                     )
                     
                     # Send the Welcome Email
@@ -1521,29 +1522,47 @@ The TPC Admin Team
 @login_required
 @role_required(CustomUser.Role.STUDENT, CustomUser.Role.ALUMNI)
 def alumni_connect_view(request):
-    posts = AlumniPost.objects.select_related('author').prefetch_related(
-        'replies__author'
+    user_college = request.user.college
+    posts = AlumniPost.objects.filter(college=user_college).select_related('author', 'college').prefetch_related(
+        'replies__author', 'replies__college'
     ).order_by('-created_at')
     return render(request, 'pages/alumni_connect.html', {'posts': posts})
 
 @login_required
+@role_required(CustomUser.Role.STUDENT, CustomUser.Role.ALUMNI)
 def create_alumni_post(request):
     if request.method == 'POST':
         content = request.POST.get('content')
         if content and content.strip():
-            AlumniPost.objects.create(author=request.user, content=content.strip())
+            AlumniPost.objects.create(
+                author=request.user,
+                content=content.strip(),
+                college=request.user.college
+            )
             messages.success(request, "Your post has been published!")
         else:
             messages.error(request, "Post content cannot be empty.")
     return redirect('alumni-connect')
 
 @login_required
+@role_required(CustomUser.Role.STUDENT, CustomUser.Role.ALUMNI)
 def create_alumni_reply(request, post_id):
     if request.method == 'POST':
         post = get_object_or_404(AlumniPost, id=post_id)
+
+        # Prevent cross-college replies
+        if post.college_id and request.user.college_id != post.college_id:
+            messages.error(request, "You can only reply to posts from your own college.")
+            return redirect('alumni-connect')
+
         content = request.POST.get('content')
         if content and content.strip():
-            AlumniReply.objects.create(post=post, author=request.user, content=content.strip())
+            AlumniReply.objects.create(
+                post=post,
+                author=request.user,
+                content=content.strip(),
+                college=request.user.college
+            )
             messages.success(request, "Your reply has been added!")
         else:
             messages.error(request, "Reply cannot be empty.")

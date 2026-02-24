@@ -292,6 +292,7 @@ class DriveFeedback(models.Model):
 
 class AlumniPost(models.Model):
     author = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='alumni_posts')
+    college = models.ForeignKey(CollegePartner, on_delete=models.SET_NULL, null=True, blank=True, related_name='alumni_posts')
     content = models.TextField(help_text="The doubt, question, or advice being shared.")
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -304,6 +305,7 @@ class AlumniPost(models.Model):
 class AlumniReply(models.Model):
     post = models.ForeignKey(AlumniPost, on_delete=models.CASCADE, related_name='replies')
     author = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='alumni_replies')
+    college = models.ForeignKey(CollegePartner, on_delete=models.SET_NULL, null=True, blank=True, related_name='alumni_replies')
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
 
