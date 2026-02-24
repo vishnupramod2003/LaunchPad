@@ -3,13 +3,33 @@
 {% block content %}
 <div class="container mx-auto p-4 md:p-6 max-w-4xl">
     
-    <div class="mb-8 flex items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-500 text-2xl shadow-inner border border-indigo-500/20">
-            <i class="fas fa-users-cog"></i>
+    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        
+        <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-500 text-2xl shadow-inner border border-indigo-500/20 shrink-0">
+                <i class="fas fa-users-cog"></i>
+            </div>
+            <div>
+                <h1 class="text-3xl font-extrabold text-gray-800 dark:text-white font-['Syne'] tracking-tight">Alumni Connect</h1>
+                <p class="text-gray-500 text-sm mt-1">Ask questions, share interview experiences, and network with college alumni.</p>
+            </div>
         </div>
-        <div>
-            <h1 class="text-3xl font-extrabold text-gray-800 dark:text-white font-['Syne'] tracking-tight">Alumni Connect</h1>
-            <p class="text-gray-500 text-sm mt-1">Ask questions, share interview experiences, and network with college alumni.</p>
+
+        <div class="flex items-center gap-3 shrink-0">
+            
+            {% if request.user.role == 'STUDENT' %}
+                <a href="{% url 'student-dashboard' %}" class="px-4 py-2.5 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl transition font-bold text-sm shadow-sm flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> Dashboard
+                </a>
+            {% endif %}
+
+            <form action="{% url 'logout' %}" method="POST" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="px-4 py-2.5 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-500/20 border border-red-200 dark:border-red-500/30 rounded-xl transition font-bold text-sm shadow-sm flex items-center gap-2">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </form>
+
         </div>
     </div>
 
