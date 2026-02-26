@@ -208,6 +208,7 @@ class TrainingSession(models.Model):
     study_material_link = models.URLField(blank=True, null=True, help_text="Link to PPT, Drive, or recording")
     assessment_link = models.URLField(blank=True, null=True, help_text="Link to Google Form quiz or HackerRank")
     registered_students = models.ManyToManyField('Student', related_name='registered_trainings', blank=True)
+    college = models.ForeignKey('CollegePartner', on_delete=models.CASCADE, related_name='training_sessions', null=True, blank=True)
     
     created_at = models.DateTimeField(auto_now_add=True)
 

@@ -1105,14 +1105,17 @@ def manage_training(request):
     if request.method == 'POST':
         form = TrainingSessionForm(request.POST)
         if form.is_valid():
-            # 1. Save the training session
-            session = form.save()
+            # 1. Save the training session with college
+            session = form.save(commit=False)
+            session.college = request.user.college
+            session.save()
+            form.save_m2m() # Required if form has m2m fields and commit=False
             
-            # 2. Get all students to notify them
-            students = Student.objects.select_related('user').all()
+            # 2. Get all students of this college to notify them
+            students = Student.objects.filter(user__college=request.user.college).select_related('user')
             
             if students.exists():
-                print(f"--- Sending Training Notification to {students.count()} students ---")
+                print(f"--- Sending Training Notification to {students.count()} students in {request.user.college} ---")
                 email_messages = []
                 
                 for student in students:
@@ -1154,8 +1157,8 @@ Launch Pad
     else:
         form = TrainingSessionForm()
 
-    # Fetch existing sessions to display in a table
-    sessions = TrainingSession.objects.all().order_by('-date')
+    # Fetch existing sessions for this college to display in a table
+    sessions = TrainingSession.objects.filter(college=request.user.college).order_by('-date')
     
     return render(request, 'pages/manage_training.html', {'form': form, 'sessions': sessions})
 
@@ -1191,7 +1194,7 @@ def student_training_view(request):
         return redirect('student-training')
 
     # --- GET REQUEST LOGIC (Displaying the page) ---
-    sessions = TrainingSession.objects.all().order_by('-date')
+    sessions = TrainingSession.objects.filter(college=student.user.college).order_by('-date')
     
     reviewed_session_ids = TrainingFeedback.objects.filter(student=student).values_list('session_id', flat=True)
     registered_session_ids = student.registered_trainings.values_list('id', flat=True)
