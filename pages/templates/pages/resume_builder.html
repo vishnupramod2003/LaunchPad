@@ -1,42 +1,54 @@
 {% extends 'pages/base_layout.html' %}
+{% block top_bar %}{% endblock %}
+{% block bottom_bar %}{% endblock %}
 
 {% block content %}
 <div class="container mx-auto p-6 max-w-4xl">
-    <h1 class="text-3xl font-bold text-emerald-400 mb-2">Edit Your Resume</h1>
-    <p class="text-gray-400 mb-8">Update your details below. These will be visible to recruiters.</p>
+    <h1 class="text-3xl font-extrabold font-['Syne'] tracking-tight mb-2" style="color: var(--text-primary);">Edit Your
+        Resume</h1>
+    <p class="mb-8" style="color: var(--text-secondary);">Update your details below. These will be visible to
+        recruiters.</p>
 
-    <div class="bg-[#1e293b] p-8 rounded-2xl border border-gray-700 shadow-2xl">
+    <div class="glass-card hover-lift p-8 rounded-2xl"
+        style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
         <form method="POST" class="space-y-6">
             {% csrf_token %}
-            
+
             <div>
-                <label class="block text-emerald-400 font-medium mb-2">Professional Summary</label>
+                <label class="block font-bold tracking-wide mb-2 uppercase text-sm"
+                    style="color: var(--accent-color);">Professional Summary</label>
                 {{ form.summary }}
             </div>
 
             <div>
-                <label class="block text-emerald-400 font-medium mb-2">Technical Skills</label>
-                <p class="text-xs text-gray-500 mb-2">Separate skills with commas (e.g., Python, SQL, React)</p>
+                <label class="block font-bold tracking-wide mb-2 uppercase text-sm"
+                    style="color: var(--accent-color);">Technical Skills</label>
+                <p class="text-xs mb-2" style="color: var(--text-secondary);">Separate skills with commas (e.g., Python,
+                    SQL, React)</p>
                 {{ form.technical_skills }}
             </div>
 
             <div>
-                <label class="block text-emerald-400 font-medium mb-2">Projects</label>
+                <label class="block font-bold tracking-wide mb-2 uppercase text-sm"
+                    style="color: var(--accent-color);">Projects</label>
                 {{ form.projects }}
             </div>
 
             <div>
-                <label class="block text-emerald-400 font-medium mb-2">Education</label>
+                <label class="block font-bold tracking-wide mb-2 uppercase text-sm"
+                    style="color: var(--accent-color);">Education</label>
                 {{ form.education }}
             </div>
 
             <div>
-                <label class="block text-emerald-400 font-medium mb-2">Achievements & Certifications</label>
+                <label class="block font-bold tracking-wide mb-2 uppercase text-sm"
+                    style="color: var(--accent-color);">Achievements & Certifications</label>
                 {{ form.achievements }}
             </div>
 
             <div class="pt-4">
-                <button type="submit" class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg transition shadow-lg shadow-emerald-500/20">
+                <button type="submit"
+                    class="w-full py-3 btn-primary text-white font-bold rounded-xl transition-all shadow-lg glow-effect">
                     Save Resume
                 </button>
             </div>

@@ -1,43 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'pages/base_layout.html' %}
+{% block top_bar %}{% endblock %}
+{% block bottom_bar %}{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Certifications - LaunchPad</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --bg-card: #1e293b;
-            --text-primary: #e2e8f0;
-            --text-secondary: #94a3b8;
-            --accent-color: #0d9488;
-            --accent-hover: #059669;
-            --border-color: #334155;
-        }
 
-        .light-mode {
-            --bg-primary: #f8fafc;
-            --bg-secondary: #ffffff;
-            --bg-card: #ffffff;
-            --text-primary: #1e293b;
-            --text-secondary: #64748b;
-            --accent-color: #0d9488;
-            --accent-hover: #059669;
-            --border-color: #e2e8f0;
-        }
+{% block title %}Manage Certifications - LaunchPad{% endblock %}
 
-        body {
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            font-family: 'Inter', sans-serif;
-            transition: all 0.3s ease;
-        }
+{% block header_title %}Manage Certifications{% endblock %}
 
-        .file-card {
+{% block extra_css %}
+<style>
+.file-card {
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 12px;
@@ -50,12 +22,12 @@
 
         .file-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 8px 16px rgba(13, 148, 136, 0.2);
+            box-shadow: 0 8px 16px var(--accent-glow);
             border-color: var(--accent-color);
         }
 
         .file-card.selected {
-            background-color: rgba(13, 148, 136, 0.15);
+            background-color: var(--accent-glow);
             border-color: var(--accent-color);
         }
 
@@ -164,35 +136,26 @@
             background-color: var(--bg-primary);
             border-color: var(--accent-color);
         }
-    </style>
-</head>
+</style>
+{% endblock %}
 
-<body>
-    <div class="container mx-auto px-6 py-8">
-        <!-- Header -->
-        <div class="flex justify-between items-center mb-6">
+{% block content %}
+<div class="px-2">
+    <!-- Breadcrumb Header -->
+    <div class="flex justify-between items-center mb-6">
             <div>
-                <h1 class="text-3xl font-bold text-emerald-400 mb-2">Manage Certifications</h1>
+                <h1 class="text-3xl font-bold style="color: var(--text-primary);" mb-2">Manage Certifications</h1>
                 <div class="breadcrumb">
                     <a href="{% url 'student-dashboard' %}">Dashboard</a>
                     <span>/</span>
                     <span>Certifications</span>
                 </div>
             </div>
-            <div class="flex items-center gap-3">
-                <a href="{% url 'student-dashboard' %}"
-                    class="p-3 rounded-lg bg-gray-700 hover:bg-emerald-500 transition flex items-center gap-2">
-                    <i class="fas fa-arrow-left text-gray-300"></i>
-                    <span class="text-gray-300 text-sm">Go Back</span>
-                </a>
-                <button id="themeToggle" class="p-3 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
-                    <i class="fas fa-moon text-gray-300"></i>
-                </button>
-            </div>
+            
         </div>
 
-        <!-- Toolbar -->
-        <div class="toolbar">
+    <!-- Toolbar and Grid -->
+    <div class="toolbar">
             <div class="flex gap-3 flex-wrap">
                 <button class="toolbar-btn" id="uploadBtn">
                     <i class="fas fa-upload"></i>
@@ -208,7 +171,7 @@
                 </button>
             </div>
             <div class="flex items-center gap-3">
-                <span class="text-sm text-gray-400" id="fileCount">0 files</span>
+                <span class="text-sm style="color: var(--text-secondary);"" id="fileCount">0 files</span>
             </div>
         </div>
 
@@ -219,17 +182,15 @@
 
         <!-- Empty State -->
         <div id="emptyState" class="text-center py-16 hidden">
-            <i class="fas fa-file-pdf text-6xl text-gray-600 mb-4"></i>
-            <h3 class="text-xl font-semibold text-gray-400 mb-2">No certifications yet</h3>
-            <p class="text-gray-500 mb-6">Upload your first certification to get started</p>
+            <i class="fas fa-file-pdf text-6xl style="color: var(--text-secondary);" mb-4"></i>
+            <h3 class="text-xl font-semibold style="color: var(--text-secondary);" mb-2">No certifications yet</h3>
+            <p class="style="color: var(--text-secondary);" mb-6">Upload your first certification to get started</p>
             <button class="toolbar-btn" onclick="document.getElementById('uploadBtn').click()">
                 <i class="fas fa-upload"></i>
                 Upload Certification
             </button>
         </div>
-    </div>
-
-    <!-- Context Menu -->
+    
     <div id="contextMenu" class="context-menu">
         <div class="context-menu-item" data-action="open">
             <i class="fas fa-folder-open"></i>
@@ -261,9 +222,12 @@
 
     <!-- Hidden file input for uploads -->
     <input type="file" id="fileInput" accept=".pdf" multiple style="display: none;">
+</div>
+{% endblock %}
 
-    <script>
-        // Sample certification data (in real app, this would come from backend)
+{% block extra_scripts %}
+<script>
+// Sample certification data (in real app, this would come from backend)
         let resumes = [
             { id: 1, name: 'AWS_Certified_Cloud_Practitioner.pdf', uploadDate: '2024-11-10', size: '425 KB', url: '#' },
             { id: 2, name: 'Google_Python_Certificate.pdf', uploadDate: '2024-09-15', size: '389 KB', url: '#' },
@@ -277,7 +241,11 @@
         let selectedFiles = new Set();
         let currentContextTarget = null;
 
-        // Initialize
+        
+        document.addEventListener('DOMContentLoaded', function () {
+            renderFiles();
+            updateFileCount();
+        });
         document.addEventListener('DOMContentLoaded', function () {
             renderFiles();
             updateFileCount();
@@ -285,13 +253,7 @@
             // Theme toggle
             document.getElementById('themeToggle').addEventListener('click', toggleTheme);
 
-            // Check for saved theme
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme === 'light') {
-                document.body.classList.add('light-mode');
-                document.getElementById('themeToggle').querySelector('i').classList.replace('fa-moon', 'fa-sun');
-            }
-        });
+            });
 
         // Render files
         function renderFiles() {
@@ -570,21 +532,7 @@
             }
         });
 
-        // Theme toggle
-        function toggleTheme() {
-            const body = document.body;
-            const icon = document.getElementById('themeToggle').querySelector('i');
-
-            if (body.classList.contains('light-mode')) {
-                body.classList.remove('light-mode');
-                icon.classList.replace('fa-sun', 'fa-moon');
-                localStorage.setItem('theme', 'dark');
-            } else {
-                body.classList.add('light-mode');
-                icon.classList.replace('fa-moon', 'fa-sun');
-                localStorage.setItem('theme', 'light');
-            }
-        }
+         
 
         // Utility: Format file size
         function formatFileSize(bytes) {
@@ -649,33 +597,5 @@
                 handleContextAction('paste');
             }
         });
-    </script>
-
-    <style>
-        @keyframes slideIn {
-            from {
-                transform: translateX(400px);
-                opacity: 0;
-            }
-
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        @keyframes slideOut {
-            from {
-                transform: translateX(0);
-                opacity: 1;
-            }
-
-            to {
-                transform: translateX(400px);
-                opacity: 0;
-            }
-        }
-    </style>
-</body>
-
-</html>
+</script>
+{% endblock %}

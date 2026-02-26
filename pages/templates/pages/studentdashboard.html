@@ -1,422 +1,18 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'pages/base_layout.html' %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Dashboard - LaunchPad</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    :root {
-      --bg-primary: #0f172a;
-      --bg-secondary: #1e293b;
-      --bg-card: #1e293b;
-      --text-primary: #e2e8f0;
-      --text-secondary: #94a3b8;
-      --accent-color: #0d9488;
-      --accent-hover: #059669;
-      --border-color: #334155;
-    }
+{% block title %}Student Dashboard - LaunchPad{% endblock %}
 
-    .light-mode {
-      --bg-primary: #f8fafc;
-      --bg-secondary: #ffffff;
-      --bg-card: #ffffff;
-      --text-primary: #1e293b;
-      --text-secondary: #64748b;
-      --accent-color: #0d9488;
-      --accent-hover: #059669;
-      --border-color: #e2e8f0;
-    }
+{% block header_title %}Student Profile{% endblock %}
 
-    body {
-      background-color: var(--bg-primary);
-      color: var(--text-primary);
-      font-family: 'Inter', sans-serif;
-      transition: all 0.3s ease;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-
-    .content {
-      flex: 1 0 auto;
-      display: flex;
-    }
-
-    footer {
-      flex-shrink: 0;
-    }
-
-    .hero-gradient {
-      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 40%, #065f46 100%);
-    }
-
-    .light-mode .hero-gradient {
-      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 40%, #a7f3d0 100%);
-    }
-
-    .btn-primary {
-      background-color: var(--accent-color);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
-    }
-
-    .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      transition: all 0.3s ease;
-    }
-
-    /* ---------- YOUTUBE-STYLE SIDEBAR ---------- */
-    .sidebar {
-      width: 100px;
-      /* Collapsed width - icon only */
-      background-color: var(--bg-secondary);
-      border-right: 1px solid var(--border-color);
-      transition: width 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
-      overflow-x: hidden;
-      overflow-y: auto;
-      height: 100vh;
-      position: fixed;
-      top: 0;
-      left: 0;
-      z-index: 999;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border-color) transparent;
-    }
-
-    /* Expanded state (on hover or when pinned) */
-    .sidebar:hover,
-    .sidebar.pinned {
-      width: 240px;
-    }
-
-    /* Webkit scrollbar styling */
-    .sidebar::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .sidebar::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .sidebar::-webkit-scrollbar-thumb {
-      background-color: var(--border-color);
-      border-radius: 3px;
-    }
-
-    /* ---------- SIDEBAR MENU ---------- */
-    .sidebar-menu {
-      list-style: none;
-      padding: 12px 0;
-      margin: 0;
-    }
-
-    .sidebar-menu li {
-      margin-bottom: 8px;
-      /* Gap between items */
-    }
-
-    .sidebar-menu a {
-      display: flex;
-      align-items: center;
-      padding: 10px 24px;
-      gap: 24px;
-      color: var(--text-secondary);
-      text-decoration: none;
-      line-height: 1.6;
-      transition: background-color 0.15s ease, color 0.15s ease;
-      white-space: nowrap;
-      position: relative;
-      border-radius: 0;
-    }
-
-    .sidebar-menu a:hover {
-      background-color: rgba(51, 65, 85, 0.5);
-      color: var(--text-primary);
-    }
-
-    .sidebar-menu a.active {
-      background-color: rgba(13, 148, 136, 0.15);
-      color: var(--accent-color);
-      border-left: 3px solid var(--accent-color);
-      padding-left: 21px;
-    }
-
-    .sidebar-menu i {
-      width: 24px;
-      height: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      font-size: 1.25rem;
-    }
-
-    /* Menu text - hidden in collapsed state */
-    .menu-text {
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.2s ease, visibility 0.2s ease;
-      font-size: 0.875rem;
-      font-weight: 500;
-    }
-
-    .sidebar:hover .menu-text,
-    .sidebar.pinned .menu-text {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    /* Tooltip for collapsed state */
-    .sidebar-menu a::after {
-      content: attr(data-tooltip);
-      position: absolute;
-      left: 100px;
-      background-color: var(--bg-card);
-      color: var(--text-primary);
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 0.875rem;
-      white-space: nowrap;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.2s ease, visibility 0.2s ease;
-      border: 1px solid var(--border-color);
-      z-index: 1000;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    }
-
-    /* Show tooltip only when sidebar is collapsed and not hovered */
-    .sidebar:not(:hover):not(.pinned) .sidebar-menu a:hover::after {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    /* ---------- HEADER ADJUSTMENT ---------- */
-    .dashboard-header {
-      position: fixed;
-      top: 0;
-      left: 100px;
-      /* Matches collapsed sidebar width */
-      right: 0;
-      background-color: var(--bg-secondary);
-      border-bottom: 1px solid var(--border-color);
-      z-index: 998;
-      transition: left 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
-    }
-
-    .sidebar.pinned~* .dashboard-header {
-      left: 240px;
-    }
-
-    /* ---------- MAIN CONTENT ADJUSTMENT ---------- */
-    .content {
-      padding-top: 80px;
-      /* Space for fixed header */
-    }
-
-    .main-content {
-      flex: 1;
-      padding: 45px;
-      overflow-y: auto;
-      margin-left: 100px;
-      /* Matches collapsed sidebar width */
-      transition: margin-left 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
-      position: relative;
-      z-index: 1;
-    }
-
-    /* When sidebar is pinned, push content */
-    .sidebar.pinned~.overlay~.main-content {
-      margin-left: 240px;
-    }
-
-    /* ---------- NO OVERLAY FOR YOUTUBE STYLE ---------- */
-    .overlay {
-      display: none !important;
-    }
-
-    /* ---------- MOBILE RESPONSIVENESS ---------- */
-    @media (max-width: 1024px) {
-      .sidebar {
-        width: 100px;
-        transform: translateX(0);
-      }
-
-      .sidebar.mobile-open {
-        width: 240px;
-        box-shadow: 2px 0 12px rgba(0, 0, 0, 0.4);
-      }
-
-      .sidebar.mobile-open .menu-text {
-        opacity: 1;
-        visibility: visible;
-      }
-
-      /* Re-enable overlay for mobile */
-      .overlay {
-        display: none !important;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100vh;
-        background-color: rgba(0, 0, 0, 0.5);
-        z-index: 998;
-        opacity: 0;
-        transition: opacity 0.2s ease;
-      }
-
-      .overlay.active {
-        display: block !important;
-        opacity: 1;
-      }
-
-      .main-content {
-        margin-left: 100px;
-      }
-
-      .sidebar.pinned~.overlay~.main-content {
-        margin-left: 72px;
-      }
-    }
-
-    @media (max-width: 767px) {
-      .sidebar {
-        transform: translateX(-100px);
-        top: 0;
-        height: 100vh;
-      }
-
-      .sidebar.mobile-open {
-        transform: translateX(0);
-      }
-
-      .overlay {
-        top: 0;
-        height: 100vh;
-      }
-
-      .main-content {
-        margin-left: 0 !important;
-      }
-    }
-  </style>
-
-</head>
-
-<body>
-  <!-- Header -->
-  <header class="dashboard-header flex justify-between items-center px-6 py-4">
-    <div class="flex items-center">
-      <h2 class="text-xl font-semibold text-emerald-400">Student Profile</h2>
-    </div>
-
-    <div class="flex items-center space-x-6">
-      <div class="relative">
-        <button id="notificationToggle" class="relative p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
-          <i class="fas fa-bell text-gray-300 text-xl"></i>
-          <span
-            class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
-        </button>
-      </div>
-
-      <div class="relative">
-        <button id="themeToggle" class="p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
-          <i class="fas fa-moon text-gray-300"></i>
-        </button>
-      </div>
-
-      <div class="relative">
-        <a href="/logout/" class="p-2 rounded-lg bg-gray-700 hover:bg-red-500 transition inline-block">
-          <i class="fas fa-sign-out-alt text-gray-300"></i>
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <div class="content">
-    <!-- Sidebar -->
-    <aside id="sidebar" class="sidebar">
-      <!-- Sidebar Header with Toggle Button and Profile Text -->
-      <div class="p-4 border-b border-gray-700 flex items-center gap-3">
-        <button id="sidebarToggle"
-          class="flex items-center justify-center p-2 text-gray-300 hover:text-emerald-400 hover:bg-gray-700/50 rounded-lg transition flex-shrink-0">
-          <i class="fas fa-bars text-xl"></i>
-        </button>
-        <h3 class="menu-text text-lg font-semibold text-emerald-400">Profile</h3>
-      </div>
-
-      <ul class="sidebar-menu p-4">
-        <li>
-          <a href="#" class="active" data-tooltip="Dashboard">
-            <i class="fas fa-tachometer-alt"></i>
-            <span class="menu-text">Dashboard</span>
-          </a>
-        </li>
-        <li>
-          <a href="{% url 'student-drives' %}" data-tooltip="Placement Drives">
-            <i class="fas fa-briefcase"></i>
-            <span class="menu-text">Placement Drives</span>
-          </a>
-        </li>
-        <li>
-          <a href="{% url 'student-training' %}" data-tooltip="Training Programs">
-            <i class="fas fa-graduation-cap"></i>
-            <span class="menu-text">Training Programs</span>
-          </a>
-        </li>
-        <li>
-          <a href="{% url 'alumni-connect' %}" data-tooltip="Alumni Connect">
-            <i class="fas fa-users"></i>
-            <span class="menu-text">Alumni Connect</span>
-          </a>
-        </li>
-        <li>
-          <a href="{% url 'resume-builder' %}" data-tooltip="Resume Builder">
-            <i class="fas fa-file-invoice"></i>
-            <span class="menu-text">Resume Builder</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" data-tooltip="Application Status">
-            <i class="fas fa-file-alt"></i>
-            <span class="menu-text">Application Status</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" data-tooltip="Settings">
-            <i class="fas fa-cog"></i>
-            <span class="menu-text">Settings</span>
-          </a>
-        </li>
-        <li>
-          <a href="/logout/" data-tooltip="Logout">
-            <i class="fas fa-sign-out-alt"></i>
-            <span class="menu-text">Logout</span>
-          </a>
-        </li>
-      </ul>
-    </aside>
-
-    <!-- Overlay for mobile -->
-    <div class="overlay" id="overlay"></div>
-
-    <!-- Main Content -->
-    <main class="main-content">
-      <!-- Welcome Section -->
+{% block content %}
+<!-- Welcome Section -->
       <div class="hero-gradient rounded-2xl p-6 mb-8">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
           <div>
-            <h1 class="text-2xl md:text-3xl font-bold mb-2">Welcome back, Student!</h1>
-            <p class="text-gray-300 mb-4">Track your placement journey and access all resources in one place.</p>
+            <h1 class="text-2xl md:text-3xl font-bold mb-2" style="color: var(--text-primary);">Welcome back, Student!
+            </h1>
+            <p class="mb-4" style="color: var(--text-secondary);">Track your placement journey and access all resources
+              in one place.</p>
             <button class="btn-primary px-4 py-2 rounded-lg text-white font-medium">View Profile</button>
           </div>
         </div>
@@ -425,63 +21,66 @@
       <!-- Main Dashboard Boxes -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Resume Box -->
-        <div class="card p-6 rounded-2xl hover:scale-105 transition transform">
+        <div class="glass-card hover-lift p-6 rounded-2xl hover:scale-105 transition transform">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-semibold text-emerald-400">Resume</h3>
-            <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center">
-              <i class="fas fa-file-alt text-emerald-400 text-xl"></i>
+            <h3 class="text-xl font-semibold" style="color: var(--accent-color);">Resume</h3>
+            <div class="w-12 h-12 rounded-full flex items-center justify-center glow-effect"
+              style="background-color: var(--bg-card);">
+              <i class="fas fa-file-alt text-xl" style="color: var(--accent-color);"></i>
             </div>
           </div>
-          <p class="text-gray-400 mb-4">Upload, manage and track your resume submissions.</p>
+          <p class="mb-4" style="color: var(--text-secondary);">Upload, manage and track your resume submissions.</p>
           <div class="flex space-x-2">
             <button id="uploadResumeBtn" class="btn-primary px-3 py-1 rounded-lg text-sm">Upload</button>
-            <a href="{% url 'manage-resumes' %}" class="px-3 py-1 rounded-lg border border-emerald-400 text-emerald-400 text-sm 
-                          hover:bg-emerald-400 hover:text-white transition inline-block text-center">
+            <a href="{% url 'manage-resumes' %}" class="px-3 py-1 rounded-lg border border-indigo-400 text-indigo-400 text-sm 
+                          hover:bg-indigo-400 hover:text-white transition inline-block text-center">
               Manage
             </a>
           </div>
         </div>
 
         <!-- Document Management Box -->
-        <div class="card p-6 rounded-2xl hover:scale-105 transition transform">
+        <div class="glass-card hover-lift p-6 rounded-2xl hover:scale-105 transition transform">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-semibold text-emerald-400">Document Management</h3>
-            <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center">
-              <i class="fas fa-folder text-emerald-400 text-xl"></i>
+            <h3 class="text-xl font-semibold" style="color: var(--accent-color);">Document Management</h3>
+            <div class="w-12 h-12 rounded-full flex items-center justify-center glow-effect"
+              style="background-color: var(--bg-card);">
+              <i class="fas fa-folder text-xl" style="color: var(--accent-color);"></i>
             </div>
           </div>
-          <p class="text-gray-400 mb-4">Manage all your placement-related documents.</p>
+          <p class="mb-4" style="color: var(--text-secondary);">Manage all your placement-related documents.</p>
           <div class="flex space-x-2">
             <a href="{% url 'manage-documents' %}"
               class="btn-primary px-3 py-1 rounded-lg text-sm inline-block text-center">Upload</a>
             <a href="{% url 'manage-documents' %}"
-              class="px-3 py-1 rounded-lg border border-emerald-400 text-emerald-400 text-sm hover:bg-emerald-400 hover:text-white transition inline-block text-center">Manage</a>
+              class="px-3 py-1 rounded-lg border border-indigo-400 text-indigo-400 text-sm hover:bg-indigo-400 hover:text-white transition inline-block text-center">Manage</a>
           </div>
         </div>
 
         <!-- Grade Cards Box -->
-        <div class="card p-6 rounded-2xl hover:scale-105 transition transform">
+        <div class="glass-card hover-lift p-6 rounded-2xl hover:scale-105 transition transform">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-semibold text-emerald-400">Grade Cards</h3>
-            <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center">
-              <i class="fas fa-id-card text-emerald-400 text-xl"></i>
+            <h3 class="text-xl font-semibold" style="color: var(--accent-color);">Grade Cards</h3>
+            <div class="w-12 h-12 rounded-full flex items-center justify-center glow-effect"
+              style="background-color: var(--bg-card);">
+              <i class="fas fa-id-card text-xl" style="color: var(--accent-color);"></i>
             </div>
           </div>
-          <p class="text-gray-400 mb-4">Upload and manage your academic grade cards.</p>
+          <p class="mb-4" style="color: var(--text-secondary);">Upload and manage your academic grade cards.</p>
           <div class="flex space-x-2">
             <a href="{% url 'manage-gradecards' %}"
               class="btn-primary px-3 py-1 rounded-lg text-sm inline-block text-center">Upload</a>
             <a href="{% url 'manage-gradecards' %}"
-              class="px-3 py-1 rounded-lg border border-emerald-400 text-emerald-400 text-sm hover:bg-emerald-400 hover:text-white transition inline-block text-center">Manage</a>
+              class="px-3 py-1 rounded-lg border border-indigo-400 text-indigo-400 text-sm hover:bg-indigo-400 hover:text-white transition inline-block text-center">Manage</a>
           </div>
         </div>
 
         <!-- Certifications Box -->
-        <div class="card p-6 rounded-2xl hover:scale-105 transition transform">
+        <div class="glass-card hover-lift p-6 rounded-2xl hover:scale-105 transition transform">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-semibold text-emerald-400">Certifications</h3>
-            <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center">
-              <i class="fas fa-certificate text-emerald-400 text-xl"></i>
+            <h3 class="text-xl font-semibold text-indigo-400">Certifications</h3>
+            <div class="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center">
+              <i class="fas fa-certificate text-indigo-400 text-xl"></i>
             </div>
           </div>
           <p class="text-gray-400 mb-4">Upload and manage your professional certifications.</p>
@@ -489,7 +88,7 @@
             <a href="{% url 'manage-certifications' %}"
               class="btn-primary px-3 py-1 rounded-lg text-sm inline-block text-center">Upload</a>
             <a href="{% url 'manage-certifications' %}"
-              class="px-3 py-1 rounded-lg border border-emerald-400 text-emerald-400 text-sm hover:bg-emerald-400 hover:text-white transition inline-block text-center">Manage</a>
+              class="px-3 py-1 rounded-lg border border-indigo-400 text-indigo-400 text-sm hover:bg-indigo-400 hover:text-white transition inline-block text-center">Manage</a>
           </div>
         </div>
       </div>
@@ -498,13 +97,13 @@
       <div class="mt-12">
         <h3 class="text-2xl font-bold mb-6">Upcoming Tasks</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="card p-6 rounded-2xl">
-            <h4 class="text-lg font-semibold text-emerald-400 mb-4">Placement Tasks</h4>
+          <div class="glass-card hover-lift p-6 rounded-2xl">
+            <h4 class="text-lg font-semibold text-indigo-400 mb-4">Placement Tasks</h4>
             <div class="space-y-4">
               <div class="flex items-center justify-between p-3 border border-gray-700 rounded-lg">
                 <div class="flex items-center space-x-3">
-                  <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                    <i class="fas fa-file-alt text-emerald-400"></i>
+                  <div class="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center">
+                    <i class="fas fa-file-alt text-indigo-400"></i>
                   </div>
                   <div>
                     <p class="font-medium">Update Resume</p>
@@ -516,8 +115,8 @@
 
               <div class="flex items-center justify-between p-3 border border-gray-700 rounded-lg">
                 <div class="flex items-center space-x-3">
-                  <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                    <i class="fas fa-briefcase text-emerald-400"></i>
+                  <div class="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center">
+                    <i class="fas fa-briefcase text-indigo-400"></i>
                   </div>
                   <div>
                     <p class="font-medium">Apply to TechCorp</p>
@@ -529,8 +128,8 @@
             </div>
           </div>
 
-          <div class="card p-6 rounded-2xl">
-            <h4 class="text-lg font-semibold text-emerald-400 mb-4">Placement Drives</h4>
+          <div class="glass-card hover-lift p-6 rounded-2xl">
+            <h4 class="text-lg font-semibold text-indigo-400 mb-4">Placement Drives</h4>
             <div class="space-y-4">
 
               {% if drives %}
@@ -542,8 +141,8 @@
                 data-desc="{{ drive.job_description }}">
 
                 <div class="flex items-center space-x-3">
-                  <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                    <i class="fas fa-briefcase text-emerald-400"></i>
+                  <div class="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center">
+                    <i class="fas fa-briefcase text-indigo-400"></i>
                   </div>
                   <div>
                     <p class="font-medium">{{ drive.drive_name }}</p>
@@ -554,7 +153,7 @@
                 <div class="flex flex-col items-end">
                   <span class="text-xs text-gray-500 mb-1">{{ drive.drive_date }}</span>
                   <a href="{% url 'apply_to_drive' drive.id %}" onclick="event.stopPropagation()"
-                    class="px-3 py-1 bg-emerald-500/20 text-emerald-400 rounded-full text-xs hover:bg-emerald-500 hover:text-white transition">
+                    class="px-3 py-1 bg-indigo-500/20 text-indigo-400 rounded-full text-xs hover:bg-indigo-500 hover:text-white transition">
                     Apply
                   </a>
                 </div>
@@ -578,7 +177,7 @@
               <div class="p-6 border-b border-gray-700 flex justify-between items-start">
                 <div>
                   <h3 id="modalTitle" class="text-2xl font-bold text-white mb-1">Drive Name</h3>
-                  <p id="modalPosition" class="text-emerald-400 font-medium">Position</p>
+                  <p id="modalPosition" class="text-indigo-400 font-medium">Position</p>
                 </div>
                 <button onclick="closeDriveModal()" class="text-gray-400 hover:text-white transition">
                   <i class="fas fa-times text-xl"></i>
@@ -613,91 +212,11 @@
           </div>
         </div>
       </div>
-    </main>
-  </div>
+{% endblock %}
 
-  <footer class="py-10 bg-[#0b1324] text-center text-gray-300 text-sm">
-    © 2025 LaunchPad. All Rights Reserved.
-  </footer>
-
-  <script>
-    // YouTube-style Sidebar functionality
-    const sidebar = document.getElementById('sidebar');
-    const sidebarToggle = document.getElementById('sidebarToggle');
-    const overlay = document.getElementById('overlay');
-
-    // Toggle pin state on desktop, open/close on mobile
-    sidebarToggle.addEventListener('click', function () {
-      const isMobile = window.innerWidth <= 1024;
-
-      if (isMobile) {
-        // Mobile: toggle mobile-open class
-        const isOpen = sidebar.classList.toggle('mobile-open');
-        overlay.classList.toggle('active', isOpen);
-      } else {
-        // Desktop: toggle pinned state
-        sidebar.classList.toggle('pinned');
-      }
-    });
-
-    // Clicking overlay closes sidebar (mobile only)
-    overlay.addEventListener('click', function () {
-      sidebar.classList.remove('mobile-open');
-      overlay.classList.remove('active');
-    });
-
-    // Close with Escape key
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        if (sidebar.classList.contains('mobile-open')) {
-          sidebar.classList.remove('mobile-open');
-          overlay.classList.remove('active');
-        }
-      }
-    });
-
-    // Theme toggle functionality
-    document.getElementById('themeToggle').addEventListener('click', function () {
-      const body = document.body;
-      const icon = this.querySelector('i');
-
-      if (body.classList.contains('light-mode')) {
-        body.classList.remove('light-mode');
-        icon.classList.remove('fa-sun');
-        icon.classList.add('fa-moon');
-        localStorage.setItem('theme', 'dark');
-      } else {
-        body.classList.add('light-mode');
-        icon.classList.remove('fa-moon');
-        icon.classList.add('fa-sun');
-        localStorage.setItem('theme', 'light');
-      }
-    });
-
-    // Check for saved theme preference
-    document.addEventListener('DOMContentLoaded', function () {
-      const savedTheme = localStorage.getItem('theme');
-      const themeToggle = document.getElementById('themeToggle');
-      const icon = themeToggle.querySelector('i');
-
-      if (savedTheme === 'light') {
-        document.body.classList.add('light-mode');
-        icon.classList.remove('fa-moon');
-        icon.classList.add('fa-sun');
-      } else {
-        document.body.classList.remove('light-mode');
-        icon.classList.remove('fa-sun');
-        icon.classList.add('fa-moon');
-      }
-
-      // Set initial sidebar state for desktop
-      /*if (window.innerWidth >= 768) {
-        document.querySelector('.main-content').style.marginLeft = '70px';
-      }*/
-    });
-
-
-    document.getElementById("uploadResumeBtn").addEventListener("click", function () {
+{% block extra_scripts %}
+<script>
+document.getElementById("uploadResumeBtn").addEventListener("click", function () {
       document.getElementById("resumeUpload").click();
     });
 
@@ -751,9 +270,7 @@
     });
 
 
-  </script>
-  <input type="file" id="resumeUpload" style="display:none;" accept=".pdf,.doc,.docx">
-
-</body>
-
-</html>
+  
+</script>
+<input type="file" id="resumeUpload" style="display:none;" accept=".pdf,.doc,.docx">
+{% endblock %}

@@ -1,61 +1,702 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaunchPad</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        /* Shared variables from your other pages */
-        :root {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --text-primary: #e2e8f0;
-            --accent-color: #0d9488;
-        }
-        body {
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            font-family: 'Inter', sans-serif;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LaunchPad{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-secondary: rgba(255, 255, 255, 0.05);
+      --bg-card: rgba(255, 255, 255, 0.05);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-color: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-glow: rgba(99, 102, 241, 0.4);
+      --border-color: rgba(255, 255, 255, 0.1);
+      --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.3);
+      --shadow-hover: 0 12px 48px rgba(0, 0, 0, 0.5);
+      --radius-glass: 16px;
+    }
+
+    .light-mode {
+      --bg-primary: #f5f7fa;
+      --bg-secondary: rgba(255, 255, 255, 0.6);
+      --bg-card: rgba(255, 255, 255, 0.6);
+      --text-primary: #1a1a1a;
+      --text-secondary: #64748b;
+      --accent-color: #5a67d8;
+      --accent-hover: #4c51bf;
+      --accent-glow: rgba(90, 103, 216, 0.3);
+      --border-color: rgba(90, 103, 216, 0.2);
+      --shadow-soft: 0 8px 32px rgba(31, 38, 135, 0.07);
+      --shadow-hover: 0 12px 48px rgba(31, 38, 135, 0.15);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.5s ease, color 0.5s ease;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated Gradient Mesh Background */
+    .bg-mesh {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.15), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
+      animation: mesh-move 20s ease-in-out infinite alternate;
+      transition: background 0.5s ease;
+    }
+
+    .light-mode .bg-mesh {
+      background:
+        radial-gradient(circle at 15% 50%, rgba(90, 103, 216, 0.1), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(128, 90, 213, 0.1), transparent 25%);
+    }
+
+    @keyframes mesh-move {
+      0% {
+        transform: scale(1) translate(0, 0);
+      }
+
+      50% {
+        transform: scale(1.05) translate(2%, 3%);
+      }
+
+      100% {
+        transform: scale(1) translate(-2%, -3%);
+      }
+    }
+
+    .content {
+      flex: 1 0 auto;
+      display: flex;
+    }
+
+    footer {
+      flex-shrink: 0;
+    }
+
+    /* Premium Reusable Classes */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-glass);
+      box-shadow: var(--shadow-soft);
+      transition: all 0.3s ease;
+    }
+
+    .hover-lift {
+      transition: all 0.3s ease;
+    }
+
+    .hover-lift:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: var(--shadow-hover);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .light-mode .hover-lift:hover {
+      border-color: rgba(255, 255, 255, 0.8);
+    }
+
+    .glow-effect:hover {
+      box-shadow: 0 0 15px var(--accent-glow), var(--shadow-hover);
+    }
+
+    .primary-btn {
+      background-color: var(--accent-color);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .primary-btn:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px var(--accent-glow);
+    }
+
+    /* Action Buttons (Header) */
+    .action-btn {
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+    }
+
+    .action-btn:hover {
+      background-color: var(--accent-color);
+      color: white;
+      transform: translateY(-2px);
+      border-color: transparent;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .action-btn:hover i {
+      color: white;
+    }
+
+    /* Ripple Click Effect */
+    .primary-btn:active,
+    .action-btn:active,
+    button:active,
+    .sidebar-menu a:active {
+      transform: scale(0.96) !important;
+      transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.1) 100%);
+      border: 1px solid var(--border-color);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-gradient::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+    }
+
+    .hero-gradient:hover::before {
+      opacity: 1;
+    }
+
+    .light-mode .hero-gradient {
+      background: linear-gradient(135deg, rgba(90, 103, 216, 0.15) 0%, rgba(128, 90, 213, 0.15) 100%);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-color);
+      color: white;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2), 0 2px 4px -1px rgba(99, 102, 241, 0.1);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3), 0 4px 6px -2px rgba(99, 102, 241, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:active,
+    button:active,
+    .sidebar-menu a:active {
+      transform: scale(0.96) !important;
+      transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card:hover {
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 20px rgba(99, 102, 241, 0.15);
+      border-color: rgba(99, 102, 241, 0.4);
+      transform: translateY(-4px) scale(1.01) !important;
+    }
+
+    /* ---------- YOUTUBE-STYLE SIDEBAR ---------- */
+    .sidebar {
+      width: 100px;
+      background-color: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.1);
+      transition: width 0.3s ease;
+      overflow-x: hidden;
+      overflow-y: auto;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 999;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-color) transparent;
+    }
+
+    /* Expanded state (on hover or when pinned) */
+    .sidebar:hover,
+    .sidebar.pinned {
+      width: 240px;
+    }
+
+    /* Webkit scrollbar styling */
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background-color: var(--border-color);
+      border-radius: 3px;
+    }
+
+    /* ---------- SIDEBAR MENU ---------- */
+    .sidebar-menu {
+      list-style: none;
+      padding: 12px 0;
+      margin: 0;
+    }
+
+    .sidebar-menu li {
+      margin-bottom: 8px;
+      /* Gap between items */
+    }
+
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      padding: 10px 16px;
+      margin: 0 8px;
+      gap: 16px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      line-height: 1.6;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      position: relative;
+      border-radius: 8px;
+    }
+
+    .sidebar-menu a:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .light-mode .sidebar-menu a:hover {
+      background-color: rgba(0, 0, 0, 0.03);
+    }
+
+    .sidebar-menu a.active {
+      background-color: rgba(99, 102, 241, 0.15);
+      color: var(--accent-color);
+      font-weight: 500;
+      box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.2), 0 0 15px var(--accent-glow);
+    }
+
+    .sidebar-menu i {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.25rem;
+      margin-left: 0;
+    }
+
+    /* Menu text - hidden in collapsed state */
+    .menu-text {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .sidebar:hover .menu-text,
+    .sidebar.pinned .menu-text {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Tooltip for collapsed state */
+    .sidebar-menu a::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: 100px;
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+      border: 1px solid var(--border-color);
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Show tooltip only when sidebar is collapsed and not hovered */
+    .sidebar:not(:hover):not(.pinned) .sidebar-menu a:hover::after {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ---------- HEADER ADJUSTMENT ---------- */
+    .dashboard-header {
+      position: fixed;
+      top: 0;
+      left: 100px;
+      right: 0;
+      height: 73px;
+      background-color: var(--bg-secondary);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+      z-index: 998;
+      transition: left 0.3s ease;
+    }
+
+    .sidebar:hover~* .dashboard-header,
+    .sidebar.pinned~* .dashboard-header,
+    body:has(.sidebar:hover) .dashboard-header {
+      left: 240px;
+    }
+
+    /* ---------- MAIN CONTENT ADJUSTMENT ---------- */
+    .content {
+      padding-top: 80px;
+      /* Space for fixed header */
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 45px;
+      overflow-y: auto;
+      margin-left: 100px;
+      /* Matches collapsed sidebar width */
+      transition: margin-left 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* When sidebar is hovered or pinned, push content */
+    .sidebar:hover~.overlay~.main-content,
+    .sidebar.pinned~.overlay~.main-content {
+      margin-left: 240px;
+    }
+
+    /* ---------- NO OVERLAY FOR YOUTUBE STYLE ---------- */
+    .overlay {
+      display: none !important;
+    }
+
+    /* ---------- MOBILE RESPONSIVENESS ---------- */
+    @media (max-width: 1024px) {
+      .sidebar {
+        width: 100px;
+        transform: translateX(0);
+      }
+
+      .sidebar.mobile-open {
+        width: 240px;
+        box-shadow: 2px 0 12px rgba(0, 0, 0, 0.4);
+      }
+
+      .sidebar.mobile-open .menu-text {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      /* Re-enable overlay for mobile */
+      .overlay {
+        display: none !important;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 998;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      .overlay.active {
+        display: block !important;
+        opacity: 1;
+      }
+
+      .main-content {
+        margin-left: 100px;
+      }
+
+      .sidebar.pinned~.overlay~.main-content {
+        margin-left: 72px;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .sidebar {
+        transform: translateX(-100px);
+        top: 0;
+        height: 100vh;
+      }
+
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+
+      .overlay {
+        top: 0;
+        height: 100vh;
+      }
+
+      .main-content {
+        margin-left: 0 !important;
+      }
+    }
+  </style>
+
+  <!-- Custom CSS block for specific pages -->
+  {% block extra_css %}{% endblock %}
 </head>
-<body class="flex flex-col min-h-screen">
 
-    <nav class="bg-[#1e293b] border-b border-gray-700 px-6 py-4 flex justify-between items-center">
-        <div class="flex items-center gap-2">
-            <a href="/" class="text-2xl font-bold text-emerald-400">LaunchPad</a>
+<body>
+  <!-- Animated Background -->
+  <div class="bg-mesh"></div>
+
+  {% block top_bar %}
+  <!-- Header -->
+  <header class="dashboard-header flex justify-between items-center px-6 py-4">
+    <div class="flex items-center">
+      <h2 class="text-xl font-semibold text-indigo-400">{% block header_title %}Student Profile{% endblock %}</h2>
+    </div>
+
+    <div class="flex items-center space-x-6">
+      <div class="relative">
+        <button id="notificationToggle" class="action-btn relative p-2 rounded-lg transition">
+          <i class="fas fa-bell text-xl"></i>
+          <span
+            class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+        </button>
+      </div>
+
+      <div class="relative">
+        <button id="themeToggle" class="action-btn p-2 rounded-lg transition">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+
+      <div class="relative">
+        <a href="/logout/" class="action-btn p-2 rounded-lg transition inline-block">
+          <i class="fas fa-sign-out-alt"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+  {% endblock %}
+
+  <div class="content">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="h-[73px] flex items-center w-full"
+        style="padding-left: 40px; border-bottom: 1px solid var(--border-color);">
+        <i class="fas fa-rocket text-indigo-400 text-2xl flex-shrink-0 flex items-center justify-center"
+          style="width: 24px;"></i>
+        <h3 class="menu-text text-lg font-bold text-indigo-400 tracking-wide"
+          style="margin-left: 16px; white-space: nowrap;">LaunchPad</h3>
+      </div>
+
+      <ul class="sidebar-menu p-4">
+        <li>
+          <a href="{% url 'student-dashboard' %}"
+            class="{% if request.resolver_match.url_name == 'student-dashboard' %}active{% endif %}"
+            data-tooltip="Dashboard">
+            <i class="fas fa-tachometer-alt"></i>
+            <span class="menu-text">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'student-drives' %}"
+            class="{% if request.resolver_match.url_name == 'student-drives' %}active{% endif %}"
+            data-tooltip="Placement Drives">
+            <i class="fas fa-briefcase"></i>
+            <span class="menu-text">Placement Drives</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'student-training' %}"
+            class="{% if request.resolver_match.url_name == 'student-training' %}active{% endif %}"
+            data-tooltip="Training Programs">
+            <i class="fas fa-graduation-cap"></i>
+            <span class="menu-text">Training Programs</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'alumni-connect' %}"
+            class="{% if request.resolver_match.url_name == 'alumni-connect' %}active{% endif %}"
+            data-tooltip="Alumni Connect">
+            <i class="fas fa-users"></i>
+            <span class="menu-text">Alumni Connect</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'resume-builder' %}"
+            class="{% if request.resolver_match.url_name == 'resume-builder' %}active{% endif %}"
+            data-tooltip="Resume Builder">
+            <i class="fas fa-file-invoice"></i>
+            <span class="menu-text">Resume Builder</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-tooltip="Application Status">
+            <i class="fas fa-file-alt"></i>
+            <span class="menu-text">Application Status</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-tooltip="Settings">
+            <i class="fas fa-cog"></i>
+            <span class="menu-text">Settings</span>
+          </a>
+        </li>
+        <li>
+          <a href="/logout/" data-tooltip="Logout">
+            <i class="fas fa-sign-out-alt"></i>
+            <span class="menu-text">Logout</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Overlay for mobile -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      {% if messages %}
+      <div class="mb-6 space-y-2">
+        {% for message in messages %}
+        <div
+          class="p-4 rounded-lg shadow text-sm font-medium {% if message.tags == 'error' %}bg-red-50 text-red-600 border border-red-200{% else %}bg-emerald-50 text-emerald-600 border border-emerald-200{% endif %}">
+          {{ message }}
         </div>
-        <div class="flex items-center gap-4">
-            <a href="{% url 'student-dashboard' %}" class="text-gray-400 hover:text-white transition text-sm">
-                <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
-            </a>
-        </div>
-    </nav>
+        {% endfor %}
+      </div>
+      {% endif %}
 
-    <main class="flex-grow">
-        {% if messages %}
-            <div class="max-w-4xl mx-auto mt-4 px-4">
-                {% for message in messages %}
-                    <div class="p-4 rounded-lg mb-4 
-                        {% if message.tags == 'success' %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/50
-                        {% elif message.tags == 'error' %}bg-red-500/20 text-red-400 border border-red-500/50
-                        {% else %}bg-blue-500/20 text-blue-400{% endif %}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
-
-        {% block content %}
-        {% endblock %}
+      {% block content %}
+      {% endblock %}
     </main>
+  </div>
 
-    <footer class="bg-[#0b1324] text-center text-gray-400 text-sm py-6 border-t border-gray-800">
-        &copy; 2025 LaunchPad. All Rights Reserved.
-    </footer>
+  {% block bottom_bar %}
+  <footer class="py-4 border-t border-gray-700/50 text-center text-gray-400 text-sm"
+    style="background-color: var(--bg-secondary); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);">
+    &copy; 2025 LaunchPad. All Rights Reserved.
+  </footer>
+  {% endblock %}
 
+  {% block extra_scripts %}{% endblock %}
+  <script>
+    // YouTube-style Sidebar functionality
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+
+    // Clicking overlay closes sidebar (mobile only)
+    overlay.addEventListener('click', function () {
+      sidebar.classList.remove('mobile-open');
+      overlay.classList.remove('active');
+    });
+
+    // Close with Escape key
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (sidebar.classList.contains('mobile-open')) {
+          sidebar.classList.remove('mobile-open');
+          overlay.classList.remove('active');
+        }
+      }
+    });
+
+    // Theme toggle functionality
+    const themeToggleBtn = document.getElementById('themeToggle');
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', function () {
+        const body = document.body;
+        const icon = this.querySelector('i');
+
+        if (body.classList.contains('light-mode')) {
+          body.classList.remove('light-mode');
+          icon.classList.remove('fa-sun');
+          icon.classList.add('fa-moon');
+          localStorage.setItem('theme', 'dark');
+        } else {
+          body.classList.add('light-mode');
+          icon.classList.remove('fa-moon');
+          icon.classList.add('fa-sun');
+          localStorage.setItem('theme', 'light');
+        }
+      });
+    }
+
+    // Check for saved theme preference
+    document.addEventListener('DOMContentLoaded', function () {
+      const savedTheme = localStorage.getItem('theme');
+      const themeToggle = document.getElementById('themeToggle');
+      let icon = null;
+      if (themeToggle) {
+        icon = themeToggle.querySelector('i');
+      }
+
+      if (savedTheme === 'light') {
+        document.body.classList.add('light-mode');
+        if (icon) {
+          icon.classList.remove('fa-moon');
+          icon.classList.add('fa-sun');
+        }
+      } else {
+        document.body.classList.remove('light-mode');
+        if (icon) {
+          icon.classList.remove('fa-sun');
+          icon.classList.add('fa-moon');
+        }
+      }
+
+      // Set initial sidebar state for desktop
+      /*if (window.innerWidth >= 768) {
+        document.querySelector('.main-content').style.marginLeft = '70px';
+      }*/
+    });
+  </script>
 </body>
+
 </html>
