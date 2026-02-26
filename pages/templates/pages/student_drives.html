@@ -54,8 +54,9 @@
                     </div>
                 </div>
 
-                <h3 class="text-xl font-bold mb-1 font-['Syne']" style="color: var(--text-primary);">{{ drive.drive_name
-                    }}</h3>
+                <h3 class="text-xl font-bold mb-1 font-['Syne']" style="color: var(--text-primary);">
+                    {{ drive.drive_name }}
+                </h3>
                 <p class="text-emerald-600 dark:text-emerald-400 font-semibold text-sm mb-4">{{ drive.position }}</p>
 
                 <div class="space-y-2 mb-6">
@@ -101,8 +102,9 @@
             <div class="glass-card hover-lift p-6 flex flex-col opacity-90">
 
                 <div class="flex justify-between items-start mb-4">
-                    <h3 class="text-lg font-bold font-['Syne']" style="color: var(--text-primary);">{{ drive.drive_name
-                        }}</h3>
+                    <h3 class="text-lg font-bold font-['Syne']" style="color: var(--text-primary);">
+                        {{ drive.drive_name }}
+                    </h3>
                     <div class="text-xs font-bold px-2 py-1 rounded"
                         style="background-color: var(--bg-card); color: var(--text-secondary);">
                         {{ drive.date|date:"M d, Y" }}
@@ -117,7 +119,8 @@
                         <i class="fas fa-star mr-1"></i> Feedback Submitted
                     </div>
                     {% else %}
-                    <button onclick="openFeedbackModal({{ drive.id }}, '{{ drive.drive_name|escapejs }}')"
+                    <button data-drive-id="{{ drive.id }}" data-drive-name="{{ drive.drive_name|escapejs }}"
+                        onclick="openFeedbackModal(this.getAttribute('data-drive-id'), this.getAttribute('data-drive-name'))"
                         class="w-full action-btn font-bold py-2.5 rounded-xl">
                         <i class="fas fa-comment-dots mr-2"></i> Share Experience
                     </button>

@@ -1,7 +1,7 @@
 {% extends 'pages/base_layout.html' %}
 {% block top_bar %}{% endblock %}
 {% block bottom_bar %}{% endblock %}
- {% block content %}
+{% block content %}
 <div class="container mx-auto p-6">
     <div class="flex justify-between items-center mb-6">
         <h1 class="text-3xl font-bold font-['Syne']" style="color: var(--text-primary);">Placement Training Center</h1>
@@ -11,13 +11,20 @@
         {% for session in sessions %}
         <div class="glass-card hover-lift p-6 flex flex-col" style="border-top: 4px solid var(--accent-color);">
             <div class="flex-grow">
-                <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent-color);">{{
-                    session.get_category_display }}</span>
-                <h2 class="text-xl font-bold mt-1" style="color: var(--text-primary);">{{ session.topic }}</h2>
-                <p class="text-sm mt-2" style="color: var(--text-secondary);"><i class="fas fa-chalkboard-teacher"></i>
-                    {{ session.trainer_name }}</p>
-                <p class="text-sm" style="color: var(--text-secondary);"><i class="far fa-calendar-alt"></i> {{
-                    session.date|date:"F d, Y h:i A" }}</p>
+                <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent-color);">
+                    {{ session.get_category_display }}
+                </span>
+                <h2 class="text-xl font-bold mt-1" style="color: var(--text-primary);">
+                    {{ session.topic }}
+                </h2>
+                <p class="text-sm mt-2" style="color: var(--text-secondary);">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    {{ session.trainer_name }}
+                </p>
+                <p class="text-sm" style="color: var(--text-secondary);">
+                    <i class="far fa-calendar-alt"></i>
+                    {{ session.date|date:"F d, Y h:i A" }}
+                </p>
 
                 <p class="mt-4 text-sm" style="color: var(--text-secondary);">{{ session.description }}</p>
             </div>
