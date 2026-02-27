@@ -314,3 +314,25 @@ class AlumniReply(models.Model):
 
     def __str__(self):
         return f"Reply by {self.author.username} on Post #{self.post.id}"
+    
+
+class JobOffer(models.Model):
+    STATUS_CHOICES = [
+        ('Sent', 'Pending Candidate Reply'),
+        ('Accepted', 'Accepted'),
+        ('Rejected', 'Rejected'),
+    ]
+
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='offers')
+    drive = models.ForeignKey(PlacementDrive, on_delete=models.CASCADE, related_name='offers')
+    position = models.CharField(max_length=200)
+    package = models.DecimalField(max_digits=6, decimal_places=2, help_text="Package in LPA")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Sent')
+    sent_on = models.DateTimeField(auto_now_add=True)
+    updated_on = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Offer: {self.student.user.username} - {self.drive.company_name}"
+    
+    class Meta:
+        ordering = ['-sent_on']
