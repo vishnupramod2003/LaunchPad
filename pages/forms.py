@@ -4,18 +4,26 @@ from django.core.exceptions import ValidationError
 from django.contrib.auth.forms import AuthenticationForm
 from .models import Student, TrainingSession, Announcement
 
-# Define your CSS classes in a variable for easy reuse
-tailwind_input_classes = "w-full px-4 py-2 rounded-lg bg-[#1e293b] border border-[#334155] text-white focus:outline-none focus:ring-2 focus:ring-emerald-400"
+# Define your CSS classes in a variable for easy reuse. 
+# We use custom utility classes or inject them directly. To support the global theme, 
+# we rely on CSS variables for background and text.
+tailwind_input_classes = "w-full px-4 py-2 rounded-xl focus:outline-none focus:ring-1 transition-all"
+tailwind_input_style = "background-color: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-primary);"
+
+common_attrs = {
+    'class': tailwind_input_classes,
+    'style': tailwind_input_style + ' margin-top: 0.5rem;'
+}
 
 class CollegeRequestForm(forms.ModelForm):
     class Meta:
         model = CollegeRequest
         fields = ['college_name', 'contact_email', 'contact_phone', 'aicte_number']
         widgets = {
-            'college_name': forms.TextInput(attrs={'class': tailwind_input_classes}),
-            'contact_email': forms.EmailInput(attrs={'class': tailwind_input_classes}),
-            'contact_phone': forms.TextInput(attrs={'class': tailwind_input_classes}),
-            'aicte_number': forms.TextInput(attrs={'class': tailwind_input_classes}),
+            'college_name': forms.TextInput(attrs=common_attrs),
+            'contact_email': forms.EmailInput(attrs=common_attrs),
+            'contact_phone': forms.TextInput(attrs=common_attrs),
+            'aicte_number': forms.TextInput(attrs=common_attrs),
         }
 
     def clean_contact_phone(self):
@@ -33,13 +41,13 @@ class CollegePartnerForm(forms.Form):
         queryset=CollegeRequest.objects.filter(status='Approved'),
         label="Choose Your College",
         empty_label="Select a college",
-        widget=forms.Select(attrs={'class': tailwind_input_classes})
+        widget=forms.Select(attrs=common_attrs)
     )
     contact_email = forms.EmailField(
-        widget=forms.EmailInput(attrs={'class': tailwind_input_classes})
+        widget=forms.EmailInput(attrs=common_attrs)
     )
     contact_phone = forms.CharField(
-        widget=forms.TextInput(attrs={'class': tailwind_input_classes})
+        widget=forms.TextInput(attrs=common_attrs)
     )
 
     def clean(self):
@@ -94,11 +102,11 @@ class PlacementDriveForm(forms.ModelForm):
         model = PlacementDrive
         fields = ['drive_name', 'drive_date', 'position', 'minimum_cgpa', 'job_description']
         widgets = {
-            'drive_name': forms.TextInput(attrs={'class': tailwind_input_classes, 'placeholder': 'e.g., Summer Internship 2025'}),
-            'drive_date': forms.DateInput(attrs={'class': tailwind_input_classes, 'type': 'date'}),
-            'position': forms.TextInput(attrs={'class': tailwind_input_classes, 'placeholder': 'e.g., Software Engineer'}),
-            'minimum_cgpa': forms.NumberInput(attrs={'class': tailwind_input_classes, 'step': '0.01', 'min': '0', 'max': '10', 'placeholder': 'e.g., 7.5'}),
-            'job_description': forms.Textarea(attrs={'class': tailwind_input_classes, 'rows': 4, 'placeholder': 'Describe the role, requirements, and responsibilities...'}),
+            'drive_name': forms.TextInput(attrs={**common_attrs, 'placeholder': 'e.g., Summer Internship 2025'}),
+            'drive_date': forms.DateInput(attrs={**common_attrs, 'type': 'date'}),
+            'position': forms.TextInput(attrs={**common_attrs, 'placeholder': 'e.g., Software Engineer'}),
+            'minimum_cgpa': forms.NumberInput(attrs={**common_attrs, 'step': '0.01', 'min': '0', 'max': '10', 'placeholder': 'e.g., 7.5'}),
+            'job_description': forms.Textarea(attrs={**common_attrs, 'rows': 4, 'placeholder': 'Describe the role, requirements, and responsibilities...'}),
         }
         labels = {
             'drive_name': 'Drive Name',
@@ -113,12 +121,13 @@ class ResumeForm(forms.ModelForm):
     class Meta:
         model = StudentResume
         fields = ['summary', 'technical_skills', 'projects', 'education', 'achievements']
+        
         widgets = {
-            'summary': forms.Textarea(attrs={'class': 'w-full p-3 rounded bg-gray-700 border border-gray-600 text-white', 'rows': 3}),
-            'technical_skills': forms.Textarea(attrs={'class': 'w-full p-3 rounded bg-gray-700 border border-gray-600 text-white', 'rows': 2, 'placeholder': 'e.g. Python, Java, Django'}),
-            'projects': forms.Textarea(attrs={'class': 'w-full p-3 rounded bg-gray-700 border border-gray-600 text-white', 'rows': 5}),
-            'education': forms.Textarea(attrs={'class': 'w-full p-3 rounded bg-gray-700 border border-gray-600 text-white', 'rows': 3}),
-            'achievements': forms.Textarea(attrs={'class': 'w-full p-3 rounded bg-gray-700 border border-gray-600 text-white', 'rows': 3}),
+            'summary': forms.Textarea(attrs={**common_attrs, 'rows': 3}),
+            'technical_skills': forms.Textarea(attrs={**common_attrs, 'rows': 2, 'placeholder': 'e.g. Python, Java, Django'}),
+            'projects': forms.Textarea(attrs={**common_attrs, 'rows': 5}),
+            'education': forms.Textarea(attrs={**common_attrs, 'rows': 3}),
+            'achievements': forms.Textarea(attrs={**common_attrs, 'rows': 3}),
         }
 
 
@@ -127,14 +136,14 @@ class TrainingSessionForm(forms.ModelForm):
         model = TrainingSession
         fields = ['topic', 'category', 'trainer_name', 'date', 'description', 'study_material_link', 'assessment_link']
         widgets = {
-            'topic': forms.TextInput(attrs={'class': 'w-full p-2 border rounded', 'placeholder': 'e.g., Advanced Python Interview Prep'}),
-            'category': forms.Select(attrs={'class': 'w-full p-2 border rounded'}),
-            'trainer_name': forms.TextInput(attrs={'class': 'w-full p-2 border rounded', 'placeholder': 'e.g., John Doe'}),
+            'topic': forms.TextInput(attrs={**common_attrs, 'placeholder': 'e.g., Advanced Python Interview Prep'}),
+            'category': forms.Select(attrs=common_attrs),
+            'trainer_name': forms.TextInput(attrs={**common_attrs, 'placeholder': 'e.g., John Doe'}),
             # 'datetime-local' gives us a native calendar/clock picker in the browser
-            'date': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'w-full p-2 border rounded'}),
-            'description': forms.Textarea(attrs={'class': 'w-full p-2 border rounded', 'rows': 3, 'placeholder': 'What will be covered?'}),
-            'study_material_link': forms.URLInput(attrs={'class': 'w-full p-2 border rounded', 'placeholder': 'Google Drive / Meeting Link'}),
-            'assessment_link': forms.URLInput(attrs={'class': 'w-full p-2 border rounded', 'placeholder': 'HackerRank / Google Form Link'}),
+            'date': forms.DateTimeInput(attrs={**common_attrs, 'type': 'datetime-local'}),
+            'description': forms.Textarea(attrs={**common_attrs, 'rows': 3, 'placeholder': 'What will be covered?'}),
+            'study_material_link': forms.URLInput(attrs={**common_attrs, 'placeholder': 'Google Drive / Meeting Link'}),
+            'assessment_link': forms.URLInput(attrs={**common_attrs, 'placeholder': 'HackerRank / Google Form Link'}),
         }
 
 
@@ -143,6 +152,6 @@ class AnnouncementForm(forms.ModelForm):
         model = Announcement
         fields = ['title', 'message']
         widgets = {
-            'title': forms.TextInput(attrs={'class': 'w-full p-2 border rounded', 'placeholder': 'e.g., Important: Infosys Drive Tomorrow'}),
-            'message': forms.Textarea(attrs={'class': 'w-full p-2 border rounded', 'rows': 4, 'placeholder': 'Type your announcement here...'}),
+            'title': forms.TextInput(attrs={**common_attrs, 'placeholder': 'e.g., Important: Infosys Drive Tomorrow'}),
+            'message': forms.Textarea(attrs={**common_attrs, 'rows': 4, 'placeholder': 'Type your announcement here...'}),
         }

@@ -436,6 +436,10 @@ def approve_drive_view(request, drive_id):
     """
     try:
         drive = PlacementDrive.objects.get(id=drive_id)
+        # Ensure the drive is meant for this TPC admin's college
+        if request.user.college not in drive.colleges.all():
+            messages.error(request, "You do not have permission to approve this drive for your college.")
+            return redirect('tpc-admin')
     except PlacementDrive.DoesNotExist:
         messages.error(request, "Recruitment drive not found.")
         return redirect('tpc-admin')
@@ -940,6 +944,11 @@ def apply_to_drive_view(request, drive_id):
 def update_application_status(request, app_id, status):
     application = get_object_or_404(JobApplication, id=app_id)
     
+    # Ensure TPC admin can only update applications from their own college
+    if application.student.user.college != request.user.college:
+        messages.error(request, "You can only update applications from your own college.")
+        return redirect('placement-applications')
+        
     if status == 'approve':
         application.status = 'Approved'
         application.save()
@@ -1096,14 +1105,17 @@ def manage_training(request):
     if request.method == 'POST':
         form = TrainingSessionForm(request.POST)
         if form.is_valid():
-            # 1. Save the training session
-            session = form.save()
+            # 1. Save the training session with college
+            session = form.save(commit=False)
+            session.college = request.user.college
+            session.save()
+            form.save_m2m() # Required if form has m2m fields and commit=False
             
-            # 2. Get all students to notify them
-            students = Student.objects.select_related('user').all()
+            # 2. Get all students of this college to notify them
+            students = Student.objects.filter(user__college=request.user.college).select_related('user')
             
             if students.exists():
-                print(f"--- Sending Training Notification to {students.count()} students ---")
+                print(f"--- Sending Training Notification to {students.count()} students in {request.user.college} ---")
                 email_messages = []
                 
                 for student in students:
@@ -1145,8 +1157,8 @@ Launch Pad
     else:
         form = TrainingSessionForm()
 
-    # Fetch existing sessions to display in a table
-    sessions = TrainingSession.objects.all().order_by('-date')
+    # Fetch existing sessions for this college to display in a table
+    sessions = TrainingSession.objects.filter(college=request.user.college).order_by('-date')
     
     return render(request, 'pages/manage_training.html', {'form': form, 'sessions': sessions})
 
@@ -1182,7 +1194,7 @@ def student_training_view(request):
         return redirect('student-training')
 
     # --- GET REQUEST LOGIC (Displaying the page) ---
-    sessions = TrainingSession.objects.all().order_by('-date')
+    sessions = TrainingSession.objects.filter(college=student.user.college).order_by('-date')
     
     reviewed_session_ids = TrainingFeedback.objects.filter(student=student).values_list('session_id', flat=True)
     registered_session_ids = student.registered_trainings.values_list('id', flat=True)
@@ -1316,8 +1328,10 @@ def student_drives_board(request):
     today = timezone.now().date()
     
     # FIX: Changed 'date' to 'drive_date' to match your database!
-    upcoming_drives = PlacementDrive.objects.filter(drive_date__gte=today).order_by('drive_date')
-    past_drives = PlacementDrive.objects.filter(drive_date__lt=today).order_by('-drive_date')
+    # FIX: Filter by the student's college AND ensure the drive is approved
+    college = request.user.college
+    upcoming_drives = PlacementDrive.objects.filter(drive_date__gte=today, colleges=college, status='Approved').order_by('drive_date')
+    past_drives = PlacementDrive.objects.filter(drive_date__lt=today, colleges=college, status='Approved').order_by('-drive_date')
     
     # 2. Find out which drives the student has already applied to
     user_applications = JobApplication.objects.filter(student__user=request.user)
@@ -1341,14 +1355,14 @@ def apply_for_drive(request, drive_id):
         drive = get_object_or_404(PlacementDrive, id=drive_id)
         
         # Check if they already applied (prevent double-clicking)
-        # Adjust 'student=request.user.student_profile' to match your setup!
+        # Adjust 'student=request.user.student' to match your setup!
         if not JobApplication.objects.filter(student__user=request.user, drive=drive).exists():
             JobApplication.objects.create(
-                student=request.user.student_profile, # Adjust this!
+                student=request.user.student, # Adjust this!
                 drive=drive,
                 status='Pending'
             )
-            messages.success(request, f"Successfully applied to {drive.company_name}!")
+            messages.success(request, f"Successfully applied to {drive.drive_name}!")
         else:
             messages.warning(request, "You have already applied to this drive.")
             

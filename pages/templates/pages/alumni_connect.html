@@ -1,31 +1,40 @@
 {% extends 'pages/base_layout.html' %}
+{% block top_bar %}{% endblock %}
+{% block bottom_bar %}{% endblock %}
 
 {% block content %}
 <div class="container mx-auto p-4 md:p-6 max-w-4xl">
-    
+
     <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        
+
         <div class="flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-500 text-2xl shadow-inner border border-indigo-500/20 shrink-0">
+            <div
+                class="w-14 h-14 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-500 text-2xl shadow-inner border border-indigo-500/20 shrink-0">
                 <i class="fas fa-users-cog"></i>
             </div>
             <div>
-                <h1 class="text-3xl font-extrabold text-gray-800 dark:text-white font-['Syne'] tracking-tight">Alumni Connect</h1>
-                <p class="text-gray-500 text-sm mt-1">Ask questions, share interview experiences, and network with college alumni.</p>
+                <h1 class="text-3xl font-extrabold font-['Syne'] tracking-tight" style="color: var(--text-primary);">
+                    Alumni
+                    Connect</h1>
+                <p class="text-sm mt-1" style="color: var(--text-secondary);">Ask questions, share interview
+                    experiences, and network with
+                    college alumni.</p>
             </div>
         </div>
 
         <div class="flex items-center gap-3 shrink-0">
-            
+
             {% if request.user.role == 'STUDENT' %}
-                <a href="{% url 'student-dashboard' %}" class="px-4 py-2.5 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl transition font-bold text-sm shadow-sm flex items-center gap-2">
-                    <i class="fas fa-arrow-left"></i> Dashboard
-                </a>
+            <a href="{% url 'student-dashboard' %}"
+                class="px-4 py-2.5 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl transition font-bold text-sm shadow-sm flex items-center gap-2">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
             {% endif %}
 
             <form action="{% url 'logout' %}" method="POST" class="m-0">
                 {% csrf_token %}
-                <button type="submit" class="px-4 py-2.5 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-500/20 border border-red-200 dark:border-red-500/30 rounded-xl transition font-bold text-sm shadow-sm flex items-center gap-2">
+                <button type="submit"
+                    class="px-4 py-2.5 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-500/20 border border-red-200 dark:border-red-500/30 rounded-xl transition font-bold text-sm shadow-sm flex items-center gap-2">
                     <i class="fas fa-sign-out-alt"></i> Logout
                 </button>
             </form>
@@ -34,22 +43,28 @@
     </div>
 
     {% if messages %}
-        <div class="mb-6 space-y-2">
-            {% for message in messages %}
-                <div class="p-3 rounded-lg shadow-sm text-sm font-medium {% if message.tags == 'error' %}bg-red-50 text-red-600 border border-red-200{% else %}bg-emerald-50 text-emerald-600 border border-emerald-200{% endif %}">
-                    {{ message }}
-                </div>
-            {% endfor %}
+    <div class="mb-6 space-y-2">
+        {% for message in messages %}
+        <div
+            class="p-3 rounded-lg shadow-sm text-sm font-medium {% if message.tags == 'error' %}bg-red-50 text-red-600 border border-red-200{% else %}bg-emerald-50 text-emerald-600 border border-emerald-200{% endif %}">
+            {{ message }}
         </div>
+        {% endfor %}
+    </div>
     {% endif %}
 
-    <div class="bg-white dark:bg-[#0d1117] rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 p-5 mb-8">
+    <div class="glass-card hover-lift rounded-2xl p-5 mb-8"
+        style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
         <form method="POST" action="{% url 'create-alumni-post' %}">
             {% csrf_token %}
-            <textarea name="content" rows="3" required placeholder="What's on your mind? Ask a doubt or share advice..." class="w-full bg-gray-50 dark:bg-[#060810] border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-gray-200 rounded-xl p-4 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 resize-none transition-all"></textarea>
+            <textarea name="content" rows="3" required placeholder="What's on your mind? Ask a doubt or share advice..."
+                class="w-full rounded-xl p-4 focus:outline-none focus:ring-1 resize-none transition-all"
+                style="background-color: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-primary);"></textarea>
             <div class="flex justify-between items-center mt-3">
-                <span class="text-xs text-gray-400 font-medium">Posting as <strong class="text-gray-600 dark:text-gray-300">{{ request.user.username }}</strong></span>
-                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-full shadow-lg shadow-indigo-500/30 transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
+                <span class="text-xs font-medium" style="color: var(--text-secondary);">Posting as <strong
+                        style="color: var(--text-primary);">{{ request.user.username }}</strong></span>
+                <button type="submit"
+                    class="btn-primary py-2 px-6 rounded-full transition-all flex items-center gap-2 glow-effect">
                     <i class="fas fa-paper-plane"></i> Post
                 </button>
             </div>
@@ -58,65 +73,78 @@
 
     <div class="space-y-6">
         {% for post in posts %}
-        <div class="bg-white dark:bg-[#0d1117] rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden group">
-            
-            <div class="p-5 border-b border-gray-100 dark:border-gray-800/60 flex gap-3">
-                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400 font-bold uppercase shrink-0">
+        <div class="glass-card hover-lift rounded-2xl overflow-hidden group mb-6"
+            style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
+
+            <div class="p-5 flex gap-3" style="border-bottom: 1px solid var(--border-color);">
+                <div
+                    class="w-10 h-10 rounded-full bg-gradient-to-tr from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400 font-bold uppercase shrink-0">
                     {{ post.author.username|make_list|first }}
                 </div>
-                
+
                 <div class="flex-1">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="font-bold text-gray-900 dark:text-gray-100">{{ post.author.first_name }} {{ post.author.last_name }}</span>
-                        <span class="text-sm text-gray-500">@{{ post.author.username }}</span>
-                        
+                        <span class="font-bold" style="color: var(--text-primary);">{{ post.author.first_name }} {{
+                            post.author.last_name }}</span>
+                        <span class="text-sm" style="color: var(--text-secondary);">@{{ post.author.username }}</span>
+
                         {% if post.author.role == 'ALUMNI' %}
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
-                                <i class="fas fa-check-circle"></i> Verified Alumni
-                            </span>
+                        <span
+                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
+                            <i class="fas fa-check-circle"></i> Verified Alumni
+                        </span>
                         {% elif post.author.role == 'COMPANY' %}
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
-                                <i class="fas fa-briefcase"></i> Company Rep
-                            </span>
+                        <span
+                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+                            <i class="fas fa-briefcase"></i> Company Rep
+                        </span>
                         {% endif %}
                     </div>
                     <div class="text-xs text-gray-400 mt-0.5">{{ post.created_at|timesince }} ago</div>
                 </div>
             </div>
 
-            <div class="p-5 text-gray-800 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
+            <div class="p-5 whitespace-pre-wrap leading-relaxed" style="color: var(--text-primary);">
                 {{ post.content }}
             </div>
 
-            <div class="bg-gray-50 dark:bg-[#060810]/50 p-5">
-                <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4"><i class="far fa-comments mr-1"></i> Replies ({{ post.replies.count }})</h4>
-                
+            <div class="p-5" style="background-color: var(--bg-primary);">
+                <h4 class="text-xs font-bold uppercase tracking-wider mb-4" style="color: var(--text-secondary);"><i
+                        class="far fa-comments mr-1"></i> Replies ({{ post.replies.count }})</h4>
+
                 <div class="space-y-4 mb-4">
                     {% for reply in post.replies.all %}
-                        <div class="flex gap-3">
-                            <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-800 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 font-bold uppercase shrink-0">
-                                {{ reply.author.username|make_list|first }}
-                            </div>
-                            <div class="flex-1 bg-white dark:bg-[#0d1117] border border-gray-200 dark:border-gray-800 rounded-2xl rounded-tl-none p-3 shadow-sm">
-                                <div class="flex items-center gap-2 mb-1">
-                                    <span class="text-sm font-bold text-gray-900 dark:text-gray-200">{{ reply.author.username }}</span>
-                                    {% if reply.author.role == 'ALUMNI' %}
-                                        <i class="fas fa-check-circle text-indigo-500 text-xs" title="Verified Alumni"></i>
-                                    {% endif %}
-                                    <span class="text-xs text-gray-400 ml-auto">{{ reply.created_at|timesince }} ago</span>
-                                </div>
-                                <p class="text-sm text-gray-700 dark:text-gray-400">{{ reply.content }}</p>
-                            </div>
+                    <div class="flex gap-3">
+                        <div
+                            class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-800 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 font-bold uppercase shrink-0">
+                            {{ reply.author.username|make_list|first }}
                         </div>
+                        <div class="flex-1 rounded-2xl rounded-tl-none p-3 shadow-sm"
+                            style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-sm font-bold" style="color: var(--text-primary);">{{
+                                    reply.author.username }}</span>
+                                {% if reply.author.role == 'ALUMNI' %}
+                                <i class="fas fa-check-circle text-indigo-500 text-xs" title="Verified Alumni"></i>
+                                {% endif %}
+                                <span class="text-xs text-gray-400 ml-auto">{{ reply.created_at|timesince }} ago</span>
+                            </div>
+                            <p class="text-sm" style="color: var(--text-secondary);">{{ reply.content }}</p>
+                        </div>
+                    </div>
                     {% empty %}
-                        <p class="text-sm text-gray-400 italic">No replies yet. Be the first to answer!</p>
+                    <p class="text-sm italic" style="color: var(--text-secondary);">No replies yet. Be the first to
+                        answer!</p>
                     {% endfor %}
                 </div>
 
                 <form method="POST" action="{% url 'create-alumni-reply' post.id %}" class="flex gap-2 mt-2">
                     {% csrf_token %}
-                    <input type="text" name="content" required placeholder="Write a reply..." class="flex-1 bg-white dark:bg-[#0d1117] border border-gray-300 dark:border-gray-700 text-sm text-gray-900 dark:text-gray-200 rounded-full px-4 py-2 focus:outline-none focus:border-indigo-500">
-                    <button type="submit" class="bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-full text-sm font-bold transition-colors">
+                    <input type="text" name="content" required placeholder="Write a reply..."
+                        class="flex-1 rounded-full px-4 py-2 focus:outline-none focus:ring-1 transition"
+                        style="background-color: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary);">
+                    <button type="submit"
+                        class="btn-primary px-4 py-2 rounded-full text-sm font-bold transition-colors">
                         Reply
                     </button>
                 </form>
@@ -124,10 +152,11 @@
 
         </div>
         {% empty %}
-        <div class="text-center py-20 border-2 border-dashed border-gray-200 dark:border-gray-800 rounded-2xl">
-            <i class="fas fa-comments text-4xl text-gray-300 mb-4"></i>
-            <h3 class="text-lg font-bold text-gray-500">No posts yet</h3>
-            <p class="text-gray-400 text-sm mt-1">Start the conversation by asking a question above!</p>
+        <div class="text-center py-20 border-2 border-dashed rounded-2xl" style="border-color: var(--border-color);">
+            <i class="fas fa-comments text-4xl mb-4" style="color: var(--text-secondary);"></i>
+            <h3 class="text-lg font-bold" style="color: var(--text-primary);">No posts yet</h3>
+            <p class="text-sm mt-1" style="color: var(--text-secondary);">Start the conversation by asking a question
+                above!</p>
         </div>
         {% endfor %}
     </div>
