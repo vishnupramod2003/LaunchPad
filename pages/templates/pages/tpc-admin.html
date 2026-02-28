@@ -1,4 +1,4 @@
-{% extends 'pages/base_layout.html' %}
+{% extends 'pages/tpc_sidebar.html' %}
 
 {% block title %}TPC Admin - LaunchPad{% endblock %}
 
@@ -206,57 +206,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 {% endblock %}
 
-{% block sidebar %}
-{% include 'pages/tpc_sidebar.html' %}
-{% endblock %}
 
-{% block top_bar %}
-<header class="dashboard-header flex justify-between items-center px-6 py-4">
-  <div class="flex items-center">
-    <h2 class="text-xl font-semibold" style="color: var(--accent-color);">TPC Admin Dashboard</h2>
-  </div>
-
-  <div class="flex items-center space-x-6">
-    <div class="relative">
-      <button id="notificationToggle" class="action-btn relative p-2 rounded-lg transition" style="border: none;">
-        <i class="fas fa-bell text-xl"></i>
-        <span
-          class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
-      </button>
-      <div class="notification-dropdown absolute right-0 mt-2 w-80 rounded-lg shadow-lg border hidden"
-        id="notificationDropdown"
-        style="z-index: 1000; background-color: var(--bg-card); border-color: var(--border-color);">
-        <div class="p-3 border-b font-semibold" style="border-color: var(--border-color);">Notifications</div>
-        <div class="p-3 border-b transition hover-lift" style="border-color: var(--border-color); cursor: pointer;">
-          <div class="font-medium">New application submitted</div>
-          <div class="text-sm" style="color: var(--text-secondary);">Student: John Doe - Position: Software Engineer
-          </div>
-          <div class="text-xs mt-1" style="color: var(--text-secondary); opacity: 0.8;">2 hours ago</div>
-        </div>
-        <!-- More items -->
-        <div class="p-3 text-center">
-          <a href="#" class="text-sm" style="color: var(--accent-color);">View All Notifications</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="relative">
-      <button id="themeToggle" class="action-btn p-2 rounded-lg transition" style="border: none;">
-        <i class="fas fa-moon"></i>
-      </button>
-    </div>
-
-    <div class="relative">
-      <form action="{% url 'logout' %}" method="POST" class="inline">
-        {% csrf_token %}
-        <button type="submit" class="action-btn p-2 block rounded-lg transition" title="Logout" style="border: none;">
-          <i class="fas fa-sign-out-alt"></i>
-        </button>
-      </form>
-    </div>
-  </div>
-</header>
-{% endblock %}
 
 {% block content %}
 <div class="p-4 md:p-6 lg:p-8 animate-fade-in dashboard-content w-full">
