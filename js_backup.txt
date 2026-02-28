@@ -1,0 +1,353 @@
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+      
+      // ----------------------------------------------------
+      // GLOBAL SCRIPTS (Sidebar, Themes, College Selection)
+      // ----------------------------------------------------
+
+      // Parse college data from the JSON block
+      const collegesData = JSON.parse(document.getElementById('colleges-data').textContent);
+
+      // DOM elements
+      const dashboardCreateDriveBtn = document.getElementById('dashboardCreateDriveBtn');
+      const createDriveSubmit = document.getElementById('createDriveSubmit');
+      const goToCollegeSelector = document.getElementById('goToCollegeSelector');
+      const collegeSelectionSection = document.getElementById('collegeSelectionSection');
+      const collegeSearch = document.getElementById('collegeSearch');
+      const searchCollegesBtn = document.getElementById('searchColleges');
+      const showAllCollegesBtn = document.getElementById('showAllColleges');
+      const collegeHiddenInputs = document.getElementById('collegeHiddenInputs');
+      const collegesList = document.getElementById('collegesList');
+      const selectedCount = document.getElementById('selectedCount');
+
+      let selectedColleges = new Set();
+
+      // Dashboard Create Drive button click handler
+      if(dashboardCreateDriveBtn) {
+        dashboardCreateDriveBtn.addEventListener('click', function () {
+          document.querySelectorAll('.sidebar-menu a').forEach(tab => tab.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+
+          document.querySelector('[data-tab="recruitment"]').classList.add('active');
+          document.getElementById('recruitment').classList.add('active');
+        });
+      }
+
+      function initializeCollegeSelection() {
+        const collegesList = document.getElementById('collegesList');
+        const collegesPlaceholder = document.getElementById('collegesPlaceholder');
+        if(!collegesList || !collegesPlaceholder) return;
+
+        collegesList.style.display = 'none';
+        collegesPlaceholder.style.display = 'block';
+      }
+
+      function populateCollegesList(colleges) {
+        const collegesList = document.getElementById('collegesList');
+        const collegesPlaceholder = document.getElementById('collegesPlaceholder');
+        if(!collegesList || !collegesPlaceholder) return;
+
+        collegesList.innerHTML = '';
+
+        if (colleges.length === 0) {
+          collegesPlaceholder.style.display = 'block';
+          collegesList.style.display = 'none';
+          collegesPlaceholder.innerHTML = `
+            <i class="fas fa-search text-3xl mb-2"></i>
+            <p>No colleges found. Try a different search or filter.</p>
+          `;
+          return;
+        }
+
+        collegesPlaceholder.style.display = 'none';
+        collegesList.style.display = 'grid';
+
+        colleges.forEach(college => {
+          const collegeItem = document.createElement('div');
+          collegeItem.className = 'flex items-center p-3 border border-gray-700 rounded-lg';
+          collegeItem.innerHTML = `
+            <input type="checkbox" class="mr-3 college-checkbox" data-id="${college.id}" 
+                   ${selectedColleges.has(college.id) ? 'checked' : ''}>
+            <div>
+              <p class="font-medium text-white">${college.name}</p>
+            </div>
+          `;
+          collegesList.appendChild(collegeItem);
+        });
+
+        document.querySelectorAll('.college-checkbox').forEach(checkbox => {
+          checkbox.addEventListener('change', function () {
+            const collegeId = parseInt(this.getAttribute('data-id'));
+            if (this.checked) {
+              selectedColleges.add(collegeId);
+            } else {
+              selectedColleges.delete(collegeId);
+            }
+            updateSelectedCount();
+          });
+        });
+        updateSelectedCount();
+      }
+
+      function updateSelectedCount() {
+        if(selectedCount) selectedCount.textContent = selectedColleges.size;
+      }
+
+      if(goToCollegeSelector && collegeSelectionSection) {
+        goToCollegeSelector.addEventListener('click', function () {
+          collegeSelectionSection.scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+
+      if(createDriveSubmit && collegeHiddenInputs) {
+        createDriveSubmit.addEventListener('click', function () {
+          collegeHiddenInputs.innerHTML = '';
+          selectedColleges.forEach(collegeId => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'colleges';
+            input.value = collegeId;
+            collegeHiddenInputs.appendChild(input);
+          });
+          document.getElementById('driveForm').submit();
+        });
+      }
+
+      if(showAllCollegesBtn) {
+        showAllCollegesBtn.addEventListener('click', function () {
+          populateCollegesList(collegesData);
+        });
+      }
+
+      if(searchCollegesBtn && collegeSearch) {
+        searchCollegesBtn.addEventListener('click', function () {
+          const searchTerm = collegeSearch.value.toLowerCase();
+          if (searchTerm) {
+            const filteredColleges = collegesData.filter(college =>
+              college.name.toLowerCase().includes(searchTerm)
+            );
+            populateCollegesList(filteredColleges);
+          } else {
+            populateCollegesList(collegesData);
+          }
+        });
+
+        collegeSearch.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            searchCollegesBtn.click();
+          }
+        });
+      }
+
+      const sidebar = document.getElementById('sidebar');
+      const sidebarToggle = document.getElementById('sidebarToggle');
+      const overlay = document.getElementById('overlay');
+      let sidebarCollapsed = false;
+
+      if(sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', function () {
+          sidebarCollapsed = !sidebarCollapsed;
+          sidebar.classList.toggle('collapsed', sidebarCollapsed);
+        });
+      }
+
+      const themeToggleBtn = document.getElementById('themeToggle');
+      if(themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function () {
+          const body = document.body;
+          const icon = this.querySelector('i');
+
+          if (body.classList.contains('light-mode')) {
+            body.classList.remove('light-mode');
+            icon.classList.remove('fa-sun');
+            icon.classList.add('fa-moon');
+            localStorage.setItem('theme', 'dark');
+          } else {
+            body.classList.add('light-mode');
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+            localStorage.setItem('theme', 'light');
+          }
+        });
+
+        const savedTheme = localStorage.getItem('theme');
+        const icon = themeToggleBtn.querySelector('i');
+        if (savedTheme === 'light') {
+          document.body.classList.add('light-mode');
+          if(icon) {
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+          }
+        }
+      }
+
+      const notificationToggle = document.getElementById('notificationToggle');
+      const notificationDropdown = document.getElementById('notificationDropdown');
+      if(notificationToggle && notificationDropdown) {
+        notificationToggle.addEventListener('click', () => {
+          notificationDropdown.classList.toggle('active');
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
+            notificationDropdown.classList.remove('active');
+          }
+        });
+      }
+
+      
+      // --- TAB MEMORY LOGIC (UPDATED!) ---
+      // Check if there is a saved tab, otherwise default to dashboard
+      const activeTab = sessionStorage.getItem('activeCompanyTab') || 'dashboard';
+      
+      // Hide all tabs and remove active class from all links
+      document.querySelectorAll('.sidebar-menu a').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      
+      // Activate the saved tab
+      const activeLink = document.querySelector(`.sidebar-menu a[data-tab="${activeTab}"]`);
+      if(activeLink) activeLink.classList.add('active');
+      const activeContent = document.getElementById(activeTab);
+      if(activeContent) activeContent.classList.add('active');
+
+
+      document.querySelectorAll('.sidebar-menu a').forEach(tab => {
+        tab.addEventListener('click', function (e) {
+          e.preventDefault();
+          document.querySelectorAll('.sidebar-menu a').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+          this.classList.add('active');
+          const tabId = this.getAttribute('data-tab');
+          document.getElementById(tabId).classList.add('active');
+
+          // Save the current tab to memory!
+          sessionStorage.setItem('activeCompanyTab', tabId);
+
+          if (window.innerWidth < 768 && sidebar && overlay) {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+          }
+        });
+      });
+
+      const driveFilter = document.getElementById('driveFilter');
+      if (driveFilter) {
+        driveFilter.addEventListener('change', function () {
+          const selectedDrive = this.value;
+          const cards = document.querySelectorAll('.candidate-card');
+
+          cards.forEach(card => {
+            const cardDrive = card.getAttribute('data-drive');
+            if (selectedDrive === 'all' || cardDrive === selectedDrive) {
+              card.style.display = 'block';
+            } else {
+              card.style.display = 'none';
+            }
+          });
+        });
+      }
+
+      initializeCollegeSelection();
+
+      // ----------------------------------------------------
+      // NEW SEARCHABLE DROPDOWN LOGIC & VALIDATION
+      // ----------------------------------------------------
+      document.querySelectorAll('.dropdown-container').forEach(container => {
+        const searchInput = container.querySelector('.drive-search-input');
+        const hiddenInput = container.querySelector('.drive-id-input');
+        const dropdown = container.querySelector('.drive-dropdown');
+        const options = container.querySelectorAll('.drive-option');
+        const form = container.closest('form'); // Grabs the form this dropdown belongs to
+
+        if (!searchInput || !dropdown) return; 
+
+        // Show menu when focused or clicked
+        searchInput.addEventListener('focus', () => dropdown.classList.remove('hidden'));
+        searchInput.addEventListener('click', () => dropdown.classList.remove('hidden'));
+
+        // Filter list as user types
+        searchInput.addEventListener('input', (e) => {
+          const searchTerm = e.target.value.toLowerCase();
+          dropdown.classList.remove('hidden');
+          
+          options.forEach(option => {
+            const text = option.getAttribute('data-name').toLowerCase();
+            if (text.includes(searchTerm)) {
+              option.style.display = 'block';
+            } else {
+              option.style.display = 'none';
+            }
+          });
+          
+          // Clear hidden input ID if user is typing a new search
+          hiddenInput.value = ''; 
+        });
+
+        // Handle clicking an option (Using mousedown to fire before blur)
+        options.forEach(option => {
+          option.addEventListener('mousedown', (e) => {
+            e.preventDefault(); 
+            searchInput.value = option.querySelector('.drive-title').textContent.trim();
+            hiddenInput.value = option.getAttribute('data-id');
+            dropdown.classList.add('hidden');
+          });
+        });
+
+        // Hide dropdown if user clicks outside
+        document.addEventListener('mousedown', (e) => {
+          if (!container.contains(e.target)) {
+            dropdown.classList.add('hidden');
+            // Validation check
+            if (!hiddenInput.value) {
+              searchInput.value = '';
+            }
+          }
+        });
+
+        // Add validation to prevent form submission if no drive is actually selected
+        if (form) {
+          form.addEventListener('submit', (e) => {
+            if (!hiddenInput.value) {
+              e.preventDefault(); // Stop form submission
+              alert("Please click and select a valid Recruitment Drive from the dropdown menu!");
+              searchInput.focus(); // Bring user back to the input
+            }
+          });
+        }
+
+      });
+
+    });
+
+    // ----------------------------------------------------
+    // GLOBAL MODAL FUNCTIONS (Must remain outside DOMContentLoaded)
+    // ----------------------------------------------------
+    function openStudentModal(btn) {
+      const name = btn.getAttribute('data-name');
+      const email = btn.getAttribute('data-email');
+      const summary = btn.getAttribute('data-summary');
+      const skills = btn.getAttribute('data-skills');
+      const projects = btn.getAttribute('data-projects');
+
+      document.getElementById('modalStudentName').textContent = name;
+      document.getElementById('modalStudentEmail').textContent = email;
+      document.getElementById('modalSummary').textContent = summary;
+      document.getElementById('modalSkills').textContent = skills;
+      document.getElementById('modalProjects').textContent = projects;
+
+      document.getElementById('studentModal').classList.remove('hidden');
+    }
+
+    function closeStudentModal() {
+      document.getElementById('studentModal').classList.add('hidden');
+    }
+
+    document.getElementById('studentModal')?.addEventListener('click', function (e) {
+      if (e.target === this) {
+        closeStudentModal();
+      }
+    });
+
+  </script>

@@ -255,7 +255,7 @@
     /* Expanded state (on hover or when pinned) */
     .sidebar:hover,
     .sidebar.pinned {
-      width: 240px;
+      width: 280px;
     }
 
     /* Webkit scrollbar styling */
@@ -387,7 +387,7 @@
     .sidebar:hover~* .dashboard-header,
     .sidebar.pinned~* .dashboard-header,
     body:has(.sidebar:hover) .dashboard-header {
-      left: 240px;
+      left: 280px;
     }
 
     /* ---------- MAIN CONTENT ADJUSTMENT ---------- */
@@ -410,7 +410,7 @@
     /* When sidebar is hovered or pinned, push content */
     .sidebar:hover~.overlay~.main-content,
     .sidebar.pinned~.overlay~.main-content {
-      margin-left: 240px;
+      margin-left: 280px;
     }
 
     /* ---------- NO OVERLAY FOR YOUTUBE STYLE ---------- */
@@ -426,7 +426,7 @@
       }
 
       .sidebar.mobile-open {
-        width: 240px;
+        width: 280px;
         box-shadow: 2px 0 12px rgba(0, 0, 0, 0.4);
       }
 
@@ -525,6 +525,7 @@
   {% endblock %}
 
   <div class="content">
+    {% block sidebar %}
     <!-- Sidebar -->
     <aside id="sidebar" class="sidebar">
       <div class="h-[73px] flex items-center w-full"
@@ -599,20 +600,10 @@
 
     <!-- Overlay for mobile -->
     <div class="overlay" id="overlay"></div>
+    {% endblock %}
 
     <!-- Main Content -->
-    <main class="main-content">
-      {% if messages %}
-      <div class="mb-6 space-y-2">
-        {% for message in messages %}
-        <div
-          class="p-4 rounded-lg shadow text-sm font-medium {% if message.tags == 'error' %}bg-red-50 text-red-600 border border-red-200{% else %}bg-emerald-50 text-emerald-600 border border-emerald-200{% endif %}">
-          {{ message }}
-        </div>
-        {% endfor %}
-      </div>
-      {% endif %}
-
+    <main class="{% block main_content_classes %}main-content{% endblock %}">
       {% block content %}
       {% endblock %}
     </main>

@@ -1,7 +1,165 @@
-<h2>Register</h2>
-<form method="POST">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Sign Up</button>
-</form>
-<p>Already have an account? <a href="{% url 'login' %}">Log In</a></p>
+{% extends 'pages/base_layout.html' %}
+
+{% block sidebar %}{% endblock %}
+{% block top_bar %}{% endblock %}
+{% block bottom_bar %}{% endblock %}
+
+{% block main_content_classes %}flex-1 w-full min-h-screen flex flex-col p-0 m-0{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Remove padding reserved for the dashboard's fixed header */
+    .content {
+        padding-top: 0 !important;
+    }
+
+    /* Style default Django form fields */
+    form p {
+        margin-bottom: 1.25rem;
+    }
+
+    form label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+
+    form input[type="text"],
+    form input[type="password"],
+    form input[type="email"] {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        /* rounded edges */
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        transition: all 0.2s ease;
+    }
+
+    form input[type="text"]:focus,
+    form input[type="password"]:focus,
+    form input[type="email"]:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+
+    ul.errorlist {
+        color: #ef4444;
+        /* text-red-500 */
+        font-size: 0.875rem;
+        list-style-type: disc;
+        margin-left: 1.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .helptext {
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        display: block;
+        margin-top: 0.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col min-h-screen relative z-10 w-full">
+    <!-- Minimal Auth Navbar -->
+    <header class="flex justify-between items-center px-8 py-4 backdrop-blur-sm border-b"
+        style="border-color: var(--border-color); background-color: rgba(0,0,0,0.1);">
+        <h1 class="text-2xl font-bold tracking-wide" style="color: var(--text-primary);">
+            <i class="fas fa-rocket mr-2" style="color: var(--accent-color);"></i>LaunchPad
+        </h1>
+        <div class="flex items-center space-x-4">
+            <a href="{% url 'landing' %}" class="px-3 py-2 font-medium transition hover:text-indigo-400"
+                style="color: var(--text-secondary);">Home</a>
+            <a href="{% url 'login' %}" class="px-5 py-2 rounded-lg font-bold transition glow-effect"
+                style="border: 1px solid var(--accent-color); color: var(--accent-color); background-color: rgba(99,102,241,0.1);">Log
+                In</a>
+            <button id="themeToggleAuth" class="action-btn p-2 rounded-lg transition ml-2">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Login Form Section -->
+    <section class="flex-grow flex justify-center items-center p-6">
+        <div class="glass-card p-10 rounded-2xl shadow-xl w-full max-w-md relative overflow-hidden"
+            style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
+            <!-- Decorative Glow -->
+            <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full blur-3xl opacity-20"
+                style="background-color: var(--accent-color);"></div>
+
+            <h2 class="text-3xl font-extrabold mb-8 text-center font-['Syne'] tracking-tight relative z-10"
+                style="color: var(--text-primary);">
+                Create an Account
+            </h2>
+
+            <form class="space-y-6 relative z-10" method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="p-4 mb-4 text-sm rounded-lg font-medium shadow-sm flex items-center gap-3 bg-red-50 text-red-600 border border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20"
+                    role="alert">
+                    <i class="fas fa-exclamation-circle text-lg"></i>
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <!-- Registration Form Inputs -->
+                <div style="color: var(--text-primary);">
+                    {{ form.as_p }}
+                </div>
+
+                <button type="submit"
+                    class="w-full btn-primary px-6 py-3.5 rounded-xl text-lg font-bold shadow-lg glow-effect transition transform hover:-translate-y-1 mt-4">
+                    Sign Up
+                </button>
+            </form>
+
+            <p class="text-center mt-8 font-medium relative z-10" style="color: var(--text-secondary);">
+                Already have an account? <a href="{% url 'login' %}" class="transition hover:underline"
+                    style="color: var(--accent-glow);">Log In</a>
+            </p>
+        </div>
+    </section>
+
+    <!-- Minimal Footer -->
+    <footer class="py-6 mt-auto border-t text-center text-sm"
+        style="background-color: var(--bg-secondary); border-color: var(--border-color); color: var(--text-secondary);">
+        © 2026 LaunchPad. All Rights Reserved.
+    </footer>
+</div>
+
+<script>
+    // Auth theme toggle
+    document.addEventListener('DOMContentLoaded', () => {
+        const themeToggleAuth = document.getElementById('themeToggleAuth');
+        const themeIconAuth = themeToggleAuth ? themeToggleAuth.querySelector('i') : null;
+
+        if (themeIconAuth) {
+            if (document.body.classList.contains('light-mode')) {
+                themeIconAuth.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                themeIconAuth.classList.replace('fa-sun', 'fa-moon');
+            }
+        }
+
+        if (themeToggleAuth) {
+            themeToggleAuth.addEventListener('click', () => {
+                document.body.classList.toggle('light-mode');
+                if (document.body.classList.contains('light-mode')) {
+                    localStorage.setItem('theme', 'light');
+                    themeIconAuth.classList.replace('fa-moon', 'fa-sun');
+                } else {
+                    localStorage.setItem('theme', 'dark');
+                    themeIconAuth.classList.replace('fa-sun', 'fa-moon');
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

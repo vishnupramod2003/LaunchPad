@@ -1,98 +1,212 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LaunchPad – Smarter Training for Success</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../../static/pages/styles.css">
-</head>
+{% extends 'pages/base_layout.html' %}
 
+{% block sidebar %}{% endblock %}
+{% block top_bar %}{% endblock %}
+{% block bottom_bar %}{% endblock %}
 
-<body>
-    {% if messages %}
-      <div id="messages-container" class="p-4">
-        {% for message in messages %}
-          <div id="flash-message" class="p-4 mb-4 text-sm rounded-lg
-            {% if message.tags == 'success' %} bg-emerald-100 text-emerald-800 {% endif %}
-            {% if message.tags == 'info' %} bg-blue-100 text-blue-800 {% endif %}
-            {% if message.tags == 'error' %} bg-red-100 text-red-800 {% endif %}
-            " role="alert">
-            {{ message }}
-          </div>
-        {% endfor %}
-      </div>
+{% block main_content_classes %}flex-1 w-full min-h-screen flex flex-col p-0 m-0{% endblock %}
 
-      <script>
-        const flashMessage = document.getElementById('flash-message');
-        if (flashMessage) {
-          setTimeout(() => {
-            flashMessage.style.transition = 'opacity 0.5s ease';
-            flashMessage.style.opacity = '0';
-            setTimeout(() => { flashMessage.remove(); }, 500);
-          }, 5000);
-        }
-      </script>
-    {% endif %}
-  <header class="flex justify-between items-center px-8 py-4 bg-transparent">
-    <h1 class="text-2xl font-bold text-emerald-400">LaunchPad</h1>
-    <nav class="space-x-6 text-gray-300">
-      <a href="{% url 'landing' %}" class="hover:text-emerald-400 transition">Home</a>
-      <a href="#features" class="hover:text-emerald-400 transition">Features</a>
-      <a href="#about" class="hover:text-emerald-400 transition">About</a>
-      <a href="#contact" class="hover:text-emerald-400 transition">Contact</a>
+{% block extra_css %}
+<style>
+  /* Remove padding reserved for the dashboard's fixed header */
+  .content {
+    padding-top: 0 !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col min-h-screen relative z-10 w-full">
+  <!-- Landing Page Navbar -->
+  <header class="flex justify-between items-center px-8 py-4 backdrop-blur-sm border-b"
+    style="border-color: var(--border-color); background-color: rgba(0,0,0,0.1);">
+    <h1 class="text-2xl font-bold tracking-wide" style="color: var(--text-primary);">
+      <i class="fas fa-rocket mr-2" style="color: var(--accent-color);"></i>LaunchPad
+    </h1>
+    <nav class="space-x-8 hidden md:block">
+      <a href="{% url 'landing' %}" class="transition hover:text-indigo-400"
+        style="color: var(--text-secondary);">Home</a>
+      <a href="#features" class="transition hover:text-indigo-400" style="color: var(--text-secondary);">Features</a>
+      <a href="#about" class="transition hover:text-indigo-400" style="color: var(--text-secondary);">About</a>
+      <a href="#contact" class="transition hover:text-indigo-400" style="color: var(--text-secondary);">Contact</a>
     </nav>
     <div class="flex items-center space-x-4">
-      <a href="{% url 'company-request' %}" class="px-4 py-2 rounded-lg text-emerald-400 hover:text-white transition">Are you a recruiter?</a>
-      <a href="{% url 'college-partner' %}" class="px-4 py-2 rounded-lg text-emerald-400 hover:text-white transition">Partner as a College</a>
-      <a href="{% url 'login' %}" class="px-4 py-2 rounded-lg text-white btn-primary transition">Login</a>
-      <button id="theme-toggle" class="px-3 py-1 rounded-lg text-emerald-400 hover:text-white transition">🌙</button>
+      <a href="{% url 'company-request' %}" class="px-3 py-2 text-sm font-medium transition hover:text-indigo-400"
+        style="color: var(--text-secondary);">Are you a recruiter?</a>
+      <a href="{% url 'college-partner' %}" class="px-3 py-2 text-sm font-medium transition hover:text-indigo-400"
+        style="color: var(--text-secondary);">Partner as a College</a>
+      <a href="{% url 'login' %}"
+        class="btn-primary px-5 py-2 rounded-lg text-white font-bold transition shadow-lg glow-effect">Login</a>
+      <button id="themeToggleLanding" class="action-btn p-2 rounded-lg transition ml-2">
+        <i class="fas fa-moon"></i>
+      </button>
     </div>
   </header>
 
-  <section class="hero-gradient flex flex-col md:flex-row items-center justify-between px-8 md:px-20 py-20 rounded-3xl shadow-lg">
-    <div class="md:w-1/2">
-      <h2 class="text-4xl md:text-5xl font-bold mb-6 leading-tight">
-        Elevate Your <span class="text-emerald-400">Placement Journey</span>
+  {% if messages %}
+  <div id="messages-container" class="absolute top-20 left-1/2 transform -translate-x-1/2 w-full max-w-2xl px-4 z-50">
+    {% for message in messages %}
+    <div id="flash-message" class="p-4 mb-4 text-sm rounded-xl font-medium shadow-xl flex items-center gap-3
+            {% if message.tags == 'success' %} bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20 {% endif %}
+            {% if message.tags == 'info' %} bg-blue-50 text-blue-600 border border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20 {% endif %}
+            {% if message.tags == 'error' %} bg-red-50 text-red-600 border border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20 {% endif %}
+            " role="alert">
+      <i
+        class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %} text-lg"></i>
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  <script>
+    const flashMessage = document.getElementById('flash-message');
+    if (flashMessage) {
+      setTimeout(() => {
+        flashMessage.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        flashMessage.style.opacity = '0';
+        flashMessage.style.transform = 'translateY(-10px)';
+        setTimeout(() => { flashMessage.remove(); }, 500);
+      }, 5000);
+    }
+  </script>
+  {% endif %}
+
+  <!-- Hero Section -->
+  <main class="flex-grow flex items-center px-8 md:px-20 py-20">
+    <div class="md:w-3/5">
+      <div class="inline-block px-4 py-1.5 rounded-full border mb-6 text-sm font-bold shadow-sm"
+        style="border-color: var(--accent-glow); color: var(--accent-color); background-color: rgba(99, 102, 241, 0.05);">
+        <i class="fas fa-sparkles mr-2"></i> The Next-Gen Placement Platform
+      </div>
+      <h2 class="text-5xl md:text-6xl font-extrabold mb-6 leading-tight font-['Syne'] tracking-tight"
+        style="color: var(--text-primary);">
+        Elevate Your <br />
+        <span
+          class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-purple-500 drop-shadow-sm">Placement
+          Journey</span>
       </h2>
-      <p class="text-gray-300 text-lg mb-8">
-        A smarter platform connecting <span class="text-emerald-400">Students</span>, 
-        <span class="text-emerald-400">Teachers</span>, and 
-        <span class="text-emerald-400">Companies</span> — to learn, train, and hire seamlessly.
+      <p class="text-lg md:text-xl mb-10 leading-relaxed max-w-2xl" style="color: var(--text-secondary);">
+        A smarter, futuristic platform connecting <strong style="color: var(--text-primary);">Students</strong>,
+        <strong style="color: var(--text-primary);">Teachers</strong>, and
+        <strong style="color: var(--text-primary);">Companies</strong> — to learn, train, and hire seamlessly.
       </p>
-      <div class="space-x-4">
-        <a href="{% url 'login' %}" class="btn-primary px-6 py-3 rounded-lg text-lg font-semibold shadow-md transition">Get Started</a>
-        <a href="#features" class="px-6 py-3 rounded-lg border border-emerald-400 text-emerald-400 hover:bg-emerald-400 hover:text-white transition">Learn More</a>
+      <div class="space-x-4 flex items-center">
+        <a href="{% url 'login' %}"
+          class="btn-primary px-8 py-4 rounded-xl text-lg font-bold shadow-xl transition glow-effect transform hover:-translate-y-1">Get
+          Started Today</a>
+        <a href="#features"
+          class="px-8 py-4 rounded-xl font-bold transition flex items-center gap-2 group hover:bg-white/5"
+          style="color: var(--text-primary); border: 1px solid var(--border-color);">
+          Learn More <i class="fas fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+        </a>
       </div>
     </div>
-  </section>
+  </main>
 
-  <section id="features" class="py-16 px-8 md:px-20">
-    <h3 class="text-3xl font-bold text-center mb-12 text-white">What We Offer</h3>
+  <!-- Features Section -->
+  <section id="features" class="py-24 px-8 md:px-20 relative z-10">
+    <div class="text-center md:w-2/3 mx-auto mb-16">
+      <h3 class="text-4xl font-extrabold font-['Syne'] mb-4 tracking-tight" style="color: var(--text-primary);">What We
+        Offer</h3>
+      <p class="text-lg" style="color: var(--text-secondary);">Everything you need to succeed in one unified platform.
+      </p>
+    </div>
+
     <div class="grid md:grid-cols-3 gap-8">
-      <div class="card p-8 rounded-2xl hover:scale-105 transition transform">
-        <h4 class="text-xl font-semibold text-emerald-400 mb-4">For Students</h4>
-        <p class="text-gray-400">Access personalized training modules, mock interviews, and AI-based performance analytics.</p>
+      <div class="glass-card p-10 rounded-3xl hover-lift group"
+        style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 shadow-inner"
+          style="background: linear-gradient(135deg, rgba(99,102,241,0.2) 0%, rgba(99,102,241,0.05) 100%);">
+          <i class="fas fa-user-graduate text-2xl" style="color: var(--accent-color);"></i>
+        </div>
+        <h4 class="text-2xl font-bold mb-4 font-['Syne']" style="color: var(--text-primary);">For Students</h4>
+        <p class="leading-relaxed" style="color: var(--text-secondary);">Access personalized training modules, mock
+          interviews, dynamic resume builders, and direct job applications.</p>
       </div>
-      <div class="card p-8 rounded-2xl hover:scale-105 transition transform">
-        <h4 class="text-xl font-semibold text-emerald-400 mb-4">For Teachers</h4>
-        <p class="text-gray-400">Monitor progress, create challenges, and guide students through live sessions and assessments.</p>
+
+      <div class="glass-card p-10 rounded-3xl hover-lift group relative overflow-hidden"
+        style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
+        <div class="absolute -right-6 -top-6 w-32 h-32 rounded-full blur-3xl opacity-20"
+          style="background-color: var(--accent-color);"></div>
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 shadow-inner relative z-10"
+          style="background: linear-gradient(135deg, rgba(99,102,241,0.2) 0%, rgba(99,102,241,0.05) 100%);">
+          <i class="fas fa-chalkboard-teacher text-2xl" style="color: var(--accent-color);"></i>
+        </div>
+        <h4 class="text-2xl font-bold mb-4 font-['Syne'] relative z-10" style="color: var(--text-primary);">For Teachers
+        </h4>
+        <p class="leading-relaxed relative z-10" style="color: var(--text-secondary);">Monitor progress, create coding
+          challenges, review student reports, and guide students through live sessions.</p>
       </div>
-      <div class="card p-8 rounded-2xl hover:scale-105 transition transform">
-        <h4 class="text-xl font-semibold text-emerald-400 mb-4">For Companies</h4>
-        <p class="text-gray-400">Post job listings, assess candidates, and recruit top-performing students directly.</p>
+
+      <div class="glass-card p-10 rounded-3xl hover-lift group"
+        style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 shadow-inner"
+          style="background: linear-gradient(135deg, rgba(99,102,241,0.2) 0%, rgba(99,102,241,0.05) 100%);">
+          <i class="fas fa-building text-2xl" style="color: var(--accent-color);"></i>
+        </div>
+        <h4 class="text-2xl font-bold mb-4 font-['Syne']" style="color: var(--text-primary);">For Companies</h4>
+        <p class="leading-relaxed" style="color: var(--text-secondary);">Post job listings, dynamically schedule
+          applicant interviews, and recruit top-performing students directly.</p>
       </div>
     </div>
   </section>
 
-  <section id="contact" class="py-16 px-8 md:px-20">
-    <h3 class="text-3xl font-bold text-center mb-12 text-white">Contact Us</h3>
-    <p class="text-center text-gray-400">For more information, please contact the website owner.</p>
-  </section>
-
-  <footer class="py-10 bg-[#0b1324] text-center text-gray-300 text-sm">
-    © 2025 LaunchPad. All Rights Reserved.
+  <!-- Footer -->
+  <footer id="contact" class="py-12 mt-auto border-t"
+    style="background-color: var(--bg-secondary); border-color: var(--border-color);">
+    <div class="px-8 md:px-20 text-center flex flex-col items-center justify-center">
+      <h1 class="text-xl font-bold tracking-wide mb-4" style="color: var(--text-primary);">
+        <i class="fas fa-rocket mr-2" style="color: var(--accent-color);"></i>LaunchPad
+      </h1>
+      <p class="text-sm mb-6 max-w-md" style="color: var(--text-secondary);">
+        Empowering the next generation of professionals. Connecting talent with opportunity globally.
+      </p>
+      <div class="flex space-x-6 mb-8 text-lg" style="color: var(--text-secondary);">
+        <a href="#" class="hover:text-indigo-400 transition"><i class="fab fa-twitter"></i></a>
+        <a href="#" class="hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+        <a href="#" class="hover:text-indigo-400 transition"><i class="fab fa-github"></i></a>
+      </div>
+      <div class="text-sm border-t w-full max-w-2xl pt-8"
+        style="color: var(--text-secondary); border-color: var(--border-color);">
+        © 2026 LaunchPad. All Rights Reserved.
+      </div>
+    </div>
   </footer>
-  <script src="../../static/pages/theme-toggle.js"></script>
-</body>
-</html>
+</div>
+
+<script>
+  // Theme toggle wrapper logic specific to the landing page button
+  document.addEventListener('DOMContentLoaded', () => {
+    const themeToggleLanding = document.getElementById('themeToggleLanding');
+    const themeIconLanding = themeToggleLanding ? themeToggleLanding.querySelector('i') : null;
+
+    // Sync initial state from localStorage (which is processed globally in base_layout.html)
+    if (themeIconLanding) {
+      if (document.body.classList.contains('light-mode')) {
+        themeIconLanding.classList.replace('fa-moon', 'fa-sun');
+      } else {
+        themeIconLanding.classList.replace('fa-sun', 'fa-moon');
+      }
+    }
+
+    // Attach event listener just for this instance to sync UI icon
+    if (themeToggleLanding) {
+      themeToggleLanding.addEventListener('click', () => {
+        // The global body class update happens inside base_layout.html's script,
+        // but we also need to manually trigger the click action here or flip the class manually.
+
+        // Toggle the body class
+        document.body.classList.toggle('light-mode');
+
+        // Save preference
+        if (document.body.classList.contains('light-mode')) {
+          localStorage.setItem('theme', 'light');
+          themeIconLanding.classList.replace('fa-moon', 'fa-sun');
+        } else {
+          localStorage.setItem('theme', 'dark');
+          themeIconLanding.classList.replace('fa-sun', 'fa-moon');
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}
