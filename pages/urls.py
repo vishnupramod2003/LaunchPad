@@ -71,5 +71,8 @@ urlpatterns = [
     path('alumni-connect/', views.alumni_connect_view, name='alumni-connect'),
     path('alumni-connect/post/', views.create_alumni_post, name='create-alumni-post'),
     path('alumni-connect/reply/<int:post_id>/', views.create_alumni_reply, name='create-alumni-reply'),
+    path('company/offer/single/', views.send_single_offer, name='send_single_offer'),
+    path('company/offer/bulk/', views.send_bulk_offers, name='send_bulk_offers'),
+    path('student/offer/<int:offer_id>/<str:action>/', views.student_offer_action, name='student_offer_action'),
 
 ]

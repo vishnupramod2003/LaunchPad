@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.utils.crypto import get_random_string
 from django.db.models import Avg, Max, Sum
 from django.views.decorators.http import require_http_methods
+from .models import JobOffer
 
 import io
 import csv
@@ -128,12 +129,18 @@ def company8_view(request):
     # Fetch all colleges for the college selector
     all_colleges = CollegePartner.objects.select_related('college').all()
 
+    # 👉 NEW: Fetch the Job Offers to display in the tracking section
+    offers = JobOffer.objects.filter(
+        drive__user=request.user
+    ).select_related('student__user', 'drive').order_by('-sent_on')
+
     # --- 4. Render Template ---
     context = {
         'form': form,
         'drives': drives,
         'candidates': candidates,
         'all_colleges': all_colleges,
+        'offers': offers,  # 👉 NEW: Added to context
     }
     return render(request, 'pages/company8.html', context)
 
@@ -268,14 +275,70 @@ def student_dashboard_view(request):
     
     # Fetch the 5 most recent announcements
     recent_announcements = Announcement.objects.all().order_by('-date_posted')[:5]
+
+    # 👉 NEW: Fetch job offers for this specific student
+    try:
+        student_profile = request.user.student
+        my_offers = JobOffer.objects.filter(student=student_profile).select_related('drive', 'drive__user').order_by('-sent_on')
+    except Exception:
+        my_offers = None # Fallback in case student profile has issues
     
     context = {
         'drives': approved_drives,
         'announcements': recent_announcements,
         'announcement_count': recent_announcements.count(),
+        'my_offers': my_offers, # 👉 NEW: Added to context
     }
     
     return render(request, 'pages/studentdashboard.html', context)
+
+
+@login_required
+@student_required
+def student_offer_action(request, offer_id, action):
+    """Handles the student clicking Accept or Reject on an offer and notifies the company"""
+    if request.method == 'POST':
+        # Ensure the offer belongs to the logged-in student (Security check!)
+        offer = get_object_or_404(JobOffer, id=offer_id, student=request.user.student)
+        
+        # Grab details for the email
+        student_name = offer.student.user.get_full_name() or offer.student.user.username
+        company_email = offer.drive.user.email
+        company_name = offer.drive.user.username
+        
+        if action == 'accept':
+            offer.status = 'Accepted'
+            messages.success(request, f"Congratulations! You have officially accepted the offer for {offer.position} at {company_name} 🎉")
+            
+            # --- Formulate Accept Email ---
+            subject = f"✅ Offer Accepted: {student_name} ({offer.position})"
+            message = f"Hello {company_name},\n\nGreat news! {student_name} has ACCEPTED your job offer for the {offer.position} position (Package: ₹{offer.package} LPA) from the {offer.drive.drive_name} drive.\n\nYou can view the updated status in your LaunchPad Recruiter Dashboard.\n\nBest regards,\nThe LaunchPad Team"
+            
+        elif action == 'reject':
+            offer.status = 'Rejected'
+            messages.info(request, f"You have politely declined the offer from {company_name}.")
+            
+            # --- Formulate Reject Email ---
+            subject = f"❌ Offer Declined: {student_name} ({offer.position})"
+            message = f"Hello {company_name},\n\nWe wanted to inform you that {student_name} has DECLINED your job offer for the {offer.position} position from the {offer.drive.drive_name} drive.\n\nYou can view the updated status in your LaunchPad Recruiter Dashboard.\n\nBest regards,\nThe LaunchPad Team"
+            
+        offer.save()
+        
+        # --- Send the Email to the Company ---
+        if company_email:
+            try:
+                send_mail(
+                    subject,
+                    message,
+                    settings.DEFAULT_FROM_EMAIL,
+                    [company_email],
+                    fail_silently=True, # Set to True so if the email fails, it doesn't crash the student's dashboard
+                )
+            except Exception as e:
+                print(f"Error sending offer notification email to company: {e}")
+        
+    return redirect('student-dashboard')
+
 
 @student_required
 def manage_resumes_view(request):
@@ -1581,3 +1644,74 @@ def create_alumni_reply(request, post_id):
         else:
             messages.error(request, "Reply cannot be empty.")
     return redirect('alumni-connect')
+
+
+@company_required
+def send_single_offer(request):
+    if request.method == 'POST':
+        application_id = request.POST.get('application_id')
+        position = request.POST.get('position')
+        package = request.POST.get('package')
+        
+        try:
+            # Get the specific application
+            app = JobApplication.objects.get(id=application_id, drive__user=request.user)
+            student = app.student
+            drive = app.drive
+            
+            # Create the Offer record in the database
+            JobOffer.objects.create(
+                student=student,
+                drive=drive,
+                position=position,
+                package=float(package)
+            )
+            
+            # Send the Email
+            subject = f"Job Offer: {position} at {drive.user.username}"
+            message = f"Dear {student.user.first_name},\n\nCongratulations! We are thrilled to offer you the position of {position}.\nYour compensation package will be ₹{package} LPA.\n\nPlease log in to your LaunchPad Student Dashboard to officially accept or reject this offer.\n\nBest Regards,\nThe {drive.user.username} Team"
+            
+            send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [student.user.email], fail_silently=False)
+            
+            messages.success(request, f"Offer letter sent successfully to {student.user.first_name}!")
+        except Exception as e:
+            messages.error(request, f"Error sending offer: {e}")
+            
+    return redirect('company8')
+
+@company_required
+def send_bulk_offers(request):
+    if request.method == 'POST' and request.FILES.get('excel_file'):
+        excel_file = request.FILES['excel_file']
+        drive_id = request.POST.get('drive_id')
+        
+        try:
+            drive = PlacementDrive.objects.get(id=drive_id, user=request.user)
+            df = pd.read_excel(excel_file)
+            
+            offers_sent = 0
+            for index, row in df.iterrows():
+                email = str(row['Email']).strip()
+                position = str(row['Position']).strip()
+                package = float(row['Package'])
+                
+                # Find the student by email
+                user = CustomUser.objects.filter(email=email, role='STUDENT').first()
+                if user and hasattr(user, 'student'):
+                    student = user.student
+                    
+                    # Prevent sending duplicate offers for the same drive
+                    if not JobOffer.objects.filter(student=student, drive=drive).exists():
+                        JobOffer.objects.create(student=student, drive=drive, position=position, package=package)
+                        
+                        subject = f"Job Offer: {position} at {drive.user.username}"
+                        message = f"Dear {user.first_name},\n\nCongratulations! We are thrilled to offer you the position of {position}.\nYour compensation package will be ₹{package} LPA.\n\nPlease log in to your LaunchPad Student Dashboard to officially accept or reject this offer.\n\nBest Regards,\nThe {drive.user.username} Team"
+                        
+                        send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email], fail_silently=True)
+                        offers_sent += 1
+                        
+            messages.success(request, f"Successfully processed and sent {offers_sent} offers via bulk upload!")
+        except Exception as e:
+            messages.error(request, f"Error processing file. Ensure columns are 'Email', 'Position', 'Package'. Error: {e}")
+            
+    return redirect('company8')

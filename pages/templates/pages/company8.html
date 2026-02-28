@@ -90,7 +90,6 @@
       transition: all 0.3s ease;
     }
 
-
     /* Sidebar styles */
     .sidebar {
       width: 250px;
@@ -273,7 +272,6 @@
 </head>
 
 <body>
-  <!-- Header -->
   <header class="dashboard-header flex justify-between items-center px-6 py-4">
     <div class="flex items-center">
       <button id="sidebarToggle" class="mr-4 text-gray-300">
@@ -290,7 +288,6 @@
             class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">5</span>
         </button>
 
-        <!-- Notification Dropdown -->
         <div class="notification-dropdown" id="notificationDropdown">
           <div class="notification-header">
             Notifications
@@ -332,7 +329,6 @@
   </header>
 
   <div class="content">
-    <!-- Sidebar -->
     <aside id="sidebar" class="sidebar">
       <ul class="sidebar-menu">
         <li>
@@ -374,14 +370,10 @@
       </ul>
     </aside>
 
-    <!-- Overlay for mobile -->
     <div class="overlay" id="overlay"></div>
 
-    <!-- Main Content -->
     <main class="main-content">
-      <!-- Dashboard Tab -->
       <div id="dashboard" class="tab-content active">
-        <!-- Welcome Section -->
         <div class="hero-gradient rounded-2xl p-6 mb-8"
           style="background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 40%, #065f46 100%);">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
@@ -396,7 +388,6 @@
           </div>
         </div>
 
-        <!-- Stats Overview -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <div class="card p-6 rounded-2xl border">
             <div class="flex items-center justify-between">
@@ -410,7 +401,6 @@
             </div>
           </div>
 
-          <!-- Keep other stats static for now as we don't have candidate data models yet -->
           <div class="card p-6 rounded-2xl border">
             <div class="flex items-center justify-between">
               <div>
@@ -448,7 +438,6 @@
           </div>
         </div>
 
-        <!-- Upcoming Activities -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="card p-6 rounded-2xl border">
             <h3 class="text-xl font-semibold text-emerald-400 mb-4">Upcoming Drives</h3>
@@ -509,13 +498,11 @@
         </div>
       </div>
 
-      <!-- Recruitment Drives Tab -->
       <div id="recruitment" class="tab-content">
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-2xl font-bold">Recruitment Drives</h2>
         </div>
 
-        <!-- Drive Setup Form -->
         <div class="card p-6 rounded-2xl border mb-6">
           <h3 class="text-xl font-semibold text-emerald-400 mb-4">Drive Setup</h3>
           {% if messages %}
@@ -538,18 +525,18 @@
                   <div>
                     <label class="block text-sm text-gray-400 mb-1">Drive Name</label>
                     <input type="text" name="drive_name"
-                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent"
+                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent text-white"
                       placeholder="e.g., TechCorp Fall 2023">
                   </div>
                   <div>
                     <label class="block text-sm text-gray-400 mb-1">Drive Date</label>
                     <input type="date" name="drive_date"
-                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent">
+                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent text-white">
                   </div>
                   <div>
                     <label class="block text-sm text-gray-400 mb-1">Position</label>
                     <input type="text" name="position"
-                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent"
+                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent text-white"
                       placeholder="e.g., Software Engineer">
                   </div>
                 </div>
@@ -561,12 +548,12 @@
                   <div>
                     <label class="block text-sm text-gray-400 mb-1">Eligibility Criteria (Minimum CGPA)</label>
                     <input type="number" name="minimum_cgpa" step="0.01"
-                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent" placeholder="e.g., 7.5">
+                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent text-white" placeholder="e.g., 7.5">
                   </div>
                   <div>
                     <label class="block text-sm text-gray-400 mb-1">Job Description</label>
                     <textarea name="job_description"
-                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent h-24"
+                      class="w-full p-2 rounded-lg border border-gray-700 bg-transparent h-24 text-white"
                       placeholder="Enter job description..."></textarea>
                   </div>
                 </div>
@@ -581,21 +568,18 @@
                 <i class="fas fa-arrow-down mr-2"></i>Done — Select Colleges
               </button>
             </div>
-            <!-- Hidden inputs for selected colleges will be injected here -->
             <div id="collegeHiddenInputs"></div>
           </form>
 
         </div>
 
-        <!-- College Selection Section (Always Visible) -->
         <div class="college-selection card p-6 rounded-2xl border mb-6" id="collegeSelectionSection">
           <h3 class="text-xl font-semibold text-emerald-400 mb-4">Select Colleges</h3>
 
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-            <!-- Search & Show All -->
             <div class="lg:col-span-2">
               <h4 class="font-medium mb-2">Search College</h4>
-              <input type="text" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent mb-4"
+              <input type="text" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent mb-4 text-white"
                 placeholder="Search college name..." id="collegeSearch">
 
               <div class="flex space-x-2">
@@ -612,7 +596,6 @@
               </div>
             </div>
 
-            <!-- Selected Colleges Count -->
             <div class="border border-gray-700 rounded-lg p-4">
               <h4 class="font-medium mb-2">Selected Colleges</h4>
               <p class="text-2xl font-bold text-emerald-400 mb-2" id="selectedCount">0</p>
@@ -620,15 +603,13 @@
             </div>
           </div>
 
-          <!-- Colleges List -->
           <div class="border border-gray-700 rounded-lg p-4 max-h-96 overflow-y-auto">
             <div id="collegesPlaceholder" class="text-center text-gray-400 py-8">
               <i class="fas fa-search text-3xl mb-2"></i>
               <p>Click "Show All" or search for colleges to see results</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="collegesList" style="display: none;">
-              <!-- Colleges will be populated here -->
-            </div>
+              </div>
           </div>
 
           <div class="mt-6 flex justify-end">
@@ -639,7 +620,6 @@
           </div>
         </div>
 
-        <!-- Active Drives Table -->
         <div class="card p-6 rounded-2xl border">
           <h3 class="text-xl font-semibold text-emerald-400 mb-4">Active Recruitment Drives</h3>
           <div class="overflow-x-auto">
@@ -690,7 +670,7 @@
           </div>
         </div>
       </div>
-      <!-- Other tabs remain the same -->
+
       <div id="candidates" class="tab-content">
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-2xl font-bold">Candidate Management</h2>
@@ -711,7 +691,7 @@
               <div class="space-y-3">
                 <div class="mb-4">
                   <label class="block text-sm text-gray-400 mb-1">Select Drive</label>
-                  <select id="driveFilter" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent">
+                  <select id="driveFilter" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent text-white">
                     <option value="all">All Drives</option>
                     {% for drive in drives %}
                     <option value="{{ drive.drive_name }}">{{ drive.drive_name }}</option>
@@ -720,7 +700,7 @@
                 </div>
                 <div>
                   <label class="block text-sm text-gray-400 mb-1">College</label>
-                  <select class="w-full p-2 rounded-lg border border-gray-700 bg-transparent">
+                  <select class="w-full p-2 rounded-lg border border-gray-700 bg-transparent text-white">
                     <option>All Colleges</option>
                     <option>IIT Delhi</option>
                     <option>IIT Bombay</option>
@@ -729,7 +709,7 @@
                 </div>
                 <div>
                   <label class="block text-sm text-gray-400 mb-1">CGPA</label>
-                  <select class="w-full p-2 rounded-lg border border-gray-700 bg-transparent">
+                  <select class="w-full p-2 rounded-lg border border-gray-700 bg-transparent text-white">
                     <option>Any</option>
                     <option>Above 9.0</option>
                     <option>8.0 - 9.0</option>
@@ -738,7 +718,7 @@
                 </div>
                 <div>
                   <label class="block text-sm text-gray-400 mb-1">Status</label>
-                  <select class="w-full p-2 rounded-lg border border-gray-700 bg-transparent">
+                  <select class="w-full p-2 rounded-lg border border-gray-700 bg-transparent text-white">
                     <option>All</option>
                     <option>New</option>
                     <option>Shortlisted</option>
@@ -754,7 +734,7 @@
 
                 {% if candidates %}
                 {% for app in candidates %}
-                <div class="border border-gray-700 rounded-lg p-4">
+                <div class="border border-gray-700 rounded-lg p-4 candidate-card" data-drive="{{ app.drive.drive_name }}">
                   <div class="flex justify-between items-start">
                     <div>
                       <h5 class="font-medium text-white">{{ app.student.user.first_name }} {{ app.student.user.last_name
@@ -798,103 +778,130 @@
       </div>
 
 
-      <!-- Offer Letters Tab -->
       <div id="offers" class="tab-content">
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-2xl font-bold">Offer Letter Management</h2>
-          <button class="btn-primary px-4 py-2 rounded-lg text-white font-medium">
-            <i class="fas fa-plus mr-2"></i>Create New Offer
-          </button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="card p-6 rounded-2xl">
-            <h3 class="text-xl font-semibold text-emerald-400 mb-4">Create & Send Offers</h3>
+          
+          <div class="space-y-6">
+            
+            <div class="card p-6 rounded-2xl border border-gray-700">
+              <h3 class="text-xl font-semibold text-emerald-400 mb-4"><i class="fas fa-user mr-2"></i>Send Single Offer</h3>
+              <form action="{% url 'send_single_offer' %}" method="POST" class="space-y-4">
+                {% csrf_token %}
+                
+                <div class="relative z-[100] dropdown-container">
+                  <label class="block text-sm text-gray-400 mb-1">Select Associated Drive</label>
+                  <input type="hidden" name="drive_id" class="drive-id-input" required>
+                  <input type="text" class="drive-search-input w-full p-2 rounded-lg border border-gray-700 bg-transparent focus:border-emerald-500 focus:outline-none text-white" placeholder="Type to search drives..." autocomplete="off" required>
+                  
+                  <div class="drive-dropdown absolute left-0 right-0 top-full mt-1 bg-[#1e293b] border border-gray-600 rounded-lg shadow-2xl max-h-60 overflow-y-auto hidden">
+                    {% for drive in drives %}
+                      <div class="drive-option cursor-pointer px-4 py-3 hover:bg-gray-700 border-b border-gray-700/50 last:border-0 transition" data-id="{{ drive.id }}" data-name="{{ drive.drive_name|escapejs }}">
+                        <div class="font-bold text-emerald-400 drive-title">{{ drive.drive_name }}</div>
+                        <div class="text-xs text-gray-400 mt-1">{{ drive.position }} • {{ drive.drive_date|date:"M d, Y" }}</div>
+                      </div>
+                    {% empty %}
+                      <div class="px-4 py-3 text-gray-500 text-sm">No active drives found.</div>
+                    {% endfor %}
+                  </div>
+                </div>
 
-            <div class="space-y-4">
-              <div>
-                <label class="block text-sm text-gray-400 mb-1">Select Candidate</label>
-                <select class="w-full p-2 rounded-lg border border-gray-700 bg-transparent">
-                  <option>Select a candidate</option>
-                  <option>Rohan Sharma (IIT Delhi)</option>
-                  <option>Priya Patel (IIT Bombay)</option>
-                  <option>Amit Kumar (NIT Trichy)</option>
-                </select>
-              </div>
+                <div>
+                  <label class="block text-sm text-gray-400 mb-1">Candidate Email Address</label>
+                  <input type="email" name="student_email" required class="w-full p-2 rounded-lg border border-gray-700 bg-transparent focus:border-emerald-500 focus:outline-none text-white" placeholder="student@college.edu">
+                </div>
 
-              <div>
-                <label class="block text-sm text-gray-400 mb-1">Position</label>
-                <input type="text" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent"
-                  placeholder="e.g., Software Engineer">
-              </div>
+                <div>
+                  <label class="block text-sm text-gray-400 mb-1">Position Title</label>
+                  <input type="text" name="position" required class="w-full p-2 rounded-lg border border-gray-700 bg-transparent focus:border-emerald-500 focus:outline-none text-white" placeholder="e.g., Software Engineer">
+                </div>
 
-              <div>
-                <label class="block text-sm text-gray-400 mb-1">Salary Package</label>
-                <input type="text" class="w-full p-2 rounded-lg border border-gray-700 bg-transparent"
-                  placeholder="e.g., ₹15 LPA">
-              </div>
+                <div>
+                  <label class="block text-sm text-gray-400 mb-1">Salary Package (in LPA)</label>
+                  <input type="number" step="0.01" name="package" required class="w-full p-2 rounded-lg border border-gray-700 bg-transparent focus:border-emerald-500 focus:outline-none text-white" placeholder="e.g., 15.5">
+                </div>
 
-              <div>
-                <label class="block text-sm text-gray-400 mb-1">Offer Letter Template</label>
-                <select class="w-full p-2 rounded-lg border border-gray-700 bg-transparent">
-                  <option>Standard Template</option>
-                  <option>Internship Offer</option>
-                  <option>Full-time Employment</option>
-                </select>
-              </div>
-
-              <div class="flex space-x-2">
-                <button class="px-4 py-2 rounded-lg bg-emerald-400 text-white hover:bg-emerald-500 transition">Upload
-                  Custom Letter</button>
-                <button
-                  class="px-4 py-2 rounded-lg border border-emerald-400 text-emerald-400 hover:bg-emerald-400 hover:text-white transition">Send
-                  Offer</button>
-              </div>
+                <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition flex items-center justify-center">
+                  <i class="fas fa-paper-plane mr-2"></i> Send Offer via Email
+                </button>
+              </form>
             </div>
+
+            <div class="card p-6 rounded-2xl border border-gray-700">
+              <h3 class="text-xl font-semibold text-emerald-400 mb-4"><i class="fas fa-users mr-2"></i>Bulk Offer Upload</h3>
+              <p class="text-xs text-gray-400 mb-4">Upload an Excel file (.xlsx) with exact columns: <strong>Email</strong>, <strong>Position</strong>, <strong>Package</strong></p>
+              
+              <form action="{% url 'send_bulk_offers' %}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                {% csrf_token %}
+                
+                <div class="relative z-[90] dropdown-container">
+                  <label class="block text-sm text-gray-400 mb-1">Select Associated Drive</label>
+                  <input type="hidden" name="drive_id" class="drive-id-input" required>
+                  <input type="text" class="drive-search-input w-full p-2 rounded-lg border border-gray-700 bg-transparent focus:border-emerald-500 focus:outline-none text-white" placeholder="Type to search drives..." autocomplete="off" required>
+                  
+                  <div class="drive-dropdown absolute left-0 right-0 top-full mt-1 bg-[#1e293b] border border-gray-600 rounded-lg shadow-2xl max-h-60 overflow-y-auto hidden">
+                    {% for drive in drives %}
+                      <div class="drive-option cursor-pointer px-4 py-3 hover:bg-gray-700 border-b border-gray-700/50 last:border-0 transition" data-id="{{ drive.id }}" data-name="{{ drive.drive_name|escapejs }}">
+                        <div class="font-bold text-emerald-400 drive-title">{{ drive.drive_name }}</div>
+                        <div class="text-xs text-gray-400 mt-1">{{ drive.position }} • {{ drive.drive_date|date:"M d, Y" }}</div>
+                      </div>
+                    {% empty %}
+                      <div class="px-4 py-3 text-gray-500 text-sm">No active drives found.</div>
+                    {% endfor %}
+                  </div>
+                </div>
+
+                <div>
+                  <input type="file" name="excel_file" accept=".xlsx, .xls" required class="w-full p-2 rounded-lg border border-gray-700 bg-transparent file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-500/20 file:text-emerald-400 hover:file:bg-emerald-500/30 text-white">
+                </div>
+
+                <button type="submit" class="w-full py-2.5 rounded-lg border border-emerald-500 text-emerald-400 hover:bg-emerald-500 hover:text-white font-bold transition flex items-center justify-center">
+                  <i class="fas fa-file-excel mr-2"></i> Process & Send Bulk Offers
+                </button>
+              </form>
+            </div>
+
           </div>
 
-          <div class="card p-6 rounded-2xl">
+          <div class="card p-6 rounded-2xl border border-gray-700 max-h-[800px] overflow-y-auto">
             <h3 class="text-xl font-semibold text-emerald-400 mb-4">Offer Status Tracking</h3>
 
             <div class="space-y-4">
-              <div class="border border-gray-700 rounded-lg p-4">
+              {% for offer in offers %}
+              <div class="border border-gray-700 rounded-lg p-4 bg-gray-800/20">
                 <div class="flex justify-between items-center">
                   <div>
-                    <h5 class="font-medium">Rohan Sharma</h5>
-                    <p class="text-sm text-gray-400">Software Engineer • ₹18 LPA</p>
+                    <h5 class="font-bold text-white">{{ offer.student.user.get_full_name|default:offer.student.user.username }}</h5>
+                    <p class="text-sm text-gray-400">{{ offer.position }} • ₹{{ offer.package }} LPA</p>
                   </div>
-                  <span class="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">Accepted</span>
+                  
+                  <span class="px-3 py-1 rounded-full text-xs font-bold
+                    {% if offer.status == 'Accepted' %}bg-green-500/20 text-green-400
+                    {% elif offer.status == 'Rejected' %}bg-red-500/20 text-red-400
+                    {% else %}bg-amber-500/20 text-amber-400{% endif %}">
+                    {{ offer.get_status_display }}
+                  </span>
                 </div>
-                <p class="text-sm text-gray-400 mt-2">Sent: Nov 28, 2023 • Accepted: Dec 2, 2023</p>
-              </div>
-
-              <div class="border border-gray-700 rounded-lg p-4">
-                <div class="flex justify-between items-center">
-                  <div>
-                    <h5 class="font-medium">Neha Gupta</h5>
-                    <p class="text-sm text-gray-400">Data Analyst • ₹14 LPA</p>
-                  </div>
-                  <span class="px-2 py-1 bg-amber-500/20 text-amber-400 rounded-full text-xs">Pending</span>
+                <div class="mt-3 text-xs text-gray-500 flex justify-between">
+                  <span>Drive: {{ offer.drive.drive_name }}</span>
+                  <span>Sent: {{ offer.sent_on|date:"M d, Y" }}</span>
                 </div>
-                <p class="text-sm text-gray-400 mt-2">Sent: Dec 1, 2023 • Viewed: Dec 3, 2023</p>
               </div>
-
-              <div class="border border-gray-700 rounded-lg p-4">
-                <div class="flex justify-between items-center">
-                  <div>
-                    <h5 class="font-medium">Amit Kumar</h5>
-                    <p class="text-sm text-gray-400">Frontend Developer • ₹12 LPA</p>
-                  </div>
-                  <span class="px-2 py-1 bg-red-500/20 text-red-400 rounded-full text-xs">Rejected</span>
-                </div>
-                <p class="text-sm text-gray-400 mt-2">Sent: Nov 25, 2023 • Rejected: Nov 30, 2023</p>
+              {% empty %}
+              <div class="text-center py-10 border border-dashed border-gray-700 rounded-lg text-gray-500">
+                <i class="fas fa-file-contract text-3xl mb-3"></i>
+                <p>No offers have been sent yet.</p>
               </div>
+              {% endfor %}
             </div>
           </div>
+
         </div>
       </div>
 
-      <!-- Communication Tab -->
       <div id="communication" class="tab-content">
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-2xl font-bold">Communication Center</h2>
@@ -976,7 +983,7 @@
             </div>
 
             <div class="mt-4 flex space-x-2">
-              <input type="text" class="flex-1 p-2 rounded-lg border border-gray-700 bg-transparent"
+              <input type="text" class="flex-1 p-2 rounded-lg border border-gray-700 bg-transparent text-white"
                 placeholder="Type your message...">
               <button
                 class="px-4 py-2 rounded-lg bg-emerald-400 text-white hover:bg-emerald-500 transition">Send</button>
@@ -985,7 +992,6 @@
         </div>
       </div>
 
-      <!-- Analytics Tab -->
       <div id="analytics" class="tab-content">
         <h2 class="text-2xl font-bold mb-6">Recruitment Analytics</h2>
 
@@ -1054,8 +1060,6 @@
     © 2025 LaunchPad. All Rights Reserved.
   </footer>
 
-  <!-- College data from database, injected as JSON to avoid template tag issues in <script> -->
-
   <script id="colleges-data" type="application/json">
     [
       {% for college in all_colleges %}
@@ -1065,302 +1069,312 @@
   </script>
 
   <script>
-    // Parse college data from the JSON block
-    const collegesData = JSON.parse(document.getElementById('colleges-data').textContent);
+    document.addEventListener('DOMContentLoaded', function() {
+      
+      // ----------------------------------------------------
+      // GLOBAL SCRIPTS (Sidebar, Themes, College Selection)
+      // ----------------------------------------------------
 
-    // DOM elements
-    const dashboardCreateDriveBtn = document.getElementById('dashboardCreateDriveBtn');
-    const createDriveSubmit = document.getElementById('createDriveSubmit');
-    const goToCollegeSelector = document.getElementById('goToCollegeSelector');
-    const collegeSelectionSection = document.getElementById('collegeSelectionSection');
-    const collegeSearch = document.getElementById('collegeSearch');
-    const searchCollegesBtn = document.getElementById('searchColleges');
-    const showAllCollegesBtn = document.getElementById('showAllColleges');
-    const collegeHiddenInputs = document.getElementById('collegeHiddenInputs');
-    const collegesList = document.getElementById('collegesList');
-    const selectedCount = document.getElementById('selectedCount');
+      // Parse college data from the JSON block
+      const collegesData = JSON.parse(document.getElementById('colleges-data').textContent);
 
-    let selectedColleges = new Set();
-
-    // Dashboard Create Drive button click handler
-    dashboardCreateDriveBtn.addEventListener('click', function () {
-      // Switch to recruitment tab
-      document.querySelectorAll('.sidebar-menu a').forEach(tab => tab.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-
-      document.querySelector('[data-tab="recruitment"]').classList.add('active');
-      document.getElementById('recruitment').classList.add('active');
-    });
-
-    // Initialize with placeholder (don't show colleges initially)
-    function initializeCollegeSelection() {
+      // DOM elements
+      const dashboardCreateDriveBtn = document.getElementById('dashboardCreateDriveBtn');
+      const createDriveSubmit = document.getElementById('createDriveSubmit');
+      const goToCollegeSelector = document.getElementById('goToCollegeSelector');
+      const collegeSelectionSection = document.getElementById('collegeSelectionSection');
+      const collegeSearch = document.getElementById('collegeSearch');
+      const searchCollegesBtn = document.getElementById('searchColleges');
+      const showAllCollegesBtn = document.getElementById('showAllColleges');
+      const collegeHiddenInputs = document.getElementById('collegeHiddenInputs');
       const collegesList = document.getElementById('collegesList');
-      const collegesPlaceholder = document.getElementById('collegesPlaceholder');
+      const selectedCount = document.getElementById('selectedCount');
 
-      collegesList.style.display = 'none';
-      collegesPlaceholder.style.display = 'block';
-    }
+      let selectedColleges = new Set();
 
-    // Populate colleges list
-    function populateCollegesList(colleges) {
-      const collegesList = document.getElementById('collegesList');
-      const collegesPlaceholder = document.getElementById('collegesPlaceholder');
+      // Dashboard Create Drive button click handler
+      if(dashboardCreateDriveBtn) {
+        dashboardCreateDriveBtn.addEventListener('click', function () {
+          document.querySelectorAll('.sidebar-menu a').forEach(tab => tab.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
 
-      // Clear previous list
-      collegesList.innerHTML = '';
-
-      if (colleges.length === 0) {
-        // Show placeholder if no colleges found
-        collegesPlaceholder.style.display = 'block';
-        collegesList.style.display = 'none';
-        collegesPlaceholder.innerHTML = `
-          <i class="fas fa-search text-3xl mb-2"></i>
-          <p>No colleges found. Try a different search or filter.</p>
-        `;
-        return;
+          document.querySelector('[data-tab="recruitment"]').classList.add('active');
+          document.getElementById('recruitment').classList.add('active');
+        });
       }
 
-      // Hide placeholder and show colleges list
-      collegesPlaceholder.style.display = 'none';
-      collegesList.style.display = 'grid';
+      function initializeCollegeSelection() {
+        const collegesList = document.getElementById('collegesList');
+        const collegesPlaceholder = document.getElementById('collegesPlaceholder');
+        if(!collegesList || !collegesPlaceholder) return;
 
-      colleges.forEach(college => {
-        const collegeItem = document.createElement('div');
-        collegeItem.className = 'flex items-center p-3 border border-gray-700 rounded-lg';
-        collegeItem.innerHTML = `
-          <input type="checkbox" class="mr-3 college-checkbox" data-id="${college.id}" 
-                 ${selectedColleges.has(college.id) ? 'checked' : ''}>
-          <div>
-            <p class="font-medium">${college.name}</p>
-          </div>
-        `;
-        collegesList.appendChild(collegeItem);
-      });
+        collegesList.style.display = 'none';
+        collegesPlaceholder.style.display = 'block';
+      }
 
-      // Add event listeners to checkboxes
-      document.querySelectorAll('.college-checkbox').forEach(checkbox => {
-        checkbox.addEventListener('change', function () {
-          const collegeId = parseInt(this.getAttribute('data-id'));
-          const college = collegesData.find(c => c.id === collegeId);
+      function populateCollegesList(colleges) {
+        const collegesList = document.getElementById('collegesList');
+        const collegesPlaceholder = document.getElementById('collegesPlaceholder');
+        if(!collegesList || !collegesPlaceholder) return;
 
-          if (this.checked) {
-            selectedColleges.add(collegeId);
+        collegesList.innerHTML = '';
+
+        if (colleges.length === 0) {
+          collegesPlaceholder.style.display = 'block';
+          collegesList.style.display = 'none';
+          collegesPlaceholder.innerHTML = `
+            <i class="fas fa-search text-3xl mb-2"></i>
+            <p>No colleges found. Try a different search or filter.</p>
+          `;
+          return;
+        }
+
+        collegesPlaceholder.style.display = 'none';
+        collegesList.style.display = 'grid';
+
+        colleges.forEach(college => {
+          const collegeItem = document.createElement('div');
+          collegeItem.className = 'flex items-center p-3 border border-gray-700 rounded-lg';
+          collegeItem.innerHTML = `
+            <input type="checkbox" class="mr-3 college-checkbox" data-id="${college.id}" 
+                   ${selectedColleges.has(college.id) ? 'checked' : ''}>
+            <div>
+              <p class="font-medium text-white">${college.name}</p>
+            </div>
+          `;
+          collegesList.appendChild(collegeItem);
+        });
+
+        document.querySelectorAll('.college-checkbox').forEach(checkbox => {
+          checkbox.addEventListener('change', function () {
+            const collegeId = parseInt(this.getAttribute('data-id'));
+            if (this.checked) {
+              selectedColleges.add(collegeId);
+            } else {
+              selectedColleges.delete(collegeId);
+            }
+            updateSelectedCount();
+          });
+        });
+        updateSelectedCount();
+      }
+
+      function updateSelectedCount() {
+        if(selectedCount) selectedCount.textContent = selectedColleges.size;
+      }
+
+      if(goToCollegeSelector && collegeSelectionSection) {
+        goToCollegeSelector.addEventListener('click', function () {
+          collegeSelectionSection.scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+
+      if(createDriveSubmit && collegeHiddenInputs) {
+        createDriveSubmit.addEventListener('click', function () {
+          collegeHiddenInputs.innerHTML = '';
+          selectedColleges.forEach(collegeId => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'colleges';
+            input.value = collegeId;
+            collegeHiddenInputs.appendChild(input);
+          });
+          document.getElementById('driveForm').submit();
+        });
+      }
+
+      if(showAllCollegesBtn) {
+        showAllCollegesBtn.addEventListener('click', function () {
+          populateCollegesList(collegesData);
+        });
+      }
+
+      if(searchCollegesBtn && collegeSearch) {
+        searchCollegesBtn.addEventListener('click', function () {
+          const searchTerm = collegeSearch.value.toLowerCase();
+          if (searchTerm) {
+            const filteredColleges = collegesData.filter(college =>
+              college.name.toLowerCase().includes(searchTerm)
+            );
+            populateCollegesList(filteredColleges);
           } else {
-            selectedColleges.delete(collegeId);
+            populateCollegesList(collegesData);
           }
+        });
 
-          updateSelectedCount();
+        collegeSearch.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            searchCollegesBtn.click();
+          }
+        });
+      }
+
+      const sidebar = document.getElementById('sidebar');
+      const sidebarToggle = document.getElementById('sidebarToggle');
+      const overlay = document.getElementById('overlay');
+      let sidebarCollapsed = false;
+
+      if(sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', function () {
+          sidebarCollapsed = !sidebarCollapsed;
+          sidebar.classList.toggle('collapsed', sidebarCollapsed);
+        });
+      }
+
+      const themeToggleBtn = document.getElementById('themeToggle');
+      if(themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function () {
+          const body = document.body;
+          const icon = this.querySelector('i');
+
+          if (body.classList.contains('light-mode')) {
+            body.classList.remove('light-mode');
+            icon.classList.remove('fa-sun');
+            icon.classList.add('fa-moon');
+            localStorage.setItem('theme', 'dark');
+          } else {
+            body.classList.add('light-mode');
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+            localStorage.setItem('theme', 'light');
+          }
+        });
+
+        const savedTheme = localStorage.getItem('theme');
+        const icon = themeToggleBtn.querySelector('i');
+        if (savedTheme === 'light') {
+          document.body.classList.add('light-mode');
+          if(icon) {
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+          }
+        }
+      }
+
+      const notificationToggle = document.getElementById('notificationToggle');
+      const notificationDropdown = document.getElementById('notificationDropdown');
+      if(notificationToggle && notificationDropdown) {
+        notificationToggle.addEventListener('click', () => {
+          notificationDropdown.classList.toggle('active');
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
+            notificationDropdown.classList.remove('active');
+          }
+        });
+      }
+
+      document.querySelectorAll('.sidebar-menu a').forEach(tab => {
+        tab.addEventListener('click', function (e) {
+          e.preventDefault();
+          document.querySelectorAll('.sidebar-menu a').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+          this.classList.add('active');
+          const tabId = this.getAttribute('data-tab');
+          document.getElementById(tabId).classList.add('active');
+
+          if (window.innerWidth < 768 && sidebar && overlay) {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+          }
         });
       });
 
-      updateSelectedCount();
-    }
+      const driveFilter = document.getElementById('driveFilter');
+      if (driveFilter) {
+        driveFilter.addEventListener('change', function () {
+          const selectedDrive = this.value;
+          const cards = document.querySelectorAll('.candidate-card');
 
-    // Update selected colleges count
-    function updateSelectedCount() {
-      selectedCount.textContent = selectedColleges.size;
-    }
-
-    // Display selected colleges
-    function displaySelectedColleges() {
-      selectedCollegesList.innerHTML = '';
-
-      if (selectedColleges.size === 0) {
-        selectedCollegesList.innerHTML = '<p class="text-gray-400 text-center">No colleges selected</p>';
-        return;
-      }
-
-      selectedColleges.forEach(collegeId => {
-        const college = collegesData.find(c => c.id === collegeId);
-        if (college) {
-          const collegeItem = document.createElement('div');
-          collegeItem.className = 'flex justify-between items-center p-2 border-b border-gray-700 last:border-b-0';
-          collegeItem.innerHTML = `
-            <div>
-              <p class="font-medium">${college.name}</p>
-            </div>
-          `;
-          selectedCollegesList.appendChild(collegeItem);
-        }
-      });
-    }
-
-    // "Done — Select Colleges" button: scroll to college selection section
-    goToCollegeSelector.addEventListener('click', function () {
-      collegeSelectionSection.scrollIntoView({ behavior: 'smooth' });
-    });
-
-    // "Create Recruitment Drive" button: inject hidden inputs and submit form
-    createDriveSubmit.addEventListener('click', function () {
-      // Inject hidden inputs for selected colleges into the form
-      collegeHiddenInputs.innerHTML = '';
-      selectedColleges.forEach(collegeId => {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = 'colleges';
-        input.value = collegeId;
-        collegeHiddenInputs.appendChild(input);
-      });
-
-      // Submit the form
-      document.getElementById('driveForm').submit();
-    });
-
-    // Show All Colleges button
-    showAllCollegesBtn.addEventListener('click', function () {
-      populateCollegesList(collegesData);
-    });
-
-    // Search colleges handler
-    searchCollegesBtn.addEventListener('click', function () {
-      const searchTerm = collegeSearch.value.toLowerCase();
-
-      if (searchTerm) {
-        const filteredColleges = collegesData.filter(college =>
-          college.name.toLowerCase().includes(searchTerm)
-        );
-        populateCollegesList(filteredColleges);
-      } else {
-        // If search is empty, show all colleges
-        populateCollegesList(collegesData);
-      }
-    });
-
-    // Allow searching by pressing Enter
-    collegeSearch.addEventListener('keypress', function (e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        searchCollegesBtn.click();
-      }
-    });
-
-    // Sidebar toggle functionality
-    const sidebar = document.getElementById('sidebar');
-    const sidebarToggle = document.getElementById('sidebarToggle');
-    const overlay = document.getElementById('overlay');
-    let sidebarCollapsed = false;
-
-    sidebarToggle.addEventListener('click', function () {
-      sidebarCollapsed = !sidebarCollapsed;
-      sidebar.classList.toggle('collapsed', sidebarCollapsed);
-    });
-
-    // Theme toggle functionality
-    document.getElementById('themeToggle').addEventListener('click', function () {
-      const body = document.body;
-      const icon = this.querySelector('i');
-
-      if (body.classList.contains('light-mode')) {
-        body.classList.remove('light-mode');
-        icon.classList.remove('fa-sun');
-        icon.classList.add('fa-moon');
-        localStorage.setItem('theme', 'dark');
-      } else {
-        body.classList.add('light-mode');
-        icon.classList.remove('fa-moon');
-        icon.classList.add('fa-sun');
-        localStorage.setItem('theme', 'light');
-      }
-    });
-
-    // Notification toggle functionality
-    const notificationToggle = document.getElementById('notificationToggle');
-    const notificationDropdown = document.getElementById('notificationDropdown');
-
-    notificationToggle.addEventListener('click', () => {
-      notificationDropdown.classList.toggle('active');
-    });
-
-    // Close notification dropdown when clicking outside
-    document.addEventListener('click', (e) => {
-      if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
-        notificationDropdown.classList.remove('active');
-      }
-    });
-
-    // Tab functionality
-    document.querySelectorAll('.sidebar-menu a').forEach(tab => {
-      tab.addEventListener('click', function (e) {
-        e.preventDefault();
-
-        // Remove active class from all tabs
-        document.querySelectorAll('.sidebar-menu a').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-
-        // Add active class to clicked tab
-        this.classList.add('active');
-
-        // Show corresponding content
-        const tabId = this.getAttribute('data-tab');
-        document.getElementById(tabId).classList.add('active');
-
-        // Close sidebar on mobile after selection
-        if (window.innerWidth < 768) {
-          sidebar.classList.remove('active');
-          overlay.classList.remove('active');
-        }
-      });
-    });
-
-    // Check for saved theme preference
-    document.addEventListener('DOMContentLoaded', function () {
-      const savedTheme = localStorage.getItem('theme');
-      const themeToggle = document.getElementById('themeToggle');
-      const icon = themeToggle.querySelector('i');
-
-      if (savedTheme === 'light') {
-        document.body.classList.add('light-mode');
-        icon.classList.remove('fa-moon');
-        icon.classList.add('fa-sun');
-      } else {
-        document.body.classList.remove('light-mode');
-        icon.classList.remove('fa-sun');
-        icon.classList.add('fa-moon');
+          cards.forEach(card => {
+            const cardDrive = card.getAttribute('data-drive');
+            if (selectedDrive === 'all' || cardDrive === selectedDrive) {
+              card.style.display = 'block';
+            } else {
+              card.style.display = 'none';
+            }
+          });
+        });
       }
 
       initializeCollegeSelection();
-    });
 
+      // ----------------------------------------------------
+      // NEW SEARCHABLE DROPDOWN LOGIC
+      // ----------------------------------------------------
+      document.querySelectorAll('.dropdown-container').forEach(container => {
+        const searchInput = container.querySelector('.drive-search-input');
+        const hiddenInput = container.querySelector('.drive-id-input');
+        const dropdown = container.querySelector('.drive-dropdown');
+        const options = container.querySelectorAll('.drive-option');
 
-    // --- CANDIDATE FILTERING LOGIC ---
-    const driveFilter = document.getElementById('driveFilter');
+        if (!searchInput || !dropdown) return; 
 
-    if (driveFilter) {
-      driveFilter.addEventListener('change', function () {
-        const selectedDrive = this.value;
-        const cards = document.querySelectorAll('.candidate-card');
+        // Show menu when focused or clicked
+        searchInput.addEventListener('focus', () => dropdown.classList.remove('hidden'));
+        searchInput.addEventListener('click', () => dropdown.classList.remove('hidden'));
 
-        cards.forEach(card => {
-          // Get the drive name stored in the data attribute
-          const cardDrive = card.getAttribute('data-drive');
+        // Filter list as user types
+        searchInput.addEventListener('input', (e) => {
+          const searchTerm = e.target.value.toLowerCase();
+          dropdown.classList.remove('hidden');
+          
+          options.forEach(option => {
+            const text = option.getAttribute('data-name').toLowerCase();
+            if (text.includes(searchTerm)) {
+              option.style.display = 'block';
+            } else {
+              option.style.display = 'none';
+            }
+          });
+          
+          // Clear hidden input ID if user is typing a new search
+          hiddenInput.value = ''; 
+        });
 
-          // Show if "All" is selected OR if names match
-          if (selectedDrive === 'all' || cardDrive === selectedDrive) {
-            card.style.display = 'block';
-          } else {
-            card.style.display = 'none';
+        // Handle clicking an option (Using mousedown to fire before blur)
+        options.forEach(option => {
+          option.addEventListener('mousedown', (e) => {
+            e.preventDefault(); 
+            searchInput.value = option.querySelector('.drive-title').textContent.trim();
+            hiddenInput.value = option.getAttribute('data-id');
+            dropdown.classList.add('hidden');
+          });
+        });
+
+        // Hide dropdown if user clicks outside
+        document.addEventListener('mousedown', (e) => {
+          if (!container.contains(e.target)) {
+            dropdown.classList.add('hidden');
+            // Validation check
+            if (!hiddenInput.value) {
+              searchInput.value = '';
+            }
           }
         });
       });
-    }
 
-    // --- STUDENT MODAL LOGIC ---
+    });
+
+    // ----------------------------------------------------
+    // GLOBAL MODAL FUNCTIONS (Must remain outside DOMContentLoaded)
+    // ----------------------------------------------------
     function openStudentModal(btn) {
-      // 1. Get data from button
       const name = btn.getAttribute('data-name');
       const email = btn.getAttribute('data-email');
       const summary = btn.getAttribute('data-summary');
       const skills = btn.getAttribute('data-skills');
       const projects = btn.getAttribute('data-projects');
 
-      // 2. Populate Modal
       document.getElementById('modalStudentName').textContent = name;
       document.getElementById('modalStudentEmail').textContent = email;
       document.getElementById('modalSummary').textContent = summary;
       document.getElementById('modalSkills').textContent = skills;
       document.getElementById('modalProjects').textContent = projects;
 
-      // 3. Show Modal
       document.getElementById('studentModal').classList.remove('hidden');
     }
 
@@ -1368,15 +1382,13 @@
       document.getElementById('studentModal').classList.add('hidden');
     }
 
-    // Close on outside click
-    document.getElementById('studentModal').addEventListener('click', function (e) {
+    document.getElementById('studentModal')?.addEventListener('click', function (e) {
       if (e.target === this) {
         closeStudentModal();
       }
     });
 
   </script>
-
 
   <div id="studentModal"
     class="fixed inset-0 bg-black bg-opacity-70 hidden z-[9999] flex items-center justify-center p-4">
