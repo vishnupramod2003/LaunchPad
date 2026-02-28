@@ -276,18 +276,22 @@ def student_dashboard_view(request):
     # Fetch the 5 most recent announcements
     recent_announcements = Announcement.objects.all().order_by('-date_posted')[:5]
 
-    # 👉 NEW: Fetch job offers for this specific student
+    # Fetch job offers for this specific student
     try:
         student_profile = request.user.student
         my_offers = JobOffer.objects.filter(student=student_profile).select_related('drive', 'drive__user').order_by('-sent_on')
-    except Exception:
-        my_offers = None # Fallback in case student profile has issues
-    
+        print(f"DEBUG: Found {my_offers.count()} Job Offers for this student.")
+    except Exception as e:
+        print(f"DEBUG ERROR fetching profile/offers: {e}")
+        my_offers = None
+        
+    print(f"{'='*50}\n")
+
     context = {
         'drives': approved_drives,
         'announcements': recent_announcements,
         'announcement_count': recent_announcements.count(),
-        'my_offers': my_offers, # 👉 NEW: Added to context
+        'my_offers': my_offers, 
     }
     
     return render(request, 'pages/studentdashboard.html', context)
@@ -1649,17 +1653,32 @@ def create_alumni_reply(request, post_id):
 @company_required
 def send_single_offer(request):
     if request.method == 'POST':
-        application_id = request.POST.get('application_id')
+        # Grab the fields from the new HTML form
+        student_email = request.POST.get('student_email').strip()
+        drive_id = request.POST.get('drive_id')
         position = request.POST.get('position')
         package = request.POST.get('package')
         
         try:
-            # Get the specific application
-            app = JobApplication.objects.get(id=application_id, drive__user=request.user)
-            student = app.student
-            drive = app.drive
+            # 1. Get the specific drive belonging to this company
+            drive = PlacementDrive.objects.get(id=drive_id, user=request.user)
             
-            # Create the Offer record in the database
+            # 2. Find the student by their email address
+            user = CustomUser.objects.filter(email=student_email, role='STUDENT').first()
+            
+            # 3. Validation: Does the student exist?
+            if not user or not hasattr(user, 'student'):
+                messages.error(request, f"No student account found matching the email: {student_email}")
+                return redirect('company8')
+                
+            student = user.student
+            
+            # 4. Validation: Prevent duplicate offers
+            if JobOffer.objects.filter(student=student, drive=drive).exists():
+                messages.warning(request, f"An offer has already been sent to {student_email} for this drive.")
+                return redirect('company8')
+            
+            # 5. Create the Offer record in the database
             JobOffer.objects.create(
                 student=student,
                 drive=drive,
@@ -1667,15 +1686,18 @@ def send_single_offer(request):
                 package=float(package)
             )
             
-            # Send the Email
+            # 6. Send the Email
             subject = f"Job Offer: {position} at {drive.user.username}"
             message = f"Dear {student.user.first_name},\n\nCongratulations! We are thrilled to offer you the position of {position}.\nYour compensation package will be ₹{package} LPA.\n\nPlease log in to your LaunchPad Student Dashboard to officially accept or reject this offer.\n\nBest Regards,\nThe {drive.user.username} Team"
             
-            send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [student.user.email], fail_silently=False)
+            send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [student.user.email], fail_silently=True)
             
-            messages.success(request, f"Offer letter sent successfully to {student.user.first_name}!")
+            messages.success(request, f"Offer letter sent successfully to {student.user.first_name} ({student_email})!")
+            
+        except PlacementDrive.DoesNotExist:
+            messages.error(request, "Invalid recruitment drive selected.")
         except Exception as e:
-            messages.error(request, f"Error sending offer: {e}")
+            messages.error(request, f"An error occurred while sending the offer: {e}")
             
     return redirect('company8')
 

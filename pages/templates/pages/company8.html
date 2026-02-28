@@ -373,6 +373,24 @@
     <div class="overlay" id="overlay"></div>
 
     <main class="main-content">
+      
+      {% if messages %}
+      <div class="mb-6 space-y-3">
+        {% for message in messages %}
+        <div class="p-4 rounded-xl flex justify-between items-center shadow-lg border {% if message.tags == 'success' %}bg-emerald-500/10 border-emerald-500/30 text-emerald-400{% elif message.tags == 'warning' %}bg-amber-500/10 border-amber-500/30 text-amber-400{% else %}bg-red-500/10 border-red-500/30 text-red-400{% endif %}">
+          <div class="flex items-center">
+            <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-times-circle{% endif %} mr-3 text-lg"></i>
+            <span class="font-medium">{{ message }}</span>
+          </div>
+          <button onclick="this.parentElement.style.display='none'" class="opacity-70 hover:opacity-100 transition">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+
       <div id="dashboard" class="tab-content active">
         <div class="hero-gradient rounded-2xl p-6 mb-8"
           style="background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 40%, #065f46 100%);">
@@ -505,16 +523,7 @@
 
         <div class="card p-6 rounded-2xl border mb-6">
           <h3 class="text-xl font-semibold text-emerald-400 mb-4">Drive Setup</h3>
-          {% if messages %}
-          <div class="mb-4">
-            {% for message in messages %}
-            <div
-              class="p-3 rounded-lg {% if message.tags == 'success' %}bg-green-500/20 text-green-400{% else %}bg-red-500/20 text-red-400{% endif %}">
-              {{ message }}
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %}
+
           <form method="POST" id="driveForm">
             {% csrf_token %}
 
@@ -794,8 +803,7 @@
                 
                 <div class="relative z-[100] dropdown-container">
                   <label class="block text-sm text-gray-400 mb-1">Select Associated Drive</label>
-                  <input type="hidden" name="drive_id" class="drive-id-input" required>
-                  <input type="text" class="drive-search-input w-full p-2 rounded-lg border border-gray-700 bg-transparent focus:border-emerald-500 focus:outline-none text-white" placeholder="Type to search drives..." autocomplete="off" required>
+                  <input type="hidden" name="drive_id" class="drive-id-input"> <input type="text" class="drive-search-input w-full p-2 rounded-lg border border-gray-700 bg-transparent focus:border-emerald-500 focus:outline-none text-white" placeholder="Type to search drives..." autocomplete="off" required>
                   
                   <div class="drive-dropdown absolute left-0 right-0 top-full mt-1 bg-[#1e293b] border border-gray-600 rounded-lg shadow-2xl max-h-60 overflow-y-auto hidden">
                     {% for drive in drives %}
@@ -839,8 +847,7 @@
                 
                 <div class="relative z-[90] dropdown-container">
                   <label class="block text-sm text-gray-400 mb-1">Select Associated Drive</label>
-                  <input type="hidden" name="drive_id" class="drive-id-input" required>
-                  <input type="text" class="drive-search-input w-full p-2 rounded-lg border border-gray-700 bg-transparent focus:border-emerald-500 focus:outline-none text-white" placeholder="Type to search drives..." autocomplete="off" required>
+                  <input type="hidden" name="drive_id" class="drive-id-input"> <input type="text" class="drive-search-input w-full p-2 rounded-lg border border-gray-700 bg-transparent focus:border-emerald-500 focus:outline-none text-white" placeholder="Type to search drives..." autocomplete="off" required>
                   
                   <div class="drive-dropdown absolute left-0 right-0 top-full mt-1 bg-[#1e293b] border border-gray-600 rounded-lg shadow-2xl max-h-60 overflow-y-auto hidden">
                     {% for drive in drives %}
@@ -1266,6 +1273,22 @@
         });
       }
 
+      
+      // --- TAB MEMORY LOGIC (UPDATED!) ---
+      // Check if there is a saved tab, otherwise default to dashboard
+      const activeTab = sessionStorage.getItem('activeCompanyTab') || 'dashboard';
+      
+      // Hide all tabs and remove active class from all links
+      document.querySelectorAll('.sidebar-menu a').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      
+      // Activate the saved tab
+      const activeLink = document.querySelector(`.sidebar-menu a[data-tab="${activeTab}"]`);
+      if(activeLink) activeLink.classList.add('active');
+      const activeContent = document.getElementById(activeTab);
+      if(activeContent) activeContent.classList.add('active');
+
+
       document.querySelectorAll('.sidebar-menu a').forEach(tab => {
         tab.addEventListener('click', function (e) {
           e.preventDefault();
@@ -1275,6 +1298,9 @@
           this.classList.add('active');
           const tabId = this.getAttribute('data-tab');
           document.getElementById(tabId).classList.add('active');
+
+          // Save the current tab to memory!
+          sessionStorage.setItem('activeCompanyTab', tabId);
 
           if (window.innerWidth < 768 && sidebar && overlay) {
             sidebar.classList.remove('active');
@@ -1303,13 +1329,14 @@
       initializeCollegeSelection();
 
       // ----------------------------------------------------
-      // NEW SEARCHABLE DROPDOWN LOGIC
+      // NEW SEARCHABLE DROPDOWN LOGIC & VALIDATION
       // ----------------------------------------------------
       document.querySelectorAll('.dropdown-container').forEach(container => {
         const searchInput = container.querySelector('.drive-search-input');
         const hiddenInput = container.querySelector('.drive-id-input');
         const dropdown = container.querySelector('.drive-dropdown');
         const options = container.querySelectorAll('.drive-option');
+        const form = container.closest('form'); // Grabs the form this dropdown belongs to
 
         if (!searchInput || !dropdown) return; 
 
@@ -1355,6 +1382,18 @@
             }
           }
         });
+
+        // Add validation to prevent form submission if no drive is actually selected
+        if (form) {
+          form.addEventListener('submit', (e) => {
+            if (!hiddenInput.value) {
+              e.preventDefault(); // Stop form submission
+              alert("Please click and select a valid Recruitment Drive from the dropdown menu!");
+              searchInput.focus(); // Bring user back to the input
+            }
+          });
+        }
+
       });
 
     });
