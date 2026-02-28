@@ -1,1055 +1,401 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'pages/base_layout.html' %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Placement Statistics - LaunchPad</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
-        integrity="sha512-Fo3rlrZj/k7ujTnHg4CGR2D7kSs0v4LLanw2qksYuRlEzO+tcaEPQogQ0KaoGN26/zrn20ImR1DfuLWnOo7aBA=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <style>
-        :root {
-            --bg-primary: #060810;
-            --bg-secondary: #0d1117;
-            --bg-card: #0d1117;
-            --text-primary: #e2e8f0;
-            --text-secondary: #64748b;
-            --text-muted: #334155;
-            --accent-color: #00ff87;
-            --accent-dim: rgba(0, 255, 135, 0.12);
-            --accent-glow: rgba(0, 255, 135, 0.25);
-            --accent-hover: #00e878;
-            --border-color: rgba(255, 255, 255, 0.06);
-            --border-accent: rgba(0, 255, 135, 0.3);
-            --sidebar-width: 260px;
-            --header-height: 72px;
-            --footer-height: 56px;
-        }
+{% block title %}Placement Statistics - LaunchPad{% endblock %}
 
-        .light-mode {
-            --bg-primary: #f4f5f7;
-            --bg-secondary: #ffffff;
-            --bg-card: #ffffff;
-            --text-primary: #0f172a;
-            --text-secondary: #64748b;
-            --text-muted: #94a3b8;
-            --accent-color: #059669;
-            --accent-dim: rgba(5, 150, 105, 0.08);
-            --accent-glow: rgba(5, 150, 105, 0.2);
-            --accent-hover: #047857;
-            --border-color: rgba(0, 0, 0, 0.07);
-            --border-accent: rgba(5, 150, 105, 0.3);
-        }
+{% block extra_scripts_top %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
 
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+{% block extra_css %}
+<style>
+    /* ─── METRIC CARDS ─── */
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
 
-        body {
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            font-family: 'DM Sans', sans-serif;
-            font-size: 15px;
-            transition: background-color 0.4s, color 0.4s;
-            overflow-x: hidden;
-        }
-
-        body::after {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-            pointer-events: none;
-            z-index: 9999;
-            opacity: 0.4;
-        }
-
-        .light-mode body::after {
-            opacity: 0;
-        }
-
-        .layout-container {
-            display: flex;
-            flex: 1;
-            margin-top: var(--header-height);
-            margin-bottom: var(--footer-height);
-            height: calc(100vh - var(--header-height) - var(--footer-height));
-        }
-
-        footer {
-            flex-shrink: 0;
-            height: var(--footer-height);
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            z-index: 20;
-            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        /* ─── HEADER ─── */
-        .dashboard-header {
-            background-color: rgba(6, 8, 16, 0.85);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border-bottom: 1px solid var(--border-color);
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 20;
-            height: var(--header-height);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 28px;
-        }
-
-        .light-mode .dashboard-header {
-            background-color: rgba(255, 255, 255, 0.9);
-        }
-
-        .header-brand {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .sidebar-toggle-btn {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--border-color);
-            border: 1px solid var(--border-color);
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .sidebar-toggle-btn:hover {
-            background: var(--accent-dim);
-            border-color: var(--border-accent);
-            color: var(--accent-color);
-        }
-
-        .brand-logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .brand-icon {
-            width: 32px;
-            height: 32px;
-            background: var(--accent-color);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .brand-icon i {
-            color: #060810;
-            font-size: 14px;
-        }
-
-        .brand-name {
-            font-family: 'Syne', sans-serif;
-            font-weight: 700;
-            font-size: 17px;
-            letter-spacing: -0.02em;
-            color: var(--text-primary);
-        }
-
-        .brand-name span {
-            color: var(--accent-color);
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .icon-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--border-color);
-            border: 1px solid var(--border-color);
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: all 0.2s;
-            position: relative;
-        }
-
-        .icon-btn:hover {
-            background: var(--accent-dim);
-            border-color: var(--border-accent);
-            color: var(--accent-color);
-        }
-
-        .icon-btn .badge {
-            position: absolute;
-            top: -4px;
-            right: -4px;
-            width: 16px;
-            height: 16px;
-            background: #ef4444;
-            border-radius: 50%;
-            font-size: 9px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            border: 2px solid var(--bg-primary);
-        }
-
-        .logout-btn {
-            background: rgba(239, 68, 68, 0.08);
-            border-color: rgba(239, 68, 68, 0.15);
-            color: #ef4444;
-        }
-
-        .logout-btn:hover {
-            background: rgba(239, 68, 68, 0.15);
-            border-color: rgba(239, 68, 68, 0.4);
-            color: #ef4444;
-        }
-
-        /* ─── NOTIFICATION ─── */
-        .notification-dropdown {
-            position: absolute;
-            top: calc(100% + 10px);
-            right: 0;
-            width: 340px;
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.04);
-            z-index: 1000;
-            display: none;
-            overflow: hidden;
-        }
-
-        .notification-dropdown.active {
-            display: block;
-            animation: fadeSlideDown 0.2s ease;
-        }
-
-        @keyframes fadeSlideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-8px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .notification-header {
-            padding: 16px 20px 14px;
-            font-family: 'Syne', sans-serif;
-            font-weight: 700;
-            font-size: 13px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .notification-empty {
-            padding: 20px;
-            font-size: 13px;
-            color: var(--text-muted);
-            text-align: center;
-        }
-
-        /* ─── SIDEBAR ─── */
-        .sidebar {
-            width: var(--sidebar-width);
-            background-color: var(--bg-secondary);
-            border-right: 1px solid var(--border-color);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            overflow: hidden;
-            height: 100%;
-            position: fixed;
-            left: 0;
-            top: var(--header-height);
-            bottom: var(--footer-height);
-            z-index: 10;
-        }
-
-        .sidebar.collapsed {
-            width: 64px;
-        }
-
-        .sidebar-inner {
-            padding: 20px 12px;
-            height: 100%;
-            overflow-y: auto;
-        }
-
-        .sidebar-section-label {
-            font-family: 'Syne', sans-serif;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            padding: 0 10px;
-            margin-bottom: 8px;
-            margin-top: 20px;
-            white-space: nowrap;
-            overflow: hidden;
-            transition: opacity 0.2s;
-        }
-
-        .sidebar.collapsed .sidebar-section-label {
-            opacity: 0;
-        }
-
-        .sidebar-menu {
-            list-style: none;
-        }
-
-        .sidebar-menu li {
-            margin-bottom: 2px;
-        }
-
-        .sidebar-menu a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px;
-            color: var(--text-secondary);
-            text-decoration: none;
-            border-radius: 10px;
-            transition: all 0.2s;
-            white-space: nowrap;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .sidebar-menu a:hover {
-            background: var(--accent-dim);
-            color: var(--text-primary);
-        }
-
-        .sidebar-menu a.active {
-            background: var(--accent-dim);
-            color: var(--accent-color);
-        }
-
-        .sidebar-menu a.active::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 3px;
-            height: 60%;
-            background: var(--accent-color);
-            border-radius: 0 3px 3px 0;
-        }
-
-        .menu-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            font-size: 14px;
-            background: rgba(255, 255, 255, 0.04);
-            transition: background 0.2s;
-        }
-
-        .sidebar-menu a:hover .menu-icon,
-        .sidebar-menu a.active .menu-icon {
-            background: var(--accent-dim);
-        }
-
-        .menu-text {
-            font-size: 14px;
-            transition: opacity 0.2s;
-        }
-
-        .sidebar.collapsed .menu-text {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        /* ─── MAIN CONTENT ─── */
-        .main-content {
-            flex: 1;
-            padding: 32px;
-            overflow-y: auto;
-            margin-left: var(--sidebar-width);
-            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            height: 100%;
-            position: relative;
-            z-index: 1;
-        }
-
-        .main-content.sidebar-collapsed {
-            margin-left: 64px;
-        }
-
-        /* ─── PAGE HEADER ─── */
-        .page-header {
-            margin-bottom: 28px;
-        }
-
-        .page-eyebrow {
-            font-family: 'Syne', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-        }
-
-        .page-title {
-            font-family: 'Syne', sans-serif;
-            font-size: 26px;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            color: var(--text-primary);
-            margin-bottom: 4px;
-        }
-
-        .page-desc {
-            color: var(--text-secondary);
-            font-size: 14px;
-        }
-
-        /* ─── METRIC CARDS ─── */
+    @media (max-width: 1100px) {
         .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(2, 1fr);
         }
+    }
 
-        .metric-card {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 22px 20px;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s;
+    @media (max-width: 640px) {
+        .metrics-grid {
+            grid-template-columns: 1fr;
         }
+    }
 
-        .metric-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
+    .metric-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 22px 20px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s;
+    }
 
-        .metric-card:hover {
-            border-color: var(--border-accent);
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-        }
+    .metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
 
-        .metric-card:hover::before {
-            opacity: 1;
-        }
+    .metric-card:hover {
+        border-color: rgba(255, 255, 255, 0.1);
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
 
-        .metric-card.blue::before {
-            background: linear-gradient(90deg, #3b82f6, transparent);
-        }
+    .light-mode .metric-card:hover {
+        border-color: rgba(0, 0, 0, 0.1);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    }
 
-        .metric-card.green::before {
-            background: linear-gradient(90deg, var(--accent-color), transparent);
-        }
+    .metric-card:hover::before {
+        opacity: 1;
+    }
 
-        .metric-card.purple::before {
-            background: linear-gradient(90deg, #8b5cf6, transparent);
-        }
+    .metric-card.blue::before {
+        background: linear-gradient(90deg, #3b82f6, transparent);
+    }
 
-        .metric-card.orange::before {
-            background: linear-gradient(90deg, #f59e0b, transparent);
-        }
+    .metric-card.green::before {
+        background: linear-gradient(90deg, var(--accent-color), transparent);
+    }
 
-        .metric-accent-bar {
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 3px;
-            border-radius: 16px 0 0 16px;
-        }
+    .metric-card.purple::before {
+        background: linear-gradient(90deg, #8b5cf6, transparent);
+    }
 
-        .metric-card.blue .metric-accent-bar {
-            background: #3b82f6;
-        }
+    .metric-card.orange::before {
+        background: linear-gradient(90deg, #f59e0b, transparent);
+    }
 
-        .metric-card.green .metric-accent-bar {
-            background: var(--accent-color);
-        }
+    .metric-accent-bar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        border-radius: 16px 0 0 16px;
+    }
 
-        .metric-card.purple .metric-accent-bar {
-            background: #8b5cf6;
-        }
+    .metric-card.blue .metric-accent-bar {
+        background: #3b82f6;
+    }
 
-        .metric-card.orange .metric-accent-bar {
-            background: #f59e0b;
-        }
+    .metric-card.green .metric-accent-bar {
+        background: var(--accent-color);
+    }
 
-        .metric-label {
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--text-secondary);
-            margin-bottom: 10px;
-        }
+    .metric-card.purple .metric-accent-bar {
+        background: #8b5cf6;
+    }
 
-        .metric-value {
-            font-family: 'Syne', sans-serif;
-            font-size: 28px;
-            font-weight: 800;
-            letter-spacing: -0.04em;
-            color: var(--text-primary);
-            margin-bottom: 8px;
-            line-height: 1;
-        }
+    .metric-card.orange .metric-accent-bar {
+        background: #f59e0b;
+    }
 
-        .metric-trend {
-            font-size: 12px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
+    .metric-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        margin-bottom: 10px;
+    }
 
-        .metric-trend.up {
-            color: var(--accent-color);
-        }
+    .metric-value {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        line-height: 1;
+    }
 
-        .metric-trend.neutral {
-            color: var(--text-secondary);
-        }
+    .metric-trend {
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
 
-        /* ─── CHART CARDS ─── */
-        .chart-card {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 24px;
-            transition: border-color 0.3s;
-        }
+    .metric-trend.up {
+        color: var(--accent-color);
+    }
 
-        .chart-card:hover {
-            border-color: rgba(255, 255, 255, 0.1);
-        }
+    .metric-trend.neutral {
+        color: var(--text-secondary);
+    }
 
-        .chart-card-title {
-            font-family: 'Syne', sans-serif;
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 20px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--border-color);
-            letter-spacing: -0.01em;
-        }
+    /* ─── CHART CARDS ─── */
+    .chart-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 24px;
+        transition: border-color 0.3s;
+    }
 
-        .chart-wrap {
-            position: relative;
-            height: 240px;
-        }
+    .chart-card:hover {
+        border-color: rgba(255, 255, 255, 0.1);
+    }
 
-        /* ─── TABLE ─── */
-        .stats-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+    .light-mode .chart-card:hover {
+        border-color: rgba(0, 0, 0, 0.1);
+    }
 
-        .stats-table thead tr {
-            border-bottom: 1px solid var(--border-color);
-        }
+    .chart-card-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border-color);
+        letter-spacing: -0.01em;
+    }
 
-        .stats-table th {
-            padding: 10px 14px;
-            text-align: left;
-            font-family: 'Syne', sans-serif;
-            font-size: 10.5px;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-        }
+    .chart-wrap {
+        position: relative;
+        height: 240px;
+    }
+</style>
+{% endblock %}
 
-        .stats-table td {
-            padding: 14px;
-            border-bottom: 1px solid var(--border-color);
-            font-size: 13.5px;
-            color: var(--text-secondary);
-            vertical-align: middle;
-        }
+{% block sidebar %}
+{% include 'pages/tpc_sidebar.html' %}
+{% endblock %}
 
-        .stats-table tbody tr:last-child td {
-            border-bottom: none;
-        }
+{% block header_title %}Statistics{% endblock %}
 
-        .stats-table tbody tr {
-            transition: background 0.15s;
-        }
+{% block content %}
+<div class="p-4 md:p-6 lg:p-8 animate-fade-in dashboard-content w-full">
 
-        .stats-table tbody tr:hover {
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        .company-cell {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 500;
-            color: var(--text-primary);
-        }
-
-        .company-avatar {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 13px;
-            flex-shrink: 0;
-        }
-
-        /* ─── FOOTER ─── */
-        .site-footer {
-            background: var(--bg-secondary);
-            border-top: 1px solid var(--border-color);
-            height: var(--footer-height);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .footer-text {
-            font-size: 12.5px;
-            color: var(--text-muted);
-        }
-
-        .footer-text span {
-            color: var(--accent-color);
-        }
-
-        /* Responsive */
-        @media (max-width: 1100px) {
-            .metrics-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        ::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 100px;
-        }
-    </style>
-</head>
-
-<body>
-    <!-- ─── HEADER ─── -->
-    <header class="dashboard-header">
-        <div class="header-brand">
-            <button id="sidebarToggle" class="sidebar-toggle-btn">
-                <i class="fas fa-bars" style="font-size:14px;"></i>
-            </button>
-            <div class="brand-logo">
-                <div class="brand-icon"><i class="fas fa-rocket"></i></div>
-                <div class="brand-name">Launch<span>Pad</span></div>
-            </div>
-        </div>
-
-        <div class="header-actions">
-            <div style="position:relative;">
-                <button id="notificationToggle" class="icon-btn">
-                    <i class="fas fa-bell" style="font-size:15px;"></i>
-                    <span class="badge">3</span>
-                </button>
-                <div class="notification-dropdown" id="notificationDropdown">
-                    <div class="notification-header">Notifications</div>
-                    <div class="notification-empty">No new notifications</div>
-                </div>
-            </div>
-
-            <button id="themeToggle" class="icon-btn" title="Toggle Theme">
-                <i class="fas fa-moon" style="font-size:14px;"></i>
-            </button>
-
-            <div>
-                <form action="{% url 'logout' %}" method="POST" class="inline">
-                    {% csrf_token %}
-                    <button type="submit" class="icon-btn logout-btn" title="Logout">
-                        <i class="fas fa-sign-out-alt" style="font-size:14px;"></i>
-                    </button>
-                </form>
-            </div>
-        </div>
-    </header>
-
-    <!-- ─── LAYOUT ─── -->
-    <div class="layout-container">
-        <!-- Sidebar -->
-        <aside id="sidebar" class="sidebar">
-            <div class="sidebar-inner">
-                <div class="sidebar-section-label">Main</div>
-                <ul class="sidebar-menu">
-                    <li>
-                        <a href="{% url 'tpc-admin' %}">
-                            <span class="menu-icon"><i class="fas fa-home"></i></span>
-                            <span class="menu-text">Dashboard</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{% url 'placement-applications' %}">
-                            <span class="menu-icon"><i class="fas fa-file-alt"></i></span>
-                            <span class="menu-text">Applications</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{% url 'job-listings' %}">
-                            <span class="menu-icon"><i class="fas fa-briefcase"></i></span>
-                            <span class="menu-text">Job Listings</span>
-                        </a>
-                    </li>
-                </ul>
-
-                <div class="sidebar-section-label">Manage</div>
-                <ul class="sidebar-menu">
-                    <li>
-                        <a href="{% url 'manage-students' %}">
-                            <span class="menu-icon"><i class="fas fa-users"></i></span>
-                            <span class="menu-text">Student Data</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{% url 'lab-management' %}">
-                            <span class="menu-icon"><i class="fas fa-flask"></i></span>
-                            <span class="menu-text">Lab Management</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{% url 'manage-training' %}">
-                            <span class="menu-icon"><i class="fas fa-chalkboard-teacher"></i></span>
-                            <span class="menu-text">Placement Training</span>
-                        </a>
-                    </li>
-                </ul>
-
-                <div class="sidebar-section-label">Tools</div>
-                <ul class="sidebar-menu">
-                    <li>
-                        <a href="{% url 'poster_generation' %}">
-                            <span class="menu-icon"><i class="fas fa-image"></i></span>
-                            <span class="menu-text">Poster Generation</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{% url 'statistics' %}" class="active">
-                            <span class="menu-icon"><i class="fas fa-chart-pie"></i></span>
-                            <span class="menu-text">Statistics</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#">
-                            <span class="menu-icon"><i class="fas fa-cog"></i></span>
-                            <span class="menu-text">Settings</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="main-content" id="mainContent">
-
-            <div class="page-header">
-                <div class="page-eyebrow">Class of {{ latest_year|default:"N/A" }}</div>
-                <h2 class="page-title">Placement Statistics</h2>
-                <p class="page-desc">Overview of placement performance for the recent academic year</p>
-            </div>
-
-            {% if has_data %}
-            <div class="metrics-grid">
-                <div class="metric-card blue">
-                    <div class="metric-accent-bar"></div>
-                    <div class="metric-label" style="padding-left:8px;">Students Placed</div>
-                    <div class="metric-value" style="padding-left:8px;">{{ total_placed }}</div>
-                    <div class="metric-trend up" style="padding-left:8px;">
-                        <i class="fas fa-check-circle" style="font-size:10px;"></i> Successfully placed
-                    </div>
-                </div>
-                <div class="metric-card green">
-                    <div class="metric-accent-bar"></div>
-                    <div class="metric-label" style="padding-left:8px;">Average Package</div>
-                    <div class="metric-value" style="padding-left:8px;">{{ overall_avg }} LPA</div>
-                    <div class="metric-trend up" style="padding-left:8px;">
-                        <i class="fas fa-chart-line" style="font-size:10px;"></i> Across all branches
-                    </div>
-                </div>
-                <div class="metric-card purple">
-                    <div class="metric-accent-bar"></div>
-                    <div class="metric-label" style="padding-left:8px;">Highest Package</div>
-                    <div class="metric-value" style="padding-left:8px;">{{ max_package }} LPA</div>
-                    <div class="metric-trend neutral" style="padding-left:8px;">
-                        Top offer this year
-                    </div>
-                </div>
-                <div class="metric-card orange">
-                    <div class="metric-accent-bar"></div>
-                    <div class="metric-label" style="padding-left:8px;">Total Unplaced</div>
-                    <div class="metric-value" style="padding-left:8px;">{{ unplaced_students }}</div>
-                    <div class="metric-trend neutral" style="padding-left:8px;">
-                        Still seeking opportunities
-                    </div>
-                </div>
-            </div>
-
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
-
-                <div class="chart-card">
-                    <div class="chart-card-title">Branch-wise Placements</div>
-                    <div class="chart-wrap">
-                        <canvas id="branchChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="chart-card">
-                    <div class="chart-card-title">Overall Placement Status</div>
-                    <div class="chart-wrap" style="height:220px; display:flex; justify-content:center;">
-                        <canvas id="statusChart"></canvas>
-                    </div>
-                </div>
-
-            </div>
-
-            <div style="display:grid; grid-template-columns:1fr; gap:16px; margin-bottom:32px;">
-
-                <div class="chart-card">
-                    <div class="chart-card-title">Year-over-Year Placements</div>
-                    <div class="chart-wrap">
-                        <canvas id="trendChart"></canvas>
-                    </div>
-                </div>
-
-            </div>
-
-            {{ branches_json|json_script:"branches-data" }}
-            {{ placed_students_json|json_script:"placed-data" }}
-
-            {{ trend_years_json|json_script:"trend-years-data" }}
-            {{ trend_placed_json|json_script:"trend-placed-data" }}
-            {{ total_placed|json_script:"total-placed-data" }}
-            {{ unplaced_students|json_script:"unplaced-students-data" }}
-
-            {% else %}
-            <div class="text-center py-20 bg-gray-900 rounded-lg border border-gray-800 mt-8">
-                <i class="fas fa-chart-pie text-gray-700 text-6xl mb-4"></i>
-                <h2 class="text-2xl font-bold text-gray-500">No Statistics Available</h2>
-            </div>
-            {% endif %}
-
-        </main>
+    <div class="page-header mb-8">
+        <div class="text-xs font-bold tracking-widest uppercase mb-1" style="color:var(--text-secondary);">Class of {{
+            latest_year|default:"N/A" }}</div>
+        <h2 class="text-3xl font-bold mb-1" style="color:var(--text-primary);">Placement Statistics</h2>
+        <p style="color:var(--text-secondary);">Overview of placement performance for the recent
+            academic year</p>
     </div>
 
-    <footer class="site-footer" id="siteFooter" style="margin-left: var(--sidebar-width);">
-        <div class="footer-text">© 2026 <span>LaunchPad</span>. All Rights Reserved.</div>
-    </footer>
+    {% if has_data %}
+    <div class="metrics-grid">
+        <div class="metric-card blue">
+            <div class="metric-accent-bar"></div>
+            <div class="metric-label" style="padding-left:8px;">Students Placed</div>
+            <div class="metric-value" style="padding-left:8px;">{{ total_placed }}</div>
+            <div class="metric-trend up" style="padding-left:8px;">
+                <i class="fas fa-check-circle" style="font-size:10px;"></i> Successfully placed
+            </div>
+        </div>
+        <div class="metric-card green">
+            <div class="metric-accent-bar"></div>
+            <div class="metric-label" style="padding-left:8px;">Average Package</div>
+            <div class="metric-value" style="padding-left:8px;">{{ overall_avg }} LPA</div>
+            <div class="metric-trend up" style="padding-left:8px;">
+                <i class="fas fa-chart-line" style="font-size:10px;"></i> Across all branches
+            </div>
+        </div>
+        <div class="metric-card purple">
+            <div class="metric-accent-bar"></div>
+            <div class="metric-label" style="padding-left:8px;">Highest Package</div>
+            <div class="metric-value" style="padding-left:8px;">{{ max_package }} LPA</div>
+            <div class="metric-trend neutral" style="padding-left:8px;">
+                Top offer this year
+            </div>
+        </div>
+        <div class="metric-card orange">
+            <div class="metric-accent-bar"></div>
+            <div class="metric-label" style="padding-left:8px;">Total Unplaced</div>
+            <div class="metric-value" style="padding-left:8px;">{{ unplaced_students }}</div>
+            <div class="metric-trend neutral" style="padding-left:8px;">
+                Still seeking opportunities
+            </div>
+        </div>
+    </div>
 
-    <script>
-        let isLightMode = false;
-        let sidebarCollapsed = false;
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+        <div class="chart-card">
+            <div class="chart-card-title">Branch-wise Placements</div>
+            <div class="chart-wrap">
+                <canvas id="branchChart"></canvas>
+            </div>
+        </div>
 
-        const themeToggle = document.getElementById('themeToggle');
-        const sidebarToggle = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('sidebar');
-        const mainContent = document.getElementById('mainContent');
-        const notificationToggle = document.getElementById('notificationToggle');
-        const notificationDropdown = document.getElementById('notificationDropdown');
-        const footer = document.getElementById('siteFooter');
+        <div class="chart-card">
+            <div class="chart-card-title">Overall Placement Status</div>
+            <div class="chart-wrap" style="height:220px; display:flex; justify-content:center;">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
 
-        // Theme toggle
-        themeToggle.addEventListener('click', () => {
-            isLightMode = !isLightMode;
-            document.body.classList.toggle('light-mode', isLightMode);
-            themeToggle.innerHTML = isLightMode
-                ? '<i class="fas fa-sun" style="font-size:14px;"></i>'
-                : '<i class="fas fa-moon" style="font-size:14px;"></i>';
-        });
+    <div class="grid grid-cols-1 gap-4 mb-8">
+        <div class="chart-card">
+            <div class="chart-card-title">Year-over-Year Placements</div>
+            <div class="chart-wrap">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
 
-        // Sidebar toggle
-        sidebarToggle.addEventListener('click', () => {
-            sidebarCollapsed = !sidebarCollapsed;
-            sidebar.classList.toggle('collapsed', sidebarCollapsed);
-            mainContent.classList.toggle('sidebar-collapsed', sidebarCollapsed);
-            footer.style.marginLeft = sidebarCollapsed ? '64px' : 'var(--sidebar-width)';
-        });
+    {{ branches_json|json_script:"branches-data" }}
+    {{ placed_students_json|json_script:"placed-data" }}
 
-        // Notification toggle
-        notificationToggle.addEventListener('click', () => {
-            notificationDropdown.classList.toggle('active');
-        });
-        document.addEventListener('click', (e) => {
-            if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
-                notificationDropdown.classList.remove('active');
+    {{ trend_years_json|json_script:"trend-years-data" }}
+    {{ trend_placed_json|json_script:"trend-placed-data" }}
+    {{ total_placed|json_script:"total-placed-data" }}
+    {{ unplaced_students|json_script:"unplaced-students-data" }}
+
+    {% else %}
+    <div class="text-center py-20 rounded-xl border mt-8"
+        style="background-color: var(--bg-card); border-color: var(--border-color);">
+        <i class="fas fa-chart-pie text-6xl mb-4" style="color: var(--text-secondary); opacity: 0.5;"></i>
+        <h2 class="text-2xl font-bold" style="color: var(--text-secondary);">No Statistics Available</h2>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // ─── DYNAMIC CHARTS FROM DJANGO ───
+    // Parse Django Data
+    const branchDataEl = document.getElementById('branches-data');
+    if (branchDataEl) {
+        const branchLabels = JSON.parse(document.getElementById('branches-data').textContent);
+        const placedData = JSON.parse(document.getElementById('placed-data').textContent);
+        const totalPlaced = JSON.parse(document.getElementById('total-placed-data').textContent);
+        const unplacedStudents = JSON.parse(document.getElementById('unplaced-students-data').textContent);
+
+        const chartDefaults = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+        };
+
+        const getGridColor = () => document.body.classList.contains('light-mode') ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
+        const getTickColor = () => document.body.classList.contains('light-mode') ? '#64748b' : '#94a3b8';
+
+        // 1. Dynamic Branch Chart
+        let branchChart = new Chart(document.getElementById('branchChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: branchLabels,
+                datasets: [{
+                    label: 'Students Placed',
+                    data: placedData,
+                    backgroundColor: ['rgba(59,130,246,0.7)', 'rgba(16,185,129,0.7)', 'rgba(245,158,11,0.7)', 'rgba(139,92,246,0.7)', 'rgba(239,68,68,0.7)'],
+                    borderColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'],
+                    borderWidth: 1,
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                ...chartDefaults,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: getGridColor(), drawBorder: false }, ticks: { color: getTickColor(), font: { family: 'Inter' } }, border: { display: false } },
+                    x: { grid: { display: false }, ticks: { color: getTickColor(), font: { family: 'Inter' } }, border: { display: false } }
+                }
             }
         });
 
-        // ─── DYNAMIC CHARTS FROM DJANGO ───
-        // Parse Django Data
-        const branchDataEl = document.getElementById('branches-data');
-        if (branchDataEl) {
-            const branchLabels = JSON.parse(document.getElementById('branches-data').textContent);
-            const placedData = JSON.parse(document.getElementById('placed-data').textContent);
-            const totalPlaced = JSON.parse(document.getElementById('total-placed-data').textContent);
-            const unplacedStudents = JSON.parse(document.getElementById('unplaced-students-data').textContent);
-
-
-            const chartDefaults = {
+        // 2. Dynamic Status Doughnut
+        let statusChart = new Chart(document.getElementById('statusChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Placed', 'Unplaced'],
+                datasets: [{
+                    data: [totalPlaced, unplacedStudents],
+                    backgroundColor: ['#10b981', 'rgba(148, 163, 184, 0.2)'],
+                    borderColor: ['rgba(16,185,129,0.5)', 'rgba(148, 163, 184, 0.1)'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { display: false } }
-            };
-
-            const gridColor = 'rgba(255,255,255,0.05)';
-            const tickColor = '#334155';
-
-            // 1. Dynamic Branch Chart
-            new Chart(document.getElementById('branchChart').getContext('2d'), {
-                type: 'bar',
-                data: {
-                    labels: branchLabels,
-                    datasets: [{
-                        label: 'Students Placed',
-                        data: placedData,
-                        backgroundColor: ['rgba(59,130,246,0.7)', 'rgba(0,255,135,0.7)', 'rgba(245,158,11,0.7)', 'rgba(139,92,246,0.7)', 'rgba(239,68,68,0.7)'],
-                        borderColor: ['#3b82f6', '#00ff87', '#f59e0b', '#8b5cf6', '#ef4444'],
-                        borderWidth: 1,
-                        borderRadius: 6,
-                    }]
-                },
-                options: {
-                    ...chartDefaults,
-                    scales: {
-                        y: { beginAtZero: true, grid: { color: gridColor, drawBorder: false }, ticks: { color: tickColor, font: { family: 'DM Sans' } }, border: { display: false } },
-                        x: { grid: { display: false }, ticks: { color: tickColor, font: { family: 'DM Sans' } }, border: { display: false } }
-                    }
-                }
-            });
-
-            // 2. Dynamic Status Doughnut
-            new Chart(document.getElementById('statusChart').getContext('2d'), {
-                type: 'doughnut',
-                data: {
-                    labels: ['Placed', 'Unplaced'],
-                    datasets: [{
-                        data: [totalPlaced, unplacedStudents],
-                        backgroundColor: ['#00ff87', 'rgba(255,255,255,0.08)'],
-                        borderColor: ['rgba(0,255,135,0.3)', 'rgba(255,255,255,0.06)'],
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '72%',
-                    plugins: {
-                        legend: {
-                            display: true,
-                            position: 'bottom',
-                            labels: {
-                                usePointStyle: true,
-                                pointStyleWidth: 8,
-                                color: tickColor,
-                                font: { family: 'DM Sans', size: 12 },
-                                padding: 16
-                            }
+                cutout: '72%',
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            pointStyleWidth: 8,
+                            color: getTickColor(),
+                            font: { family: 'Inter', size: 12 },
+                            padding: 16
                         }
                     }
                 }
-            });
+            }
+        });
 
-            // Parse the new Trend Data
-            const trendYears = JSON.parse(document.getElementById('trend-years-data').textContent);
-            const trendPlaced = JSON.parse(document.getElementById('trend-placed-data').textContent);
+        // Parse the new Trend Data
+        const trendYears = JSON.parse(document.getElementById('trend-years-data').textContent);
+        const trendPlaced = JSON.parse(document.getElementById('trend-placed-data').textContent);
 
-            // 3. Dynamic Trend Chart (Line)
-            new Chart(document.getElementById('trendChart').getContext('2d'), {
-                type: 'line',
-                data: {
-                    labels: trendYears, // DYNAMIC: [2024, 2025, etc.]
-                    datasets: [{
-                        label: 'Total Placements',
-                        data: trendPlaced, // DYNAMIC: [480, 520, etc.]
-                        borderColor: '#6366f1',
-                        backgroundColor: 'rgba(99,102,241,0.08)',
-                        tension: 0.4,
-                        fill: true,
-                        pointBackgroundColor: '#6366f1',
-                        pointBorderColor: '#060810',
-                        pointBorderWidth: 2,
-                        pointRadius: 4,
-                        pointHoverRadius: 6
-                    }]
-                },
-                options: {
-                    ...chartDefaults,
-                    scales: {
-                        y: { beginAtZero: true, grid: { color: gridColor, drawBorder: false }, ticks: { color: tickColor, font: { family: 'DM Sans' } }, border: { display: false } },
-                        x: { grid: { display: false }, ticks: { color: tickColor, font: { family: 'DM Sans' } }, border: { display: false } }
-                    }
+        // 3. Dynamic Trend Chart (Line)
+        let trendChart = new Chart(document.getElementById('trendChart').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: trendYears, // DYNAMIC: [2024, 2025, etc.]
+                datasets: [{
+                    label: 'Total Placements',
+                    data: trendPlaced, // DYNAMIC: [480, 520, etc.]
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99,102,241,0.08)',
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#6366f1',
+                    pointBorderColor: '#060810',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                ...chartDefaults,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: getGridColor(), drawBorder: false }, ticks: { color: getTickColor(), font: { family: 'Inter' } }, border: { display: false } },
+                    x: { grid: { display: false }, ticks: { color: getTickColor(), font: { family: 'Inter' } }, border: { display: false } }
                 }
+            }
+        });
+
+        // Handle theme toggle to update chart colors dynamically
+        const themeToggleBtn = document.getElementById('themeToggle');
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                setTimeout(() => {
+                    const newGridColor = getGridColor();
+                    const newTickColor = getTickColor();
+
+                    [branchChart, trendChart].forEach(chart => {
+                        if (chart.options.scales.x) chart.options.scales.x.ticks.color = newTickColor;
+                        if (chart.options.scales.y) {
+                            chart.options.scales.y.ticks.color = newTickColor;
+                            chart.options.scales.y.grid.color = newGridColor;
+                        }
+                        chart.update();
+                    });
+
+                    statusChart.options.plugins.legend.labels.color = newTickColor;
+                    statusChart.update();
+                }, 50);
             });
         }
-    </script>
-</body>
-
-</html>
+    }
+</script>
+{% endblock %}

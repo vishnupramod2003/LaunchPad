@@ -1,26 +1,35 @@
 {% extends 'pages/base_layout.html' %}
 {% block content %}
 <div class="container mx-auto p-6 max-w-2xl">
-    <h1 class="text-3xl font-bold text-gray-800 mb-2">Onboard Alumni</h1>
-    <p class="text-gray-600 mb-8">Upload an Excel file to automatically generate Alumni accounts and email them their passwords.</p>
+    <h1 class="text-3xl font-bold mb-2" style="color: var(--text-primary);">Onboard Alumni</h1>
+    <p class="mb-8" style="color: var(--text-secondary);">Upload an Excel file to automatically generate Alumni accounts
+        and email them their passwords.</p>
 
     {% if messages %}
-        {% for message in messages %}
-            <div class="p-4 mb-4 rounded shadow font-medium {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
-                {{ message }}
-            </div>
-        {% endfor %}
+    {% for message in messages %}
+    <div
+        class="p-4 mb-4 rounded shadow font-medium {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
     {% endif %}
 
-    <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-indigo-500">
-        <p class="text-sm text-gray-500 mb-4">
-            Required columns: <strong class="bg-gray-100 px-2 py-1 rounded">First Name</strong> | <strong class="bg-gray-100 px-2 py-1 rounded">Last Name</strong> | <strong class="bg-gray-100 px-2 py-1 rounded">Email</strong>
+    <div class="p-6 rounded-xl shadow-md border-t-4"
+        style="background-color: var(--bg-card); border-color: var(--accent-color);">
+        <p class="text-sm mb-4" style="color: var(--text-secondary);">
+            Required columns: <strong class="px-2 py-1 rounded" style="background-color: var(--bg-secondary);">First
+                Name</strong> | <strong class="px-2 py-1 rounded" style="background-color: var(--bg-secondary);">Last
+                Name</strong> | <strong class="px-2 py-1 rounded"
+                style="background-color: var(--bg-secondary);">Email</strong>
         </p>
-        
+
         <form method="POST" enctype="multipart/form-data" action="{% url 'upload-alumni' %}">
             {% csrf_token %}
-            <input type="file" name="excel_file" accept=".xlsx, .xls" required class="block w-full border border-gray-300 rounded p-2 mb-6">
-            <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3 rounded hover:bg-indigo-700 transition">
+            <input type="file" name="excel_file" accept=".xlsx, .xls" required
+                class="block w-full border rounded p-2 mb-6"
+                style="background-color: transparent; border-color: var(--border-color); color: var(--text-primary);">
+            <button type="submit" class="w-full font-bold py-3 rounded transition"
+                style="background-color: var(--accent-color); color: white;">
                 Upload & Create Accounts
             </button>
         </form>

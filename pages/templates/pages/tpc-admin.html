@@ -1,989 +1,483 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'pages/base_layout.html' %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TPC Admin - LaunchPad</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
-    integrity="sha512-Fo3rlrZj/k7ujTnHg4CGR2D7kSs0v4LLanw2qksYuRlEzO+tcaEPQogQ0KaoGN26/zrn20ImR1DfuLWnOo7aBA=="
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <style>
-    :root {
-      --bg-primary: #0b1324;
-      --bg-secondary: #1e293b;
-      --bg-card: #1e293b;
-      --text-primary: #d1d5db;
-      --text-secondary: #94a3b8;
-      --accent-color: #10b981;
-      --accent-hover: #059669;
-      --border-color: #334155;
-    }
+{% block title %}TPC Admin - LaunchPad{% endblock %}
 
-    .light-mode {
-      --bg-primary: #ffffff;
-      --bg-secondary: #f8fafc;
-      --bg-card: #ffffff;
-      --text-primary: #333333;
-      --text-secondary: #64748b;
-      --accent-color: #10b981;
-      --accent-hover: #059669;
-      --border-color: #d1d5db;
-    }
+{% block extra_css %}
+<style>
+  /* Hero Gradient */
+  .hero-gradient {
+    background: linear-gradient(135deg, #1e293b 0%, #0b1324 100%);
+    padding: 40px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    position: relative;
+    overflow: hidden;
+  }
 
-    body {
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-      background-color: var(--bg-primary);
-      color: var(--text-primary);
-      transition: background-color 0.3s, color 0.3s;
-      overflow-x: hidden;
-    }
+  .hero-gradient::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+    z-index: 0;
+  }
 
-    /* New layout structure */
-    .layout-container {
-      display: flex;
-      flex: 1;
-      margin-top: 80px;
-      /* Header height */
-      margin-bottom: 60px;
-      /* Footer height */
-      height: calc(100vh - 140px);
-      /* Subtract header and footer heights */
-    }
+  .hero-content {
+    position: relative;
+    z-index: 1;
+  }
 
-    .content {
-      flex: 1 0 auto;
-      display: flex;
-      height: 100%;
-    }
+  /* Stats Cards */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
 
-    footer {
-      flex-shrink: 0;
-      height: 60px;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 20;
-      transition: margin-left 0.3s;
-    }
+  .stat-card {
+    background: linear-gradient(135deg, var(--bg-card) 0%, rgba(30, 41, 59, 0.8) 100%);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s;
+  }
 
-    .chart-container {
-      position: relative;
-      height: 400px;
-      width: 100%;
-    }
+  .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+    border-color: var(--accent-color);
+  }
 
-    .hidden {
-      display: none;
-    }
+  .stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    background-color: rgba(99, 102, 241, 0.1);
+    color: var(--accent-color);
+  }
 
-    .card {
-      background-color: var(--bg-card);
-      border-color: var(--border-color);
-      color: var(--text-primary);
-      transition: transform 0.3s, box-shadow 0.3s;
-    }
+  .stat-value {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
 
-    .card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-    }
+  .stat-label {
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
 
-    select {
-      background-color: var(--bg-card);
-      color: var(--text-primary);
-      border-color: var(--border-color);
-    }
+  /* Dashboard Cards */
+  .dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
 
-    select:focus {
-      outline: none;
-      border-color: var(--accent-color);
-    }
+  .dashboard-card {
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s;
+  }
 
-    /* Sidebar styles - Fixed positioning */
-    .sidebar {
-      width: 250px;
-      background-color: var(--bg-secondary);
-      transition: all 0.3s;
-      overflow-y: auto;
-      height: 100%;
-      position: fixed;
-      left: 0;
-      top: 80px;
-      /* Header height */
-      bottom: 60px;
-      /* Footer height */
-      z-index: 10;
-      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
-    }
+  .dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+  }
 
-    .sidebar.collapsed {
-      width: 60px;
-    }
+  .dashboard-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
 
-    .sidebar-menu {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
+  .dashboard-card-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent-color);
+  }
 
-    .sidebar-menu li {
-      margin: 0;
-    }
+  .dashboard-card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(99, 102, 241, 0.1);
+    color: var(--accent-color);
+  }
 
-    .sidebar-menu a {
-      display: flex;
-      align-items: center;
-      padding: 12px 20px;
-      color: var(--text-primary);
-      text-decoration: none;
-      transition: all 0.3s;
-      border-left: 3px solid transparent;
-    }
+  /* Button Styles */
+  .btn-primary {
+    background-color: var(--accent-color);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
 
-    .sidebar-menu a:hover {
-      background-color: rgba(16, 185, 129, 0.1);
-      color: var(--accent-color);
-      border-left: 3px solid var(--accent-color);
-    }
+  .btn-primary:hover {
+    background-color: var(--accent-hover);
+    transform: translateY(-2px);
+  }
 
-    .sidebar-menu a.active {
-      background-color: rgba(16, 185, 129, 0.2);
-      color: var(--accent-color);
-      border-left: 3px solid var(--accent-color);
-    }
+  .btn-outline {
+    border: 1px solid var(--accent-color);
+    color: var(--accent-color);
+    padding: 10px 20px;
+    border-radius: 8px;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
 
-    .sidebar-menu i {
-      width: 20px;
-      margin-right: 10px;
-      text-align: center;
-    }
+  .btn-outline:hover {
+    background-color: var(--accent-color);
+    color: white;
+    transform: translateY(-2px);
+  }
 
-    .sidebar.collapsed .menu-text {
-      display: none;
-    }
+  /* Chart Controls */
+  .chart-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
 
-    /* Main content - Scrollable */
-    .main-content {
-      flex: 1;
-      padding: 20px;
-      overflow-y: auto;
-      margin-left: 250px;
-      /* Sidebar width */
-      transition: margin-left 0.3s;
-      height: 100%;
-    }
+  .chart-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
 
-    .main-content.sidebar-collapsed {
-      margin-left: 60px;
-      /* Collapsed sidebar width */
-    }
+  .chart-btn.active {
+    background-color: var(--accent-color);
+    color: white;
+    border-color: var(--accent-color);
+  }
 
-    .dashboard-header {
-      background-color: var(--bg-secondary);
-      border-bottom: 1px solid var(--border-color);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 20;
-      height: 80px;
-    }
+  .chart-btn:hover:not(.active) {
+    background-color: var(--border-color);
+  }
 
-    /* Flash Message Styles */
-    .flash-messages-container {
-      position: fixed;
-      top: 80px;
-      /* Below header */
-      left: 250px;
-      /* Sidebar width */
-      right: 0;
-      z-index: 25;
-      transition: left 0.3s;
-      padding: 20px;
-      pointer-events: none;
-      /* Allow clicks to pass through */
-    }
+  /* Light mode adjustments */
+  .light-mode .hero-gradient {
+    background: linear-gradient(135deg, var(--bg-card) 0%, #ffffff 100%);
+    color: var(--text-primary);
+  }
 
-    .flash-messages-container.sidebar-collapsed {
-      left: 60px;
-      /* Collapsed sidebar width */
-    }
+  .light-mode .hero-gradient .text-gray-300 {
+    color: var(--text-secondary);
+  }
 
-    .flash-message {
-      pointer-events: auto;
-      /* Re-enable pointer events for the message itself */
-      margin-bottom: 10px;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    }
+  .light-mode .hero-gradient .text-indigo-400 {
+    color: var(--accent-color);
+  }
 
-    /* Notification dropdown */
-    .notification-dropdown {
-      position: absolute;
-      top: 100%;
-      right: 0;
-      width: 320px;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-      z-index: 1000;
-      display: none;
-    }
+  .light-mode .stat-card {
+    background: linear-gradient(135deg, var(--bg-card) 0%, rgba(255, 255, 255, 0.8) 100%);
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
 
-    .notification-dropdown.active {
-      display: block;
-    }
+{% block sidebar %}
+{% include 'pages/tpc_sidebar.html' %}
+{% endblock %}
 
-    .notification-header {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border-color);
-      font-weight: 600;
-    }
+{% block top_bar %}
+<header class="dashboard-header flex justify-between items-center px-6 py-4">
+  <div class="flex items-center">
+    <h2 class="text-xl font-semibold" style="color: var(--accent-color);">TPC Admin Dashboard</h2>
+  </div>
 
-    .notification-item {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border-color);
-      transition: background-color 0.2s;
-    }
-
-    .notification-item:hover {
-      background-color: var(--border-color);
-    }
-
-    .notification-item:last-child {
-      border-bottom: none;
-    }
-
-    .notification-footer {
-      padding: 12px 16px;
-      text-align: center;
-      border-top: 1px solid var(--border-color);
-    }
-
-    /* Hero Gradient */
-    .hero-gradient {
-      background: linear-gradient(135deg, #1e293b 0%, #0b1324 100%);
-      padding: 40px;
-      border-radius: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-gradient::before {
-      content: "";
-      position: absolute;
-      top: -50%;
-      right: -50%;
-      width: 100%;
-      height: 200%;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
-      z-index: 0;
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 1;
-    }
-
-    /* Stats Cards */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 20px;
-      margin-bottom: 30px;
-    }
-
-    .stat-card {
-      background: linear-gradient(135deg, var(--bg-card) 0%, rgba(30, 41, 59, 0.8) 100%);
-      border-radius: 12px;
-      padding: 20px;
-      border: 1px solid var(--border-color);
-      transition: all 0.3s;
-    }
-
-    .stat-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
-      border-color: var(--accent-color);
-    }
-
-    .stat-icon {
-      width: 50px;
-      height: 50px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 15px;
-      background-color: rgba(16, 185, 129, 0.1);
-      color: var(--accent-color);
-    }
-
-    .stat-value {
-      font-size: 24px;
-      font-weight: bold;
-      margin-bottom: 5px;
-    }
-
-    .stat-label {
-      color: var(--text-secondary);
-      font-size: 14px;
-    }
-
-    /* Dashboard Cards */
-    .dashboard-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 20px;
-      margin-bottom: 30px;
-    }
-
-    .dashboard-card {
-      background: var(--bg-card);
-      border-radius: 12px;
-      padding: 20px;
-      border: 1px solid var(--border-color);
-      transition: all 0.3s;
-    }
-
-    .dashboard-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
-    }
-
-    .dashboard-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 15px;
-    }
-
-    .dashboard-card-title {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--accent-color);
-    }
-
-    .dashboard-card-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: rgba(16, 185, 129, 0.1);
-      color: var(--accent-color);
-    }
-
-    /* Button Styles */
-    .btn-primary {
-      background-color: var(--accent-color);
-      color: white;
-      padding: 10px 20px;
-      border-radius: 8px;
-      transition: all 0.3s;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
-      transform: translateY(-2px);
-    }
-
-    .btn-outline {
-      border: 1px solid var(--accent-color);
-      color: var(--accent-color);
-      padding: 10px 20px;
-      border-radius: 8px;
-      transition: all 0.3s;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-outline:hover {
-      background-color: var(--accent-color);
-      color: white;
-      transform: translateY(-2px);
-    }
-
-    /* Chart Controls */
-    .chart-controls {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-
-    .chart-btn {
-      padding: 8px 16px;
-      border-radius: 6px;
-      background-color: var(--bg-secondary);
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      transition: all 0.3s;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .chart-btn.active {
-      background-color: var(--accent-color);
-      color: white;
-      border-color: var(--accent-color);
-    }
-
-    .chart-btn:hover:not(.active) {
-      background-color: var(--border-color);
-    }
-
-    /* Light mode adjustments */
-    .light-mode .hero-gradient {
-      background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
-      color: #333333;
-    }
-
-    .light-mode .hero-gradient .text-gray-300 {
-      color: #64748b;
-    }
-
-    .light-mode .hero-gradient .text-emerald-400 {
-      color: #10b981;
-    }
-
-    .light-mode .stat-card {
-      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-    }
-  </style>
-</head>
-
-<body>
-  <!-- Header -->
-  <header class="dashboard-header flex justify-between items-center px-6 py-4">
-    <div class="flex items-center">
-      <button id="sidebarToggle" class="mr-4 text-gray-300 hover:text-emerald-400 transition">
-        <i class="fas fa-bars text-xl"></i>
+  <div class="flex items-center space-x-6">
+    <div class="relative">
+      <button id="notificationToggle" class="action-btn relative p-2 rounded-lg transition" style="border: none;">
+        <i class="fas fa-bell text-xl"></i>
+        <span
+          class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
       </button>
-      <h2 class="text-xl font-semibold text-emerald-400">TPC Admin Dashboard</h2>
-    </div>
-
-    <div class="flex items-center space-x-6">
-      <div class="relative">
-        <button id="notificationToggle" class="relative p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
-          <i class="fas fa-bell text-gray-300 text-xl"></i>
-          <span
-            class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
-        </button>
-
-        <!-- Notification Dropdown -->
-        <div class="notification-dropdown" id="notificationDropdown">
-          <div class="notification-header">
-            Notifications
+      <div class="notification-dropdown absolute right-0 mt-2 w-80 rounded-lg shadow-lg border hidden"
+        id="notificationDropdown"
+        style="z-index: 1000; background-color: var(--bg-card); border-color: var(--border-color);">
+        <div class="p-3 border-b font-semibold" style="border-color: var(--border-color);">Notifications</div>
+        <div class="p-3 border-b transition hover-lift" style="border-color: var(--border-color); cursor: pointer;">
+          <div class="font-medium">New application submitted</div>
+          <div class="text-sm" style="color: var(--text-secondary);">Student: John Doe - Position: Software Engineer
           </div>
-          <div class="notification-item">
-            <div class="font-medium">New application submitted</div>
-            <div class="text-sm text-gray-400">Student: John Doe - Position: Software Engineer</div>
-            <div class="text-xs text-gray-500 mt-1">2 hours ago</div>
-          </div>
-          <div class="notification-item">
-            <div class="font-medium">Company registration approved</div>
-            <div class="text-sm text-gray-400">TechCorp Inc. has been verified</div>
-            <div class="text-xs text-gray-500 mt-1">5 hours ago</div>
-          </div>
-          <div class="notification-item">
-            <div class="font-medium">Placement drive scheduled</div>
-            <div class="text-sm text-gray-400">Google campus drive on Dec 15</div>
-            <div class="text-xs text-gray-500 mt-1">1 day ago</div>
-          </div>
-          <div class="notification-footer">
-            <a href="#" class="text-emerald-400 hover:text-emerald-300 text-sm font-medium">View All Notifications</a>
-          </div>
+          <div class="text-xs mt-1" style="color: var(--text-secondary); opacity: 0.8;">2 hours ago</div>
+        </div>
+        <!-- More items -->
+        <div class="p-3 text-center">
+          <a href="#" class="text-sm" style="color: var(--accent-color);">View All Notifications</a>
         </div>
       </div>
+    </div>
 
-      <div class="relative">
-        <button id="themeToggle" class="p-2 rounded-lg bg-gray-700 hover:bg-emerald-500 transition">
-          <i class="fas fa-moon text-gray-300"></i>
+    <div class="relative">
+      <button id="themeToggle" class="action-btn p-2 rounded-lg transition" style="border: none;">
+        <i class="fas fa-moon"></i>
+      </button>
+    </div>
+
+    <div class="relative">
+      <form action="{% url 'logout' %}" method="POST" class="inline">
+        {% csrf_token %}
+        <button type="submit" class="action-btn p-2 block rounded-lg transition" title="Logout" style="border: none;">
+          <i class="fas fa-sign-out-alt"></i>
         </button>
-      </div>
+      </form>
+    </div>
+  </div>
+</header>
+{% endblock %}
 
-      <div class="relative">
-        <form action="{% url 'logout' %}" method="POST" class="inline">
-          {% csrf_token %}
-          <button type="submit" class="p-2 block rounded-lg bg-gray-700 hover:bg-red-500 transition" title="Logout">
-            <i class="fas fa-sign-out-alt text-gray-300"></i>
-          </button>
-        </form>
-      </div>
-  </header>
-
+{% block content %}
+<div class="p-4 md:p-6 lg:p-8 animate-fade-in dashboard-content w-full">
   <!-- Flash Messages Container -->
-  <div id="flash-messages-container" class="flash-messages-container">
+  <div id="flash-messages-container" class="mb-6 space-y-3">
     {% if messages %}
     {% for message in messages %}
-    <div class="flash-message p-4 mb-4 text-sm rounded-lg bg-emerald-100 text-emerald-800" role="alert">
-      {{ message }}
+    <div
+      class="p-4 rounded-xl flex justify-between items-center shadow-lg border {% if message.tags == 'success' %}bg-indigo-500/10 border-indigo-500/30 text-indigo-400{% elif message.tags == 'error' %}bg-red-500/10 border-red-500/30 text-red-400{% else %}bg-blue-500/10 border-blue-500/30 text-blue-400{% endif %}">
+      <div class="flex items-center">
+        <i
+          class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-times-circle{% else %}fa-info-circle{% endif %} mr-3 text-lg"></i>
+        <span class="font-medium">{{ message }}</span>
+      </div>
+      <button onclick="this.parentElement.style.display='none'" class="opacity-70 hover:opacity-100 transition"><i
+          class="fas fa-times"></i></button>
     </div>
     {% endfor %}
     {% endif %}
   </div>
 
-  <!-- Layout Container -->
-  <div class="layout-container">
-    <!-- Sidebar - Fixed -->
-    <aside id="sidebar" class="sidebar">
-      <ul class="sidebar-menu">
-        <li>
-          <a href="#" class="active">
-            <i class="fas fa-home"></i>
-            <span class="menu-text">Dashboard</span>
+  <section class="hero-gradient rounded-2xl p-6 mb-8">
+    <div class="hero-content flex flex-col md:flex-row items-center justify-between">
+      <div class="md:w-1/2">
+        <h2 class="text-4xl md:text-5xl font-bold mb-6 leading-tight" style="color: var(--text-primary);">
+          Welcome <span style="color: var(--accent-color);">TPC Admin</span>
+        </h2>
+        <p class="text-lg mb-8" style="color: var(--text-secondary);">
+          Empower your placement process with <span style="color: var(--accent-color);">LaunchPad</span> — manage
+          students, jobs,
+          labs, and drives with ease.
+        </p>
+        <div class="space-x-4">
+          <a href="#dashboard" class="btn-primary">
+            <i class="fas fa-rocket"></i> Get Started
           </a>
-        </li>
-        <li>
-          <a href="{% url 'placement-applications' %}">
-            <i class="fas fa-file-alt"></i>
-            <span class="menu-text">Applications</span>
+          <a href="#features" class="btn-outline">
+            <i class="fas fa-info-circle"></i> Learn More
           </a>
-        </li>
-        <li>
-          <a href="{% url 'job-listings' %}">
-            <i class="fas fa-briefcase"></i>
-            <span class="menu-text">Job Listings</span>
-          </a>
-        </li>
-        <li>
-          <a href="{% url 'manage-students' %}">
-            <i class="fas fa-users"></i>
-            <span class="menu-text">Student Data</span>
-          </a>
-        </li>
-        <li>
-          <a href="{% url 'lab-management' %}">
-            <i class="fas fa-flask"></i>
-            <span class="menu-text">Lab Management</span>
-          </a>
-        </li>
-        <li>
-          <a href="{% url 'poster_generation' %}">
-            <i class="fas fa-image"></i>
-            <span class="menu-text">Poster Generation</span>
-          </a>
-        </li>
-        <li>
-          <a href="{% url 'statistics' %}">
-            <i class="fas fa-chart-pie"></i>
-            <span class="menu-text">Statistics</span>
-          </a>
-        </li>
-        <li>
-          <a href="{% url 'manage-training' %}">
-            <i class="fas fa-chalkboard-teacher"></i>
-            <span class="menu-text">Manage Training</span>
-          </a>
-        </li>
-        <li>
-          <a href="{% url 'manage-announcements' %}">
-            <i class="fas fa-bullhorn"></i>
-            <span class="menu-text">Announcements</span>
-          </a>
-        </li>
-        <li>
-          <a href="{% url 'upload-statistics' %}">
-            <i class="fas fa-upload"></i>
-            <span class="menu-text">Upload Statistics</span>
-          </a>
-        </li>
-        <li>
-          <a href="#">
-            <i class="fas fa-cog"></i>
-            <span class="menu-text">Settings</span>
-          </a>
-        </li>
-      </ul>
-    </aside>
-
-    <!-- Main Content - Scrollable -->
-    <main class="main-content" id="mainContent">
-      <!-- Hero Section -->
-      <section class="hero-gradient">
-        <div class="hero-content flex flex-col md:flex-row items-center justify-between">
-          <div class="md:w-1/2">
-            <h2 class="text-4xl md:text-5xl font-bold mb-6 leading-tight">
-              Welcome <span class="text-emerald-400">TPC Admin</span>
-            </h2>
-            <p class="text-gray-300 text-lg mb-8">
-              Empower your placement process with <span class="text-emerald-400">LaunchPad</span> — manage students,
-              jobs, labs, and drives with ease.
-            </p>
-            <div class="space-x-4">
-              <a href="#dashboard" class="btn-primary">
-                <i class="fas fa-rocket"></i>
-                Get Started
-              </a>
-              <a href="#features" class="btn-outline">
-                <i class="fas fa-info-circle"></i>
-                Learn More
-              </a>
-            </div>
-          </div>
-          <div class="md:w-1/2 mt-8 md:mt-0 flex justify-center">
-            <div class="relative w-64 h-64">
-              <div class="absolute inset-0 bg-emerald-400 opacity-20 rounded-full blur-xl"></div>
-              <div
-                class="relative bg-emerald-500 bg-opacity-10 rounded-2xl p-6 border border-emerald-400 border-opacity-30 backdrop-blur-sm">
-                <div class="text-center">
-                  <i class="fas fa-rocket text-6xl text-emerald-400 mb-4"></i>
-                  <h3 class="text-xl font-bold text-white">LaunchPad</h3>
-                  <p class="text-emerald-200 mt-2">Admin Dashboard</p>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
-      </section>
+      </div>
+      <div class="md:w-1/2 mt-8 md:mt-0 flex justify-center">
+        <!-- Component removed as requested -->
+      </div>
+    </div>
+  </section>
 
-      <!-- Stats Section -->
-      <section class="mb-8">
-        <h2 class="text-2xl font-bold text-white mb-4">Quick Stats</h2>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-icon">
-              <i class="fas fa-file-alt text-xl"></i>
-            </div>
-            <div class="stat-value">{{ pending_applications }}</div>
-            <div class="stat-label">Pending Applications</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon">
-              <i class="fas fa-briefcase text-xl"></i>
-            </div>
-            <div class="stat-value">{{ active_jobs }}</div>
-            <div class="stat-label">Active Job Listings</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon">
-              <i class="fas fa-users text-xl"></i>
-            </div>
-            <div class="stat-value">{{ total_students }}</div>
-            <div class="stat-label">Registered Students</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon">
-              <i class="fas fa-calendar-check text-xl"></i>
-            </div>
-            <div class="stat-value">{{ upcoming_drives }}</div>
-            <div class="stat-label">Upcoming Drives</div>
-          </div>
+  <!-- Stats Section -->
+  <section class="mb-8">
+    <h2 class="text-2xl font-bold mb-4" style="color: var(--text-primary);">Quick Stats</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-file-alt text-xl"></i></div>
+        <div class="stat-value">{{ pending_applications }}</div>
+        <div class="stat-label">Pending Applications</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-briefcase text-xl"></i></div>
+        <div class="stat-value">{{ active_jobs }}</div>
+        <div class="stat-label">Active Job Listings</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-users text-xl"></i></div>
+        <div class="stat-value">{{ total_students }}</div>
+        <div class="stat-label">Registered Students</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-calendar-check text-xl"></i></div>
+        <div class="stat-value">{{ upcoming_drives }}</div>
+        <div class="stat-label">Upcoming Drives</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard Overview -->
+  <section class="mb-8">
+    <h2 class="text-3xl font-bold mb-6" id="dashboard" style="color: var(--text-primary);">Dashboard Overview</h2>
+    <div class="dashboard-cards">
+      <div class="dashboard-card">
+        <div class="dashboard-card-header">
+          <h3 class="dashboard-card-title">Applications</h3>
+          <div class="dashboard-card-icon"><i class="fas fa-file-alt"></i></div>
         </div>
-      </section>
-
-      <!-- Dashboard Content -->
-      <section class="py-4">
-        <h2 class="text-3xl font-bold text-white mb-6" id="dashboard">Dashboard Overview</h2>
-
-        <div class="dashboard-cards">
-          <div class="dashboard-card">
-            <div class="dashboard-card-header">
-              <h3 class="dashboard-card-title">Applications</h3>
-              <div class="dashboard-card-icon">
-                <i class="fas fa-file-alt"></i>
-              </div>
-            </div>
-            <p class="text-gray-400 mb-4">{{ pending_applications }} students awaiting review</p>
-            <a href="placement-applications.html" class="btn-primary">
-              <i class="fas fa-eye"></i>
-              Review Now
-            </a>
-          </div>
-
-          <div class="dashboard-card">
-            <div class="dashboard-card-header">
-              <h3 class="dashboard-card-title">Job Listings</h3>
-              <div class="dashboard-card-icon">
-                <i class="fas fa-briefcase"></i>
-              </div>
-            </div>
-            <p class="text-gray-400 mb-4">{{ active_jobs }} jobs posted by companies</p>
-            <a href="job-listings.html" class="btn-primary">
-              <i class="fas fa-list"></i>
-              View Jobs
-            </a>
-          </div>
-
-          <div class="dashboard-card">
-            <div class="dashboard-card-header">
-              <h3 class="dashboard-card-title">Student Data</h3>
-              <div class="dashboard-card-icon">
-                <i class="fas fa-users"></i>
-              </div>
-            </div>
-            <p class="text-gray-400 mb-4">View and edit student records</p>
-            <a href="manage-students.html" class="btn-primary">
-              <i class="fas fa-cog"></i>
-              Manage Now
-            </a>
-          </div>
-
-          <div class="dashboard-card">
-            <div class="dashboard-card-header">
-              <h3 class="dashboard-card-title">Lab Management</h3>
-              <div class="dashboard-card-icon">
-                <i class="fas fa-flask"></i>
-              </div>
-            </div>
-            <p class="text-gray-400 mb-4">Manage lab schedules and resources</p>
-            <a href="lab-management.html" class="btn-primary">
-              <i class="fas fa-tools"></i>
-              Manage Now
-            </a>
-          </div>
-
-          <div class="dashboard-card">
-            <div class="dashboard-card-header">
-              <h3 class="dashboard-card-title">Drive Management</h3>
-              <div class="dashboard-card-icon">
-                <i class="fas fa-calendar-alt"></i>
-              </div>
-            </div>
-            <p class="text-gray-400 mb-4">Organize and monitor placement drives</p>
-            <a href="drive-management.html" class="btn-primary">
-              <i class="fas fa-rocket"></i>
-              Manage Now
-            </a>
-          </div>
-
-          <div class="dashboard-card">
-            <div class="dashboard-card-header">
-              <h3 class="dashboard-card-title">Training Management</h3>
-              <div class="dashboard-card-icon">
-                <i class="fas fa-chalkboard-teacher"></i>
-              </div>
-            </div>
-            <p class="text-gray-400 mb-4">Schedule and track training sessions</p>
-            <a href="training-management.html" class="btn-primary">
-              <i class="fas fa-calendar-check"></i>
-              Manage Now
-            </a>
-          </div>
+        <p class="mb-4" style="color: var(--text-secondary);">{{ pending_applications }} students awaiting review</p>
+        <a href="{% url 'placement-applications' %}" class="btn-primary"><i class="fas fa-eye"></i> Review Now</a>
+      </div>
+      <div class="dashboard-card">
+        <div class="dashboard-card-header">
+          <h3 class="dashboard-card-title">Job Listings</h3>
+          <div class="dashboard-card-icon"><i class="fas fa-briefcase"></i></div>
         </div>
-
-        <!-- Chart Section -->
-        <div class="dashboard-card mt-8">
-          <div class="dashboard-card-header">
-            <h3 class="dashboard-card-title">Placement Statistics</h3>
-            <div class="dashboard-card-icon">
-              <i class="fas fa-chart-bar"></i>
-            </div>
-          </div>
-
-          <div class="chart-controls">
-            <select id="yearSelect"
-              class="px-4 py-2 rounded-lg border text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
-              {% for year in available_years %}
-              <option value="{{ year }}" {% if forloop.first %}selected{% endif %}>{{ year }}</option>
-              {% endfor %}
-            </select>
-            <button id="toggleGraph" class="chart-btn active">
-              <i class="fas fa-chart-bar"></i>
-              Bar Chart
-            </button>
-            <button id="togglePie" class="chart-btn">
-              <i class="fas fa-chart-pie"></i>
-              Pie Chart
-            </button>
-          </div>
-
-          <div class="chart-container">
-            <canvas id="placementChart"></canvas>
-          </div>
+        <p class="mb-4" style="color: var(--text-secondary);">{{ active_jobs }} jobs posted by companies</p>
+        <a href="{% url 'job-listings' %}" class="btn-primary"><i class="fas fa-list"></i> View Jobs</a>
+      </div>
+      <div class="dashboard-card">
+        <div class="dashboard-card-header">
+          <h3 class="dashboard-card-title">Student Data</h3>
+          <div class="dashboard-card-icon"><i class="fas fa-users"></i></div>
         </div>
-      </section>
-    </main>
-  </div>
+        <p class="mb-4" style="color: var(--text-secondary);">View and edit student records</p>
+        <a href="{% url 'manage-students' %}" class="btn-primary"><i class="fas fa-cog"></i> Manage Now</a>
+      </div>
+      <div class="dashboard-card">
+        <div class="dashboard-card-header">
+          <h3 class="dashboard-card-title">Lab Management</h3>
+          <div class="dashboard-card-icon"><i class="fas fa-flask"></i></div>
+        </div>
+        <p class="mb-4" style="color: var(--text-secondary);">Manage lab schedules and resources</p>
+        <a href="{% url 'lab-management' %}" class="btn-primary"><i class="fas fa-tools"></i> Manage Now</a>
+      </div>
+      <div class="dashboard-card">
+        <div class="dashboard-card-header">
+          <h3 class="dashboard-card-title">Drive Management</h3>
+          <div class="dashboard-card-icon"><i class="fas fa-calendar-alt"></i></div>
+        </div>
+        <p class="mb-4" style="color: var(--text-secondary);">Organize and monitor placement drives</p>
+        <a href="#" class="btn-primary"><i class="fas fa-rocket"></i> Manage Now</a>
+      </div>
+      <div class="dashboard-card">
+        <div class="dashboard-card-header">
+          <h3 class="dashboard-card-title">Training Management</h3>
+          <div class="dashboard-card-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+        </div>
+        <p class="mb-4" style="color: var(--text-secondary);">Schedule and track training sessions</p>
+        <a href="{% url 'manage-training' %}" class="btn-primary"><i class="fas fa-calendar-check"></i> Manage Now</a>
+      </div>
+    </div>
+  </section>
 
-  <footer class="py-4 bg-[#0b1324] text-center text-gray-300 text-sm" style="margin-left: 250px;">
-    © 2025 LaunchPad. All Rights Reserved.
-  </footer>
+  <!-- Placement Statistics -->
+  <section class="mb-8 p-6 glass-card rounded-2xl">
+    <div class="flex flex-wrap justify-between items-center mb-6">
+      <h3 class="text-2xl font-bold mb-4" style="color: var(--text-primary);"><i class="fas fa-chart-bar mr-2"
+          style="color: var(--accent-color);"></i> Placement
+        Statistics</h3>
+      <div class="chart-controls m-0">
+        <select id="yearSelect" class="p-2 rounded-lg border focus:outline-none"
+          style="background-color: var(--bg-card); color: var(--text-primary); border-color: var(--border-color);">
+          {% for year in available_years %}
+          <option value="{{ year }}" {% if forloop.first %}selected{% endif %}>{{ year }}</option>
+          {% endfor %}
+        </select>
+        <button id="toggleGraph" class="chart-btn active"><i class="fas fa-chart-bar"></i> Bar Chart</button>
+        <button id="togglePie" class="chart-btn"><i class="fas fa-chart-pie"></i> Pie Chart</button>
+      </div>
+    </div>
+    <div class="chart-container" style="height: 400px; width: 100%;">
+      <canvas id="placementChart"></canvas>
+    </div>
+  </section>
+</div>
 
-  {{ placement_data_json|json_script:"placement-data" }}
+{{ placement_data_json|json_script:"placement-data" }}
+{% endblock %}
 
-  <script>
-    let chartInstance = null;
-    let isLightMode = false;
-    let sidebarCollapsed = false;
+{% block extra_scripts %}
+<script>
+  let chartInstance = null;
+  const ctx = document.getElementById('placementChart').getContext('2d');
+  const yearSelect = document.getElementById('yearSelect');
+  const toggleGraph = document.getElementById('toggleGraph');
+  const togglePie = document.getElementById('togglePie');
 
-    const ctx = document.getElementById('placementChart').getContext('2d');
-    const yearSelect = document.getElementById('yearSelect');
-    const toggleGraph = document.getElementById('toggleGraph');
-    const togglePie = document.getElementById('togglePie');
-    const themeToggle = document.getElementById('themeToggle');
-    const sidebarToggle = document.getElementById('sidebarToggle');
-    const sidebar = document.getElementById('sidebar');
-    const mainContent = document.getElementById('mainContent');
-    const flashMessagesContainer = document.getElementById('flash-messages-container');
-    const notificationToggle = document.getElementById('notificationToggle');
-    const notificationDropdown = document.getElementById('notificationDropdown');
-    const footer = document.querySelector('footer');
-
-    // Load placement data from Django context (DB-driven)
-    const placementData = JSON.parse(document.getElementById('placement-data').textContent);
-
+  const placementDataRaw = document.getElementById('placement-data');
+  if (placementDataRaw) {
+    const placementData = JSON.parse(placementDataRaw.textContent);
     let currentChartType = 'bar';
 
     function updateChart() {
       if (chartInstance) chartInstance.destroy();
-
       const year = yearSelect.value;
       const yearData = placementData[year];
-
-      if (!yearData || !yearData.branches) {
-        // No data for this year
-        return;
-      }
-
+      if (!yearData || !yearData.branches) return;
       const data = yearData.branches;
       const labels = Object.keys(data);
       const values = Object.values(data);
-
-      // Multiple colors for each data point
-      const colors = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#6366f1', '#ec4899', '#14b8a6'];
+      const colors = ['#3b82f6', '#8b5cf6', '#6366f1', '#f59e0b', '#ef4444', '#6366f1', '#ec4899', '#14b8a6'];
       const backgroundColors = labels.map((_, index) => colors[index % colors.length]);
       const borderColors = currentChartType === 'bar' ? backgroundColors.map(color => color.replace('0.8', '1')) : 'transparent';
 
       chartInstance = new Chart(ctx, {
         type: currentChartType,
-        data: {
-          labels: labels,
-          datasets: [{
-            label: `Branch-wise Placements ${year}`,
-            data: values,
-            backgroundColor: backgroundColors,
-            borderColor: borderColors,
-            borderWidth: 2
-          }]
-        },
+        data: { labels, datasets: [{ label: `Branch-wise Placements ${year}`, data: values, backgroundColor: backgroundColors, borderColor: borderColors, borderWidth: 2 }] },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           scales: currentChartType === 'bar' ? {
-            y: {
-              beginAtZero: true,
-              grid: {
-                color: 'rgba(255, 255, 255, 0.1)'
-              },
-              ticks: {
-                color: getComputedStyle(document.body).getPropertyValue('--text-primary')
-              }
-            },
-            x: {
-              grid: {
-                color: 'rgba(255, 255, 255, 0.1)'
-              },
-              ticks: {
-                color: getComputedStyle(document.body).getPropertyValue('--text-primary')
-              }
-            }
+            y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#d1d5db' } },
+            x: { grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#d1d5db' } }
           } : {},
-          plugins: {
-            legend: {
-              labels: {
-                color: getComputedStyle(document.body).getPropertyValue('--text-primary'),
-                font: {
-                  size: 14
-                }
-              }
-            },
-            tooltip: {
-              backgroundColor: getComputedStyle(document.body).getPropertyValue('--bg-card'),
-              titleColor: getComputedStyle(document.body).getPropertyValue('--text-primary'),
-              bodyColor: getComputedStyle(document.body).getPropertyValue('--text-primary'),
-              borderColor: getComputedStyle(document.body).getPropertyValue('--border-color'),
-              borderWidth: 1
-            }
-          }
+          plugins: { legend: { labels: { color: '#d1d5db' } } }
         }
       });
-
-      // Toggle button active state
       toggleGraph.classList.toggle('active', currentChartType === 'bar');
       togglePie.classList.toggle('active', currentChartType === 'pie');
     }
 
-    // Auto-hide flash messages after 5 seconds
-    document.addEventListener('DOMContentLoaded', function () {
-      const flashMessages = document.querySelectorAll('.flash-message');
-      flashMessages.forEach(message => {
-        setTimeout(() => {
-          message.style.transition = 'opacity 0.5s ease';
-          message.style.opacity = '0';
-          setTimeout(() => { message.remove(); }, 500);
-        }, 5000);
-      });
-    });
+    if (yearSelect) yearSelect.addEventListener('change', updateChart);
+    if (toggleGraph) toggleGraph.addEventListener('click', () => { currentChartType = 'bar'; updateChart(); });
+    if (togglePie) togglePie.addEventListener('click', () => { currentChartType = 'pie'; updateChart(); });
 
-    yearSelect.addEventListener('change', updateChart);
-    toggleGraph.addEventListener('click', () => {
-      currentChartType = 'bar';
-      updateChart();
-    });
-    togglePie.addEventListener('click', () => {
-      currentChartType = 'pie';
-      updateChart();
-    });
+    // Handle theme matching for charts
+    const themeToggleBtn = document.getElementById('themeToggle');
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => { setTimeout(() => updateChart(), 50); });
+    }
 
-    // Theme toggle functionality
-    themeToggle.addEventListener('click', () => {
-      isLightMode = !isLightMode;
-      document.body.classList.toggle('light-mode', isLightMode);
-      if (isLightMode) {
-        themeToggle.innerHTML = '<i class="fas fa-sun text-gray-300"></i>';
-      } else {
-        themeToggle.innerHTML = '<i class="fas fa-moon text-gray-300"></i>';
-      }
-      updateChart(); // Refresh chart to match theme
-    });
+    updateChart();
+  }
 
-    // Sidebar toggle functionality
-    sidebarToggle.addEventListener('click', () => {
-      sidebarCollapsed = !sidebarCollapsed;
-      sidebar.classList.toggle('collapsed', sidebarCollapsed);
-      mainContent.classList.toggle('sidebar-collapsed', sidebarCollapsed);
-      flashMessagesContainer.classList.toggle('sidebar-collapsed', sidebarCollapsed);
-
-      // Adjust footer margin
-      if (sidebarCollapsed) {
-        footer.style.marginLeft = '60px';
-      } else {
-        footer.style.marginLeft = '250px';
-      }
-    });
-
-    // Notification toggle functionality
+  // Notification Toggle
+  const notificationToggle = document.getElementById('notificationToggle');
+  const notificationDropdown = document.getElementById('notificationDropdown');
+  if (notificationToggle && notificationDropdown) {
     notificationToggle.addEventListener('click', () => {
-      notificationDropdown.classList.toggle('active');
+      notificationDropdown.classList.toggle('hidden');
     });
-
-    // Close notification dropdown when clicking outside
     document.addEventListener('click', (e) => {
       if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
-        notificationDropdown.classList.remove('active');
+        notificationDropdown.classList.add('hidden');
       }
     });
-
-    // Initialize chart
-    updateChart();
-  </script>
-</body>
-
-</html>
+  }
+</script>
+{% endblock %}

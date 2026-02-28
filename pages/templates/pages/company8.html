@@ -264,18 +264,18 @@
               <div>
                 <label class="block text-sm text-gray-400 mb-1">Drive Name</label>
                 <input type="text" name="drive_name"
-                  class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent text-white"
+                  class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent"
                   placeholder="e.g., TechCorp Fall 2023">
               </div>
               <div>
                 <label class="block text-sm text-gray-400 mb-1">Drive Date</label>
                 <input type="date" name="drive_date"
-                  class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent text-white">
+                  class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent">
               </div>
               <div>
                 <label class="block text-sm text-gray-400 mb-1">Position</label>
                 <input type="text" name="position"
-                  class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent text-white"
+                  class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent"
                   placeholder="e.g., Software Engineer">
               </div>
             </div>
@@ -287,13 +287,12 @@
               <div>
                 <label class="block text-sm text-gray-400 mb-1">Eligibility Criteria (Minimum CGPA)</label>
                 <input type="number" name="minimum_cgpa" step="0.01"
-                  class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent text-white"
-                  placeholder="e.g., 7.5">
+                  class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent" placeholder="e.g., 7.5">
               </div>
               <div>
                 <label class="block text-sm text-gray-400 mb-1">Job Description</label>
                 <textarea name="job_description"
-                  class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent h-24 text-white"
+                  class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent h-24"
                   placeholder="Enter job description..."></textarea>
               </div>
             </div>
@@ -320,7 +319,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <div class="lg:col-span-2">
           <h4 class="font-medium mb-2">Search College</h4>
-          <input type="text" class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent mb-4 text-white"
+          <input type="text" class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent mb-4"
             placeholder="Search college name..." id="collegeSearch">
 
           <div class="flex space-x-2">
@@ -432,8 +431,7 @@
           <div class="space-y-3">
             <div class="mb-4">
               <label class="block text-sm text-gray-400 mb-1">Select Drive</label>
-              <select id="driveFilter"
-                class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent text-white">
+              <select id="driveFilter" class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent">
                 <option value="all">All Drives</option>
                 {% for drive in drives %}
                 <option value="{{ drive.drive_name }}">{{ drive.drive_name }}</option>
@@ -442,7 +440,7 @@
             </div>
             <div>
               <label class="block text-sm text-gray-400 mb-1">College</label>
-              <select class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent text-white">
+              <select class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent">
                 <option>All Colleges</option>
                 <option>IIT Delhi</option>
                 <option>IIT Bombay</option>
@@ -451,7 +449,7 @@
             </div>
             <div>
               <label class="block text-sm text-gray-400 mb-1">CGPA</label>
-              <select class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent text-white">
+              <select class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent">
                 <option>Any</option>
                 <option>Above 9.0</option>
                 <option>8.0 - 9.0</option>
@@ -460,7 +458,7 @@
             </div>
             <div>
               <label class="block text-sm text-gray-400 mb-1">Status</label>
-              <select class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent text-white">
+              <select class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent">
                 <option>All</option>
                 <option>New</option>
                 <option>Shortlisted</option>
@@ -480,8 +478,9 @@
               data-drive="{{ app.drive.drive_name }}">
               <div class="flex justify-between items-start">
                 <div>
-                  <h5 class="font-medium text-white">{{ app.student.user.first_name }} {{ app.student.user.last_name
-                    }}</h5>
+                  <h5 class="font-medium text-white">
+                    {{ app.student.user.first_name }} {{ app.student.user.last_name}}
+                  </h5>
                   <p class="text-sm text-gray-400">
                     {{ app.drive.drive_name }} • Roll No: {{ app.student.roll_no }} • CGPA: {{ app.student.cgpa }}
                   </p>
@@ -538,7 +537,7 @@
             <div class="relative z-[100] dropdown-container">
               <label class="block text-sm text-gray-400 mb-1">Select Associated Drive</label>
               <input type="hidden" name="drive_id" class="drive-id-input"> <input type="text"
-                class="drive-search-input w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent focus:border-emerald-500 focus:outline-none text-white"
+                class="drive-search-input w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent focus:outline-none"
                 placeholder="Type to search drives..." autocomplete="off" required>
 
               <div
@@ -560,21 +559,21 @@
             <div>
               <label class="block text-sm text-gray-400 mb-1">Candidate Email Address</label>
               <input type="email" name="student_email" required
-                class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent focus:border-emerald-500 focus:outline-none text-white"
+                class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent focus:outline-none"
                 placeholder="student@college.edu">
             </div>
 
             <div>
               <label class="block text-sm text-gray-400 mb-1">Position Title</label>
               <input type="text" name="position" required
-                class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent focus:border-emerald-500 focus:outline-none text-white"
+                class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent focus:outline-none"
                 placeholder="e.g., Software Engineer">
             </div>
 
             <div>
               <label class="block text-sm text-gray-400 mb-1">Salary Package (in LPA)</label>
               <input type="number" step="0.01" name="package" required
-                class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent focus:border-emerald-500 focus:outline-none text-white"
+                class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent focus:outline-none"
                 placeholder="e.g., 15.5">
             </div>
 
@@ -597,7 +596,7 @@
             <div class="relative z-[90] dropdown-container">
               <label class="block text-sm text-gray-400 mb-1">Select Associated Drive</label>
               <input type="hidden" name="drive_id" class="drive-id-input"> <input type="text"
-                class="drive-search-input w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent focus:border-emerald-500 focus:outline-none text-white"
+                class="drive-search-input w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent focus:outline-none"
                 placeholder="Type to search drives..." autocomplete="off" required>
 
               <div
@@ -618,7 +617,7 @@
 
             <div>
               <input type="file" name="excel_file" accept=".xlsx, .xls" required
-                class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-500/20 file:text-indigo-400 hover:file:bg-indigo-500/30 text-white">
+                class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-500/20 file:text-indigo-400 hover:file:bg-indigo-500/30 text-[var(--text-primary)]">
             </div>
 
             <button type="submit"
@@ -748,7 +747,7 @@
         </div>
 
         <div class="mt-4 flex space-x-2">
-          <input type="text" class="flex-1 p-2 rounded-lg border border-indigo-500/20 bg-transparent text-white"
+          <input type="text" class="flex-1 p-2 rounded-lg border border-indigo-500/20 bg-transparent"
             placeholder="Type your message...">
           <button class="px-4 py-2 rounded-lg bg-indigo-400 text-white hover:bg-indigo-500 transition">Send</button>
         </div>
@@ -820,6 +819,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
+{{ all_colleges_json|json_script:"colleges-data" }}
 <script>
   document.addEventListener('DOMContentLoaded', function () {
 

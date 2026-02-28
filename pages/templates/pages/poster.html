@@ -1,1029 +1,917 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TPC Poster Generator</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
-
-  <style>
-    :root {
-      --bg-primary: #0b1324;
-      --bg-secondary: #1e293b;
-      --accent: #10b981;
-      --text-primary: #d1d5db;
-      --text-secondary: #94a3b8;
-      --border: #334155;
-    }
-
-    .light-mode {
-      --bg-primary: #ffffff;
-      --bg-secondary: #f8fafc;
-      --accent: #10b981;
-      --text-primary: #333333;
-      --text-secondary: #64748b;
-      --border: #d1d5db;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg-primary);
-      color: var(--text-primary);
-      margin: 0;
-      height: 100vh;
-      display: flex;
-      overflow: hidden;
-    }
-
-    /* Sidebar */
-    .sidebar {
-      width: 320px;
-      background: var(--bg-secondary);
-      border-right: 1px solid var(--border);
-      /* Changed: Removed flex to allow natural scrolling flow */
-      display: block; 
-      height: 100vh; /* Takes full height */
-      padding: 20px;
-      overflow-y: auto; /* Enables scrolling */
-      flex-shrink: 0;
-      position: relative;
-    }
-
-    .sidebar-header {
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .sidebar-header h2 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .control-group {
-      margin-bottom: 20px;
-    }
-
-    .control-label {
-      display: block;
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-
-    input,
-    select,
-    textarea {
-      width: 100%;
-      background: var(--bg-primary);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      color: var(--text-primary);
-      font-size: 0.9rem;
-      transition: border-color 0.2s;
-    }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    /* Student List */
-    .student-list {
-      margin-top: 10px;
-      max-height: 300px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg-primary);
-    }
-
-    .student-item {
-      display: flex;
-      align-items: center;
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .student-item:last-child {
-      border-bottom: none;
-    }
-
-    .student-item:hover {
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .student-item input[type="checkbox"] {
-      width: auto;
-      margin-right: 12px;
-    }
-
-    .student-info {
-      flex: 1;
-    }
-
-    .student-name {
-      font-size: 0.9rem;
-      font-weight: 500;
-    }
-
-    .student-details {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-    }
-
-    /* Main Area */
-    .main-area {
-      flex: 1;
-      background: var(--bg-primary);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 40px;
-      position: relative;
-      overflow: hidden;
-      transition: background-color 0.3s;
-    }
-
-    .canvas-container {
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-      transition: transform 0.3s ease;
-      transform-origin: center;
-    }
-
-    .light-mode .canvas-container {
-      border: 4px solid #000000;
-    }
-
-    /* Poster Styles */
-    .poster {
-      width: 1080px;
-      height: 1350px;
-      background: white;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      color: #1e293b;
-    }
-
-    .poster.landscape {
-      width: 1920px;
-      height: 1080px;
-    }
-
-    .poster.square {
-      width: 1080px;
-      height: 1080px;
-    }
-
-    /* Poster Template 1: Modern Gradient */
-    .template-modern {
-      background: linear-gradient(135deg, var(--bg-color, #f8fafc) 0%, #ffffff 100%);
-    }
-
-    .template-modern .header {
-      padding: 60px;
-      text-align: center;
-      background: var(--accent-color, #0d9488);
-      color: white;
-      clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
-      margin-bottom: 40px;
-    }
-
-    .template-modern .poster-title {
-      font-size: 4rem;
-      font-weight: 800;
-      margin: 0;
-      line-height: 1.1;
-    }
-
-    .template-modern .poster-subtitle {
-      font-size: 2rem;
-      opacity: 0.9;
-      margin-top: 10px;
-      font-weight: 500;
-    }
-
-    .template-modern .grid-container {
-      padding: 0 60px 60px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 30px;
-      align-content: start;
-    }
-
-    .template-modern .student-card {
-      background: white;
-      border-radius: 20px;
-      padding: 25px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-      text-align: center;
-      border: 1px solid rgba(0, 0, 0, 0.05);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .template-modern .student-img {
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      object-fit: cover;
-      margin-bottom: 20px;
-      border: 4px solid var(--accent-color, #0d9488);
-      padding: 4px;
-      background: #f0f0f0;
-      display: block;
-    }
-
-    .template-modern .s-name {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 5px;
-    }
-
-    .template-modern .s-company {
-      font-size: 1.25rem;
-      color: var(--accent-color, #0d9488);
-      font-weight: 600;
-      margin-bottom: 5px;
-      margin-top: auto;
-    }
-
-
-
-    /* Super Dense for large counts */
-    .grid-container.dense .student-card {
-      min-height: 0;
-    }
-
-    /* Super-Dense Level 2: For extreme fitting */
-    .grid-container.super-dense .student-card {
-      padding: 5px;
-      min-height: 0;
-    }
-
-    .grid-container.super-dense .student-img {
-      width: 50px;
-      height: 50px;
-      margin-bottom: 5px;
-    }
-
-    .grid-container.super-dense .s-name {
-      font-size: 0.8rem;
-      margin-bottom: 2px;
-    }
-
-    .grid-container.super-dense .s-company {
-      font-size: 0.75rem;
-      margin-bottom: 4px;
-    }
-
-    .grid-container.super-dense .s-package {
-      font-size: 0.75rem;
-      padding: 2px 8px;
-    }
-
-    /* === Single Achiever Template === */
-    .poster.template-single {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 60px;
-      text-align: center;
-    }
-
-    .poster.template-single #poster-content {
-      justify-content: center;
-      align-items: center;
-    }
-
-    .poster.template-single .header {
-      margin-bottom: 40px;
-    }
-
-    .single-card {
-      background: white;
-      padding: 50px;
-      border-radius: 30px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 80%;
-      max-width: 700px;
-    }
-
-    .single-card img {
-      width: 300px;
-      height: 300px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 8px solid var(--accent-color);
-      margin-bottom: 30px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    }
-
-    .single-card .s-name {
-      font-size: 3.5rem;
-      font-weight: 800;
-      color: #1e293b;
-      margin-bottom: 10px;
-      line-height: 1.1;
-    }
-
-    .single-card .s-role {
-      font-size: 1.8rem;
-      color: #64748b;
-      margin-bottom: 5px;
-      font-weight: 500;
-    }
-
-    .single-card .s-company {
-      font-size: 2.5rem;
-      color: var(--accent-color);
-      font-weight: 700;
-      margin-bottom: 20px;
-    }
-
-    .single-card .s-package {
-      background: var(--accent-color);
-      color: white;
-      padding: 15px 40px;
-      border-radius: 60px;
-      font-size: 2rem;
-      font-weight: 700;
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-    }
-
-    .congrats-text {
-      font-family: 'Outfit', sans-serif;
-      font-size: 5rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      color: var(--accent-color);
-      margin-bottom: 20px;
-      line-height: 1;
-      opacity: 0.15;
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) rotate(-10deg);
-      white-space: nowrap;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Dense Layout Overrides */
-    .grid-container.dense .student-card {
-      padding: 15px;
-    }
-
-    .grid-container.dense .student-img {
-      width: 80px;
-      height: 80px;
-      margin-bottom: 10px;
-    }
-
-    .grid-container.dense .s-name {
-      font-size: 1.1rem;
-    }
-
-    .grid-container.dense .s-company {
-      font-size: 0.9rem;
-    }
-
-    .grid-container.dense .s-package {
-      font-size: 0.8rem;
-      padding: 4px 10px;
-    }
-
-    /* Preview Controls (Zoom) */
-    .preview-controls {
-      position: absolute;
-      bottom: 20px;
-      right: 20px;
-      display: flex;
-      gap: 10px;
-      background: rgba(0, 0, 0, 0.7);
-      padding: 8px;
-      border-radius: 8px;
-      z-index: 10;
-    }
-
-    .zoom-btn {
-      color: white;
-      background: none;
-      border: none;
-      width: 32px;
-      height: 32px;
-      cursor: pointer;
-      font-size: 1.2rem;
-    }
-
-    .zoom-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 4px;
-    }
-
-    .btn-primary {
-      width: 100%;
-      padding: 12px;
-      background: var(--accent);
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      /* Changed: Removed margin-top: auto, added fixed spacing */
-      margin-top: 20px; 
-      margin-bottom: 20px; /* Extra space at bottom */
-    }
-
-    .btn-primary:hover {
-      background: #0f766e;
-    }
-  </style>
-</head>
-
-<body>
-
-  <!-- Left Sidebar Controls -->
-  <aside class="sidebar">
-    <div class="sidebar-header">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2><i class="fas fa-palette"></i> Poster Studio</h2>
+{% extends 'pages/base_layout.html' %}
+
+{% block title %}TPC Poster Generator - LaunchPad{% endblock %}
+
+{% block extra_scripts_top %}
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Poster Studio Specific Styles */
+  /* .poster-sidebar: No fixed width here, tailwind lg:w-80 handles it */
+
+  .poster-sidebar .control-group {
+    margin-bottom: 20px;
+  }
+
+  .poster-sidebar .control-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .poster-sidebar input[type="text"],
+  .poster-sidebar input[type="number"],
+  .poster-sidebar select,
+  .poster-sidebar textarea {
+    width: 100%;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+  }
+
+  .poster-sidebar input:focus,
+  .poster-sidebar select:focus,
+  .poster-sidebar textarea:focus {
+    outline: none;
+    border-color: var(--accent-color);
+  }
+
+  /* Student List */
+  .student-list {
+    margin-top: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-primary);
+  }
+
+  .student-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .student-item:last-child {
+    border-bottom: none;
+  }
+
+  .student-item:hover {
+    background: var(--bg-secondary);
+  }
+
+  .student-item input[type="checkbox"] {
+    width: auto;
+    margin-right: 12px;
+  }
+
+  .student-info {
+    flex: 1;
+  }
+
+  .student-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .student-details {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  /* Main Area */
+  .canvas-container {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s ease;
+    transform-origin: center;
+  }
+
+  /* Poster Styles */
+  .poster {
+    width: 1080px;
+    height: 1350px;
+    background: white;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: #1e293b;
+  }
+
+  .poster.landscape {
+    width: 1920px;
+    height: 1080px;
+  }
+
+  .poster.square {
+    width: 1080px;
+    height: 1080px;
+  }
+
+  /* Poster Template 1: Modern Gradient */
+  .template-modern {
+    background: linear-gradient(135deg, var(--poster-bg-color, #f8fafc) 0%, #ffffff 100%);
+  }
+
+  .template-modern .header {
+    padding: 60px;
+    text-align: center;
+    background: var(--poster-accent-color, #0d9488);
+    color: white;
+    clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+    margin-bottom: 40px;
+  }
+
+  .template-modern .poster-title {
+    font-size: 4rem;
+    font-weight: 800;
+    margin: 0;
+    line-height: 1.1;
+  }
+
+  .template-modern .poster-subtitle {
+    font-size: 2rem;
+    opacity: 0.9;
+    margin-top: 10px;
+    font-weight: 500;
+  }
+
+  .template-modern .grid-container {
+    padding: 0 60px 60px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    align-content: start;
+  }
+
+  .template-modern .student-card {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .template-modern .student-img {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 20px;
+    border: 4px solid var(--poster-accent-color, #0d9488);
+    padding: 4px;
+    background: #f0f0f0;
+    display: block;
+  }
+
+  .template-modern .s-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 5px;
+  }
+
+  .template-modern .s-company {
+    font-size: 1.25rem;
+    color: var(--poster-accent-color, #0d9488);
+    font-weight: 600;
+    margin-bottom: 5px;
+    margin-top: auto;
+  }
+
+  /* Super Dense for large counts */
+  .grid-container.dense .student-card {
+    min-height: 0;
+  }
+
+  /* Super-Dense Level 2: For extreme fitting */
+  .grid-container.super-dense .student-card {
+    padding: 5px;
+    min-height: 0;
+  }
+
+  .grid-container.super-dense .student-img {
+    width: 50px;
+    height: 50px;
+    margin-bottom: 5px;
+  }
+
+  .grid-container.super-dense .s-name {
+    font-size: 0.8rem;
+    margin-bottom: 2px;
+  }
+
+  .grid-container.super-dense .s-company {
+    font-size: 0.75rem;
+    margin-bottom: 4px;
+  }
+
+  .grid-container.super-dense .s-package {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+  }
+
+  /* === Single Achiever Template === */
+  .poster.template-single {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    text-align: center;
+  }
+
+  .poster.template-single #poster-content {
+    justify-content: center;
+    align-items: center;
+  }
+
+  .poster.template-single .header {
+    margin-bottom: 40px;
+  }
+
+  .single-card {
+    background: white;
+    padding: 50px;
+    border-radius: 30px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 80%;
+    max-width: 700px;
+  }
+
+  .single-card img {
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 8px solid var(--poster-accent-color);
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  }
+
+  .single-card .s-name {
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 10px;
+    line-height: 1.1;
+  }
+
+  .single-card .s-role {
+    font-size: 1.8rem;
+    color: #64748b;
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+
+  .single-card .s-company {
+    font-size: 2.5rem;
+    color: var(--poster-accent-color);
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  .single-card .s-package {
+    background: var(--poster-accent-color);
+    color: white;
+    padding: 15px 40px;
+    border-radius: 60px;
+    font-size: 2rem;
+    font-weight: 700;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .congrats-text {
+    font-family: 'Outfit', sans-serif;
+    font-size: 5rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--poster-accent-color);
+    margin-bottom: 20px;
+    line-height: 1;
+    opacity: 0.15;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-10deg);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Dense Layout Overrides */
+  .grid-container.dense .student-card {
+    padding: 15px;
+  }
+
+  .grid-container.dense .student-img {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 10px;
+  }
+
+  .grid-container.dense .s-name {
+    font-size: 1.1rem;
+  }
+
+  .grid-container.dense .s-company {
+    font-size: 0.9rem;
+  }
+
+  .grid-container.dense .s-package {
+    font-size: 0.8rem;
+    padding: 4px 10px;
+  }
+
+  /* Preview Controls (Zoom) */
+  .preview-controls {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 8px;
+    border-radius: 8px;
+    z-index: 10;
+  }
+
+  .zoom-btn {
+    color: white;
+    background: none;
+    border: none;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 1.2rem;
+  }
+
+  .zoom-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+  }
+
+  .btn-poster-primary {
+    width: 100%;
+    padding: 12px;
+    background: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: background-color 0.2s;
+  }
+
+  .btn-poster-primary:hover {
+    background-color: var(--accent-hover);
+  }
+</style>
+{% endblock %}
+
+{% block sidebar %}
+{% include 'pages/tpc_sidebar.html' %}
+{% endblock %}
+
+{% block header_title %}Poster Studio{% endblock %}
+
+{% block content %}
+<div class="p-4 md:p-6 lg:p-8 animate-fade-in dashboard-content w-full h-[calc(100vh-80px)] overflow-hidden">
+
+  <div class="flex flex-col lg:flex-row gap-6 h-full w-full">
+    <!-- Controls Sidebar -->
+    <aside class="poster-sidebar w-full lg:w-80 border rounded-xl p-4 overflow-y-auto flex-shrink-0 flex flex-col"
+      style="background-color: var(--bg-card); border-color: var(--border-color);">
+
+      <div class="control-group">
+        <label class="control-label">Poster Mode</label>
+        <div class="flex gap-2 text-sm" style="color: var(--text-primary);">
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="radio" name="posterMode" value="group" checked onchange="changeMode()"> Group
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer ml-4">
+            <input type="radio" name="posterMode" value="single" onchange="changeMode()"> Single Achiever
+          </label>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">Header Details</label>
+        <input type="text" id="collegeName" value="Institute of Technology" placeholder="College Name" class="mb-2">
+        <input type="text" id="posterTitle" value="Placement Highlights 2025" placeholder="Title">
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">Styling</label>
+        <div class="flex gap-2 mb-2">
+          <input type="color" id="accentColor" value="#0d9488" style="height:40px; padding:2px;" title="Accent Color">
+          <input type="color" id="bgColor" value="#f8fafc" style="height:40px; padding:2px;" title="Background Color">
+        </div>
+        <select id="aspectRatio">
+          <option value="portrait">Portrait (1080x1350)</option>
+          <option value="landscape">Landscape (1920x1080)</option>
+          <option value="square">Square (1080x1080)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">Filters</label>
+        <div class="flex gap-2 mb-2">
+          <select id="branchFilter" onchange="filterStudents()">
+            <option value="all">All Branches</option>
+            <option value="CSE">CSE</option>
+            <option value="ECE">ECE</option>
+            <option value="ME">ME</option>
+            <option value="IT">IT</option>
+            <option value="CE">CE</option>
+          </select>
+          <select id="yearFilter" onchange="filterStudents()">
+            <option value="all">All Years</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="text-xs text-secondary flex justify-between" style="color:var(--text-secondary);">Min Package:
+            <span id="lpaVal">0</span> LPA</label>
+          <input type="range" id="minLpa" min="0" max="50" value="0" step="0.5" oninput="filterStudents()"
+            class="w-full">
+        </div>
         <div>
-
-          <button id="themeToggle" style="background:none; border:none; color:var(--text-secondary); cursor:pointer;">
-            <i class="fas fa-moon"></i>
-          </button>
+          <button type="button" onclick="selectAllVisible()"
+            class="text-xs underline cursor-pointer bg-transparent border-0 p-0 text-left w-auto inline mr-4"
+            style="color: var(--accent-color);">Select
+            All Visible</button>
+          <button type="button" onclick="deselectAll()"
+            class="text-xs underline cursor-pointer bg-transparent border-0 p-0 text-left w-auto inline"
+            style="color: #ef4444;">Deselect
+            All</button>
         </div>
       </div>
-      <a href="{% url 'tpc-admin' %}" style="font-size:0.8rem; color: var(--text-secondary); text-decoration:none;"><i
-          class="fas fa-arrow-left"></i> Back to Dashboard</a>
-    </div>
 
-    <div class="control-group">
-      <label class="control-label">Poster Mode</label>
-      <div class="flex gap-2">
-        <label class="radio-label">
-          <input type="radio" name="posterMode" value="group" checked onchange="changeMode()"> Group
-        </label>
-        <label class="radio-label">
-          <input type="radio" name="posterMode" value="single" onchange="changeMode()"> Single Achiever
-        </label>
-      </div>
-    </div>
-
-    <div class="control-group">
-      <label class="control-label">Header Details</label>
-      <input type="text" id="collegeName" value="Institute of Technology" placeholder="College Name" class="mb-2">
-      <input type="text" id="posterTitle" value="Placement Highlights 2025" placeholder="Title">
-    </div>
-
-    <div class="control-group">
-      <label class="control-label">Styling</label>
-      <div class="flex gap-2 mb-2">
-        <input type="color" id="accentColor" value="#0d9488" style="height:40px; padding:2px;">
-        <input type="color" id="bgColor" value="#f8fafc" style="height:40px; padding:2px;">
-      </div>
-      <select id="aspectRatio">
-        <option value="portrait">Portrait (1080x1350)</option>
-        <option value="landscape">Landscape (1920x1080)</option>
-        <option value="square">Square (1080x1080)</option>
-      </select>
-    </div>
-
-    <div class="control-group">
-      <label class="control-label">Filters</label>
-      <div class="flex gap-2 mb-2">
-        <select id="branchFilter" onchange="filterStudents()">
-          <option value="all">All Branches</option>
-          <option value="CSE">CSE</option>
-          <option value="ECE">ECE</option>
-          <option value="ME">ME</option>
-          <option value="IT">IT</option>
-          <option value="CE">CE</option>
-        </select>
-        <select id="yearFilter" onchange="filterStudents()">
-          <option value="all">All Years</option>
-          <option value="2024">2024</option>
-          <option value="2025">2025</option>
-        </select>
-      </div>
-      <div class="mb-2">
-        <label class="text-xs text-secondary flex justify-between">Min Package: <span id="lpaVal">0</span> LPA</label>
-        <input type="range" id="minLpa" min="0" max="50" value="0" step="0.5" oninput="filterStudents()">
-      </div>
-      <button onclick="selectAllVisible()"
-        class="text-xs text-accent underline mb-2 cursor-pointer bg-transparent border-0 p-0 text-left w-auto inline">Select
-        All Visible</button>
-      <button onclick="deselectAll()"
-        class="text-xs text-red-400 underline mb-2 ml-4 cursor-pointer bg-transparent border-0 p-0 text-left w-auto inline">Deselect
-        All</button>
-    </div>
-
-    <div class="control-group" style="flex:1; display:flex; flex-direction:column; min-height:0;">
-      <label class="control-label">Student Selection (<span id="countDisplay">{{ placements|length }}</span>)</label>
-      <div class="student-list" id="studentListContainer">
-        {% for p in placements %}
-        <label class="student-item" data-branch="{{ p.branch }}" data-year="{{ p.year }}"
-          data-package="{{ p.package }}">
-          <input type="checkbox" name="studentSelect" value="{{ p.id }}" data-name="{{ p.name }}"
-            data-company="{{ p.company }}" data-package="{{ p.package }}" data-image="{{ p.image }}">
-          <div class="student-info">
-            <div class="student-name">{{ p.name }}</div>
-            <div class="student-details">{{ p.company }} • {{ p.package }} LPA • {{ p.branch }}</div>
+      <div class="control-group flex-1 flex flex-col min-h-[200px]">
+        <label class="control-label">Student Selection (<span id="countDisplay">{{ placements|length }}</span>)</label>
+        <div class="student-list flex-1 min-h-0" id="studentListContainer">
+          {% for p in placements %}
+          <label class="student-item" data-branch="{{ p.branch }}" data-year="{{ p.year }}"
+            data-package="{{ p.package }}">
+            <input type="checkbox" name="studentSelect" value="{{ p.id }}" data-name="{{ p.name }}"
+              data-company="{{ p.company }}" data-package="{{ p.package }}" data-image="{{ p.image }}">
+            <div class="student-info">
+              <div class="student-name">{{ p.name }}</div>
+              <div class="student-details">{{ p.company }} • {{ p.package }} LPA • {{ p.branch }}</div>
+            </div>
+          </label>
+          {% empty %}
+          <div style="padding:15px; text-align:center; color: var(--text-secondary); font-size:0.9rem;">
+            No placement records found.
           </div>
-        </label>
-        {% empty %}
-        <div style="padding:15px; text-align:center; color: var(--text-secondary); font-size:0.9rem;">
-          No placement records found.
+          {% endfor %}
         </div>
-        {% endfor %}
       </div>
-    </div>
 
-    <button onclick="downloadPoster()" class="btn-primary">
-      <i class="fas fa-download"></i> Download Poster
-    </button>
-  </aside>
+      <button onclick="downloadPoster()" class="btn-poster-primary mt-auto">
+        <i class="fas fa-download"></i> Download Poster
+      </button>
 
-  <!-- Main Canvas Area -->
-  <main class="main-area">
-    <div class="canvas-container" id="canvasContainer">
-      <div id="poster" class="poster template-modern">
-        <div id="poster-content" style="width: 100%; height: 100%; display: flex; flex-direction: column;">
-          <div class="header" style="flex-shrink: 0;">
-            <h1 class="poster-title" id="pTitle">Placement Highlights 2025</h1>
-            <div class="poster-subtitle" id="pCollege">Institute of Technology</div>
-          </div>
-          <div class="grid-container" id="pGrid" style="flex: 1; min-height: 0; align-content: flex-start;">
-            <!-- Student Cards will be injected here -->
+    </aside>
+
+    <!-- Main Canvas Area -->
+    <main class="main-area flex-1 rounded-xl border flex items-center justify-center p-8 relative overflow-hidden"
+      id="mainArea" style="background-color: var(--bg-primary); border-color: var(--border-color);">
+      <div class="canvas-container" id="canvasContainer">
+        <div id="poster" class="poster template-modern">
+          <div id="poster-content" style="width: 100%; height: 100%; display: flex; flex-direction: column;">
+            <div class="header" style="flex-shrink: 0;">
+              <h1 class="poster-title" id="pTitle">Placement Highlights 2025</h1>
+              <div class="poster-subtitle" id="pCollege">Institute of Technology</div>
+            </div>
+            <div class="grid-container" id="pGrid" style="flex: 1; min-height: 0; align-content: flex-start;">
+              <!-- Student Cards will be injected here -->
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="preview-controls">
-      <button class="zoom-btn" onclick="adjustZoom(-0.1)"><i class="fas fa-minus"></i></button>
-      <button class="zoom-btn" onclick="resetZoom()"><i class="fas fa-compress"></i></button>
-      <button class="zoom-btn" onclick="adjustZoom(0.1)"><i class="fas fa-plus"></i></button>
-    </div>
-  </main>
-
-
-
-  <script>
-    // State
-    let currentZoom = 0.45;
-    const canvasContainer = document.getElementById('canvasContainer');
-    const poster = document.getElementById('poster');
-    const pGrid = document.getElementById('pGrid');
-    const posterContent = document.getElementById('poster-content');
-
-    // Inputs
-    const titleInput = document.getElementById('posterTitle');
-    const collegeInput = document.getElementById('collegeName');
-    const accentPicker = document.getElementById('accentColor');
-    const bgPicker = document.getElementById('bgColor');
-    const ratioSelect = document.getElementById('aspectRatio');
-
-    // Filters
-    const branchFilter = document.getElementById('branchFilter');
-    const yearFilter = document.getElementById('yearFilter');
-    const minLpa = document.getElementById('minLpa');
-    const lpaVal = document.getElementById('lpaVal');
-    const studentList = document.getElementById('studentListContainer');
-    const countDisplay = document.getElementById('countDisplay');
-
-    // Initialization
-    function init() {
-      render();
-      addListeners();
-      resetZoom();
-    }
-
-    function addListeners() {
-      titleInput.addEventListener('input', render);
-      collegeInput.addEventListener('input', render);
-      accentPicker.addEventListener('input', render);
-      bgPicker.addEventListener('input', render);
-      ratioSelect.addEventListener('change', render);
-
-      // Delegation for checkboxes
-      studentList.addEventListener('change', (e) => {
-        if (e.target.name === 'studentSelect') {
-          handleSelection(e.target);
-          render();
-        }
-      });
-    }
-
-    function changeMode() {
-      // clear selection when switching modes to avoid confusion?
-      // Or keep it. Let's keep it but enforce single if switching to single.
-      const mode = document.querySelector('input[name="posterMode"]:checked').value;
-      if (mode === 'single') {
-        // If multiple selected, keep only the first one
-        const checked = document.querySelectorAll('input[name="studentSelect"]:checked');
-        if (checked.length > 1) {
-          for (let i = 1; i < checked.length; i++) checked[i].checked = false;
-        }
-      }
-      render();
-    }
-
-    function handleSelection(target) {
-      const mode = document.querySelector('input[name="posterMode"]:checked').value;
-      if (mode === 'single' && target.checked) {
-        // Uncheck all others
-        const all = document.querySelectorAll('input[name="studentSelect"]');
-        all.forEach(cb => {
-          if (cb !== target) cb.checked = false;
-        });
-      }
-    }
-
-    function filterStudents() {
-      const branch = branchFilter.value;
-      const year = yearFilter.value;
-      const lpa = parseFloat(minLpa.value);
-      lpaVal.innerText = lpa;
-
-      const items = studentList.querySelectorAll('.student-item');
-      let visibleCount = 0;
-
-      items.forEach(item => {
-        const iBranch = item.dataset.branch;
-        const iYear = item.dataset.year;
-        const iPackage = parseFloat(item.dataset.package);
-
-        let show = true;
-        if (branch !== 'all' && iBranch !== branch) show = false;
-        if (year !== 'all' && iYear !== year) show = false;
-        if (iPackage < lpa) show = false;
-
-        item.style.display = show ? 'flex' : 'none';
-        if (show) visibleCount++;
-      });
-
-      countDisplay.innerText = visibleCount;
-    }
-
-    function selectAllVisible() {
-      const mode = document.querySelector('input[name="posterMode"]:checked').value;
-      if (mode === 'single') return; // Disable bulk select for single mode
-
-      const items = studentList.querySelectorAll('.student-item');
-      items.forEach(item => {
-        if (item.style.display !== 'none') {
-          item.querySelector('input').checked = true;
-        }
-      });
-      render();
-    }
-
-    function deselectAll() {
-      const items = studentList.querySelectorAll('.student-item');
-      items.forEach(item => item.querySelector('input').checked = false);
-      render();
-    }
-
-    function checkOverflow() {
-      // Return true if overflow logic detected
-      const posterHeight = poster.clientHeight;
-      const headerHeight = poster.querySelector('.header').offsetHeight;
-      const availableHeight = posterHeight - headerHeight;
-      const contentHeight = pGrid.scrollHeight;
-      return contentHeight > availableHeight;
-    }
-
-    function getCardHTML(data) {
-      // Improved image handling with onerror fallback
-      const fallbackImg = `https://ui-avatars.com/api/?name=${encodeURIComponent(data.name)}&background=0d9488&color=fff&size=200`;
-
-      return `
-        <img src="${data.image}" 
-             onerror="this.onerror=null; this.src='${fallbackImg}';" 
-             class="student-img" 
-             crossorigin="anonymous"
-             alt="${data.name}">
-        <div class="s-name">${data.name}</div>
-        <div class="s-company">${data.company}</div>
-        <div class="s-package">${data.package} LPA</div>
-      `;
-    }
-
-    function drawGroup(cols, selectedStudents, densityLevel) {
-      // Density Level: 0 = Normal, 1 = Dense, 2 = Super Dense
-
-      // Clear previous styles
-      pGrid.innerHTML = '';
-      pGrid.style.transform = 'none';
-      pGrid.style.width = '100%';
-
-      const count = selectedStudents.length;
-      const isLandscape = ratioSelect.value === 'landscape';
-      const isSquare = ratioSelect.value === 'square';
-
-      // Flexbox setup for centered alignment
-      pGrid.style.display = 'flex';
-      pGrid.style.flexWrap = 'wrap';
-      pGrid.style.justifyContent = 'center';
-      pGrid.style.alignContent = 'start';
-      pGrid.style.alignItems = 'stretch';
-
-      // Gap and Padding Logic - Reduced defaults to fill width
-      let gap = 20; // Reduced from 30
-      let padding = '0 30px 30px'; // Reduced from 60
-
-      // Tighten up for larger counts OR landscape/square
-      if (count > 20 || ((isLandscape || isSquare) && count > 12) || densityLevel > 0) {
-        gap = 15;
-        padding = '0 20px 20px';
-      }
-      if (count > 30 || densityLevel > 1) {
-        gap = 10;
-        padding = '0 15px 15px';
-      }
-
-      pGrid.style.gap = `${gap}px`;
-      pGrid.style.padding = padding;
-
-      // Apply Classes based on densityLevel
-      let classes = 'grid-container';
-      if (densityLevel === 1) classes += ' dense';
-      if (densityLevel === 2) classes += ' super-dense';
-
-      // Auto-trigger dense if count is naturally high
-      const denseTrigger = (isLandscape || isSquare) ? 12 : 16;
-      if (densityLevel === 0 && count > denseTrigger) classes += ' dense';
-
-      pGrid.className = classes;
-
-      // Calculate Card Width for Flexbox to mimic Grid columns
-      // width = (100% - totalGap) / cols
-      // totalGap = (cols - 1) * gap. 
-      // Actually flex-gap handles the gap, so we need to account for it in basis.
-      // calc((100% - (cols - 1) * gap) / cols) is precise.
-      const cardBasis = `calc((100% - ${(cols - 1) * gap}px) / ${cols})`;
-
-      // Create cards in order (already sorted by package in backend)
-      selectedStudents.forEach(cb => {
-        const data = cb.dataset;
-        const card = document.createElement('div');
-        card.className = 'student-card';
-
-        // Apply calculated width
-        card.style.flex = `0 0 ${cardBasis}`;
-        card.style.maxWidth = cardBasis; // Ensure it doesn't grow
-
-        card.innerHTML = getCardHTML(data);
-        pGrid.appendChild(card);
-      });
-    }
-
-    function render() {
-      const mode = document.querySelector('input[name="posterMode"]:checked').value;
-
-      // Update Text/Colors
-      document.getElementById('pTitle').innerText = titleInput.value;
-      document.getElementById('pCollege').innerText = collegeInput.value;
-      poster.style.setProperty('--accent-color', accentPicker.value);
-      poster.style.setProperty('--bg-color', bgPicker.value);
-
-      // Ratio
-      const ratio = ratioSelect.value;
-      poster.className = `poster template-${mode === 'single' ? 'single' : 'modern'} ${ratio}`;
-
-      // Update Content
-      pGrid.innerHTML = '';
-      const selectedStudents = Array.from(document.querySelectorAll('input[name="studentSelect"]:checked'));
-
-      if (mode === 'single') {
-        // ... Single Mode Logic ...
-        pGrid.style.display = 'flex';
-        pGrid.style.justifyContent = 'center';
-        pGrid.style.alignItems = 'center';
-        pGrid.style.alignContent = 'center';
-        pGrid.style.flexWrap = 'nowrap';
-        pGrid.style.width = '100%';
-        pGrid.style.padding = '0';
-        pGrid.style.transform = 'none';
-
-        if (selectedStudents.length > 0) {
-          const data = selectedStudents[0].dataset;
-          const congrats = document.createElement('div');
-          congrats.className = 'congrats-text';
-          congrats.innerText = 'CONGRATULATIONS';
-          pGrid.appendChild(congrats);
-
-          const card = document.createElement('div');
-          card.className = 'single-card';
-
-          card.innerHTML = `
-            <img src="${data.image}" crossorigin="anonymous">
-            <div class="s-name">${data.name}</div>
-            <div class="s-role">has been selected as</div>
-            <div class="s-company">${data.company}</div>
-            <div class="s-package">${data.package} LPA</div>
-          `;
-          pGrid.appendChild(card);
-        } else {
-          pGrid.innerHTML = '<div style="color:var(--text-secondary); font-size:1.5rem;">Select a student to preview</div>';
-        }
-
-      } else {
-        // === GROUP MODE (Enhanced Smart Fit) ===
-        const count = selectedStudents.length;
-        const isLandscape = ratio === 'landscape';
-        const isSquare = ratio === 'square';
-
-        if (count > 0) {
-          // 1. Determine Initial Cols
-          let cols = 3;
-          if (isLandscape) {
-            if (count <= 4) cols = 2;
-            else if (count <= 8) cols = 4;
-            else if (count <= 18) cols = 6;
-            else cols = 7;
-          } else if (isSquare) {
-            // Square Logic (Intermediate)
-            if (count <= 4) cols = 2;
-            else if (count <= 9) cols = 3;
-            else if (count <= 16) cols = 4;
-            else cols = 5;
-          } else {
-            // Portrait Logic
-            if (count <= 2) cols = 1;
-            else if (count <= 4) cols = 2;
-            else if (count <= 9) cols = 3;
-            else if (count <= 16) cols = 4;
-            else cols = 5;
-          }
-
-          // 2. Optimization Loop
-
-          let currentDensity = 0;
-          // Max Cols: Landscape=10, Square=8, Portrait=6
-          let maxCols = 6;
-          if (isLandscape) maxCols = 10;
-          if (isSquare) maxCols = 8;
-
-          let bestFitFound = false;
-
-          // Initial Draw
-          drawGroup(cols, selectedStudents, currentDensity);
-
-          // Iterative Check (Improved)
-          let iterations = 0;
-          while (iterations < 25) {
-            if (!checkOverflow()) {
-              bestFitFound = true;
-              break;
-            }
-
-            // If overflow, try improvements
-            if (cols < maxCols) {
-              cols++;
-            } else {
-              if (currentDensity < 2) {
-                currentDensity++;
-              } else {
-                break; // Cannot improve
-              }
-            }
-
-            drawGroup(cols, selectedStudents, currentDensity);
-            iterations++;
-            // console.log(`SmartFix: Cols=${cols}, Density=${currentDensity}`);
-          }
-
-          // 3. Final Fail-Safe: Scale
-          if (!bestFitFound && checkOverflow()) {
-            const posterHeight = poster.clientHeight;
-            const headerHeight = poster.querySelector('.header').offsetHeight;
-            const availableHeight = posterHeight - headerHeight;
-            const contentHeight = pGrid.scrollHeight;
-
-            const scale = (availableHeight / contentHeight) * 0.98;
-            pGrid.style.transformOrigin = 'top center';
-            pGrid.style.transform = `scale(${scale})`;
-          }
-        }
-      }
-    }
-
-    // Zoom Controls
-    function adjustZoom(delta) {
-      currentZoom = Math.max(0.1, Math.min(2, currentZoom + delta));
-      canvasContainer.style.transform = `scale(${currentZoom})`;
-    }
-
-    function resetZoom() {
-      // Fit to screen roughly
-      const mh = window.innerHeight - 100;
-      const ph = poster.offsetHeight;
-      currentZoom = mh / ph;
-      canvasContainer.style.transform = `scale(${currentZoom})`;
-    }
-
-    // Download
-    function downloadPoster() {
-      // Use cloning to avoid visual glitch (zoom in/out)
-      const poster = document.getElementById('poster');
-
-      // Create off-screen container
-      const container = document.createElement('div');
-      container.style.position = 'fixed';
-      container.style.left = '-9999px';
-      container.style.top = '0';
-      container.style.width = 'auto';
-      container.style.height = 'auto';
-      container.style.overflow = 'visible';
-      document.body.appendChild(container);
-
-      // Clone the poster
-      const clone = poster.cloneNode(true);
-
-      // Force the clone to have the correct dimensions (since parent scaling doesn't affect it here)
-      // The poster class already gives it fixed width/height (e.g. 1080px), so just appending is usually enough.
-      // But we ensure transform is reset on the clone just in case.
-      clone.style.transform = 'none';
-      clone.style.margin = '0';
-
-      container.appendChild(clone);
-
-      // Small delay to ensure DOM update (sometimes needed for images in clone)
-      setTimeout(() => {
-        html2canvas(clone, {
-          scale: 2, // High resolution
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: null,
-          logging: false
-        }).then(canvas => {
-          const link = document.createElement('a');
-          link.download = `placement-poster-${Date.now()}.png`;
-          link.href = canvas.toDataURL();
-          link.click();
-
-          // Cleanup
-          document.body.removeChild(container);
-        }).catch(err => {
-          console.error(err);
-          alert("Error generating poster. See console for details.");
-          if (document.body.contains(container)) {
-            document.body.removeChild(container);
-          }
-        });
-      }, 50);
-    }
-
-    // Run
-    init();
-
-    // Theme Toggle Logic
-    const themeToggleBtn = document.getElementById('themeToggle');
-    let isLightMode = false;
-
-    themeToggleBtn.addEventListener('click', () => {
-      isLightMode = !isLightMode;
-      document.body.classList.toggle('light-mode', isLightMode);
-      if (isLightMode) {
-        themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
-      } else {
-        themeToggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+      <div class="preview-controls">
+        <button type="button" class="zoom-btn" onclick="adjustZoom(-0.1)"><i class="fas fa-minus"></i></button>
+        <button type="button" class="zoom-btn" onclick="resetZoom()"><i class="fas fa-compress"></i></button>
+        <button type="button" class="zoom-btn" onclick="adjustZoom(0.1)"><i class="fas fa-plus"></i></button>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // State
+  let currentZoom = 0.45;
+  const canvasContainer = document.getElementById('canvasContainer');
+  const poster = document.getElementById('poster');
+  const pGrid = document.getElementById('pGrid');
+  const posterContent = document.getElementById('poster-content');
+  const mainArea = document.getElementById('mainArea');
+
+  // Inputs
+  const titleInput = document.getElementById('posterTitle');
+  const collegeInput = document.getElementById('collegeName');
+  const accentPicker = document.getElementById('accentColor');
+  const bgPicker = document.getElementById('bgColor');
+  const ratioSelect = document.getElementById('aspectRatio');
+
+  // Filters
+  const branchFilter = document.getElementById('branchFilter');
+  const yearFilter = document.getElementById('yearFilter');
+  const minLpa = document.getElementById('minLpa');
+  const lpaVal = document.getElementById('lpaVal');
+  const studentList = document.getElementById('studentListContainer');
+  const countDisplay = document.getElementById('countDisplay');
+
+  // Initialization
+  function init() {
+    render();
+    addListeners();
+    // Use setTimeout to wait for layout flow to settle so clientHeight is correct
+    setTimeout(resetZoom, 100);
+  }
+
+  function addListeners() {
+    titleInput.addEventListener('input', render);
+    collegeInput.addEventListener('input', render);
+    accentPicker.addEventListener('input', render);
+    bgPicker.addEventListener('input', render);
+    ratioSelect.addEventListener('change', render);
+
+    // Delegation for checkboxes
+    studentList.addEventListener('change', (e) => {
+      if (e.target.name === 'studentSelect') {
+        handleSelection(e.target);
+        render();
       }
     });
 
+    // Window resize adjustment
+    window.addEventListener('resize', resetZoom);
+  }
 
-  </script>
-</body>
+  function changeMode() {
+    const mode = document.querySelector('input[name="posterMode"]:checked').value;
+    if (mode === 'single') {
+      // If multiple selected, keep only the first one
+      const checked = document.querySelectorAll('input[name="studentSelect"]:checked');
+      if (checked.length > 1) {
+        for (let i = 1; i < checked.length; i++) checked[i].checked = false;
+      }
+    }
+    render();
+  }
 
-</html>
+  function handleSelection(target) {
+    const mode = document.querySelector('input[name="posterMode"]:checked').value;
+    if (mode === 'single' && target.checked) {
+      // Uncheck all others
+      const all = document.querySelectorAll('input[name="studentSelect"]');
+      all.forEach(cb => {
+        if (cb !== target) cb.checked = false;
+      });
+    }
+  }
 
+  function filterStudents() {
+    const branch = branchFilter.value;
+    const year = yearFilter.value;
+    const lpa = parseFloat(minLpa.value);
+    lpaVal.innerText = lpa;
+
+    const items = studentList.querySelectorAll('.student-item');
+    let visibleCount = 0;
+
+    items.forEach(item => {
+      const iBranch = item.dataset.branch;
+      const iYear = item.dataset.year;
+      const iPackage = parseFloat(item.dataset.package);
+
+      let show = true;
+      if (branch !== 'all' && iBranch !== branch) show = false;
+      if (year !== 'all' && iYear !== year) show = false;
+      if (iPackage < lpa) show = false;
+
+      item.style.display = show ? 'flex' : 'none';
+      if (show) visibleCount++;
+    });
+
+    countDisplay.innerText = visibleCount;
+  }
+
+  function selectAllVisible() {
+    const mode = document.querySelector('input[name="posterMode"]:checked').value;
+    if (mode === 'single') return; // Disable bulk select for single mode
+
+    const items = studentList.querySelectorAll('.student-item');
+    items.forEach(item => {
+      if (item.style.display !== 'none') {
+        item.querySelector('input').checked = true;
+      }
+    });
+    render();
+  }
+
+  function deselectAll() {
+    const items = studentList.querySelectorAll('.student-item');
+    items.forEach(item => item.querySelector('input').checked = false);
+    render();
+  }
+
+  function checkOverflow() {
+    const posterHeight = poster.clientHeight;
+    const headerHeight = poster.querySelector('.header').offsetHeight;
+    const availableHeight = posterHeight - headerHeight;
+    const contentHeight = pGrid.scrollHeight;
+    return contentHeight > availableHeight;
+  }
+
+  function getCardHTML(data) {
+    const fallbackImg = `https://ui-avatars.com/api/?name=${encodeURIComponent(data.name)}&background=0d9488&color=fff&size=200`;
+    return `
+      <img src="${data.image}" 
+           onerror="this.onerror=null; this.src='${fallbackImg}';" 
+           class="student-img" 
+           crossorigin="anonymous"
+           alt="${data.name}">
+      <div class="s-name">${data.name}</div>
+      <div class="s-company">${data.company}</div>
+      <div class="s-package">${data.package} LPA</div>
+    `;
+  }
+
+  function drawGroup(cols, selectedStudents, densityLevel) {
+    pGrid.innerHTML = '';
+    pGrid.style.transform = 'none';
+    pGrid.style.width = '100%';
+
+    const count = selectedStudents.length;
+    const isLandscape = ratioSelect.value === 'landscape';
+    const isSquare = ratioSelect.value === 'square';
+
+    pGrid.style.display = 'flex';
+    pGrid.style.flexWrap = 'wrap';
+    pGrid.style.justifyContent = 'center';
+    pGrid.style.alignContent = 'start';
+    pGrid.style.alignItems = 'stretch';
+
+    let gap = 20;
+    let padding = '0 30px 30px';
+
+    if (count > 20 || ((isLandscape || isSquare) && count > 12) || densityLevel > 0) {
+      gap = 15;
+      padding = '0 20px 20px';
+    }
+    if (count > 30 || densityLevel > 1) {
+      gap = 10;
+      padding = '0 15px 15px';
+    }
+
+    pGrid.style.gap = `${gap}px`;
+    pGrid.style.padding = padding;
+
+    let classes = 'grid-container';
+    if (densityLevel === 1) classes += ' dense';
+    if (densityLevel === 2) classes += ' super-dense';
+
+    const denseTrigger = (isLandscape || isSquare) ? 12 : 16;
+    if (densityLevel === 0 && count > denseTrigger) classes += ' dense';
+
+    pGrid.className = classes;
+
+    const cardBasis = `calc((100% - ${(cols - 1) * gap}px) / ${cols})`;
+
+    selectedStudents.forEach(cb => {
+      const data = cb.dataset;
+      const card = document.createElement('div');
+      card.className = 'student-card';
+      card.style.flex = `0 0 ${cardBasis}`;
+      card.style.maxWidth = cardBasis;
+      card.innerHTML = getCardHTML(data);
+      pGrid.appendChild(card);
+    });
+  }
+
+  function render() {
+    const mode = document.querySelector('input[name="posterMode"]:checked').value;
+
+    // Update Text/Colors
+    document.getElementById('pTitle').innerText = titleInput.value;
+    document.getElementById('pCollege').innerText = collegeInput.value;
+    poster.style.setProperty('--poster-accent-color', accentPicker.value);
+    poster.style.setProperty('--poster-bg-color', bgPicker.value);
+
+    // Ratio
+    const ratio = ratioSelect.value;
+    poster.className = `poster template-${mode === 'single' ? 'single' : 'modern'} ${ratio}`;
+
+    // Update Content
+    pGrid.innerHTML = '';
+    const selectedStudents = Array.from(document.querySelectorAll('input[name="studentSelect"]:checked'));
+
+    if (mode === 'single') {
+      pGrid.style.display = 'flex';
+      pGrid.style.justifyContent = 'center';
+      pGrid.style.alignItems = 'center';
+      pGrid.style.alignContent = 'center';
+      pGrid.style.flexWrap = 'nowrap';
+      pGrid.style.width = '100%';
+      pGrid.style.padding = '0';
+      pGrid.style.transform = 'none';
+
+      if (selectedStudents.length > 0) {
+        const data = selectedStudents[0].dataset;
+        const congrats = document.createElement('div');
+        congrats.className = 'congrats-text';
+        congrats.innerText = 'CONGRATULATIONS';
+        pGrid.appendChild(congrats);
+
+        const card = document.createElement('div');
+        card.className = 'single-card';
+        card.innerHTML = `
+          <img src="${data.image}" crossorigin="anonymous">
+          <div class="s-name">${data.name}</div>
+          <div class="s-role">has been selected as</div>
+          <div class="s-company">${data.company}</div>
+          <div class="s-package">${data.package} LPA</div>
+        `;
+        pGrid.appendChild(card);
+      } else {
+        pGrid.innerHTML = '<div style="color:var(--text-secondary); font-size:1.5rem;">Select a student to preview</div>';
+      }
+
+    } else {
+      const count = selectedStudents.length;
+      const isLandscape = ratio === 'landscape';
+      const isSquare = ratio === 'square';
+
+      if (count > 0) {
+        let cols = 3;
+        if (isLandscape) {
+          if (count <= 4) cols = 2;
+          else if (count <= 8) cols = 4;
+          else if (count <= 18) cols = 6;
+          else cols = 7;
+        } else if (isSquare) {
+          if (count <= 4) cols = 2;
+          else if (count <= 9) cols = 3;
+          else if (count <= 16) cols = 4;
+          else cols = 5;
+        } else {
+          if (count <= 2) cols = 1;
+          else if (count <= 4) cols = 2;
+          else if (count <= 9) cols = 3;
+          else if (count <= 16) cols = 4;
+          else cols = 5;
+        }
+
+        let currentDensity = 0;
+        let maxCols = 6;
+        if (isLandscape) maxCols = 10;
+        if (isSquare) maxCols = 8;
+        let bestFitFound = false;
+
+        drawGroup(cols, selectedStudents, currentDensity);
+
+        let iterations = 0;
+        while (iterations < 25) {
+          if (!checkOverflow()) {
+            bestFitFound = true;
+            break;
+          }
+
+          if (cols < maxCols) {
+            cols++;
+          } else {
+            if (currentDensity < 2) {
+              currentDensity++;
+            } else {
+              break;
+            }
+          }
+
+          drawGroup(cols, selectedStudents, currentDensity);
+          iterations++;
+        }
+
+        if (!bestFitFound && checkOverflow()) {
+          const posterHeight = poster.clientHeight;
+          const headerHeight = poster.querySelector('.header').offsetHeight;
+          const availableHeight = posterHeight - headerHeight;
+          const contentHeight = pGrid.scrollHeight;
+
+          const scale = (availableHeight / contentHeight) * 0.98;
+          pGrid.style.transformOrigin = 'top center';
+          pGrid.style.transform = `scale(${scale})`;
+        }
+      }
+    }
+
+    // reset zoom slightly after render
+    setTimeout(resetZoom, 50);
+  }
+
+  function adjustZoom(delta) {
+    currentZoom = Math.max(0.1, Math.min(2, currentZoom + delta));
+    canvasContainer.style.transform = `scale(${currentZoom})`;
+  }
+
+  function resetZoom() {
+    if (!mainArea || !poster) return;
+    const mh = mainArea.clientHeight - 40; // padding buffer
+    const mw = mainArea.clientWidth - 40;
+    const ph = poster.offsetHeight;
+    const pw = poster.offsetWidth;
+
+    // Scale to fit whichever dimension is most constrained
+    const scaleY = mh / ph;
+    const scaleX = mw / pw;
+    currentZoom = Math.min(scaleX, scaleY) * 0.95; // 95% fit
+
+    canvasContainer.style.transform = `scale(${currentZoom})`;
+  }
+
+  function downloadPoster() {
+    // Show loading text
+    const btn = document.querySelector('.btn-poster-primary');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+    btn.disabled = true;
+
+    const targetPoster = document.getElementById('poster');
+
+    const container = document.createElement('div');
+    container.style.position = 'fixed';
+    container.style.left = '-9999px';
+    container.style.top = '0';
+    container.style.width = 'auto';
+    container.style.height = 'auto';
+    container.style.overflow = 'visible';
+    document.body.appendChild(container);
+
+    const clone = targetPoster.cloneNode(true);
+    clone.style.transform = 'none';
+    clone.style.margin = '0';
+
+    container.appendChild(clone);
+
+    setTimeout(() => {
+      html2canvas(clone, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: null,
+        logging: false
+      }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `placement-poster-${Date.now()}.png`;
+        link.href = canvas.toDataURL();
+        link.click();
+
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        document.body.removeChild(container);
+      }).catch(err => {
+        console.error(err);
+        alert("Error generating poster. See console for details.");
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        if (document.body.contains(container)) {
+          document.body.removeChild(container);
+        }
+      });
+    }, 100);
+  }
+
+  // Run
+  document.addEventListener("DOMContentLoaded", init);
+</script>
+{% endblock %}

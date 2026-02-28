@@ -1,52 +1,194 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Company Registration - LaunchPad</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../../static/pages/styles.css">
-</head>
-<body>
-  <header class="flex justify-between items-center px-8 py-4 bg-transparent">
-    <h1 class="text-2xl font-bold text-emerald-400">LaunchPad</h1>
-    <nav class="space-x-6 text-gray-300">
-      <a href="{% url 'landing'}" class="hover:text-emerald-400 transition">Home</a>
-      <a href="{% url 'landing'}#features" class="hover:text-emerald-400 transition">Features</a>
-      <a href="{% url 'landing'}#about" class="hover:text-emerald-400 transition">About</a>
-      <a href="sample22.html#contact" class="hover:text-emerald-400 transition">Contact</a>
-    </nav>
-    <div class="flex items-center space-x-4">
-      
-      <button id="theme-toggle" class="px-3 py-1 rounded-lg text-emerald-400 hover:text-white transition">🌙</button>
-    </div>
-  </header>
+{% extends 'pages/base_layout.html' %}
 
-  <section class="auth-section flex justify-center items-center min-h-screen">
-    <div class="card p-8 rounded-2xl shadow-lg w-full max-w-md">
-      <h1 class="text-3xl font-bold text-emerald-400 mb-6 text-center">Company Registration Request</h1>
-      <p class="text-center text-gray-400 mb-6">Please fill out the form below. We will review your request and contact you.</p>
-      <form class="space-y-6">
-        <div class="form-group">
-          <label for="company-name" class="block text-gray-300 mb-2">Company Name</label>
-          <input type="text" id="company-name" name="company-name" required class="w-full px-4 py-2 rounded-lg bg-[#1e293b] border border-[#334155] text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
-        </div>
-        <div class="form-group">
-          <label for="contact-email" class="block text-gray-300 mb-2">Contact Email</label>
-          <input type="email" id="contact-email" name="contact-email" required class="w-full px-4 py-2 rounded-lg bg-[#1e293b] border border-[#334155] text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
-        </div>
-        <div class="form-group">
-          <label for="contact-phone" class="block text-gray-300 mb-2">Phone Number</label>
-          <input type="tel" id="contact-phone" name="contact-phone" required class="w-full px-4 py-2 rounded-lg bg-[#1e293b] border border-[#334155] text-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
-        </div>
-        <button type="submit" class="w-full btn-primary px-6 py-3 rounded-lg text-lg font-semibold shadow-md transition">Submit Request</button>
-      </form>
-    </div>
-  </section>
+{% block title %}Company Registration Request - LaunchPad{% endblock %}
 
-  <footer class="py-10 bg-[#0b1324] text-center text-gray-300 text-sm">
-    © 2025 LaunchPad. All Rights Reserved.
-  </footer>
-  <script src="../../static/pages/theme-toggle.js"></script>
-</body>
-</html>
+{% block extra_css %}
+<style>
+  /* Refined styling for the authentication/registration section */
+  .auth-section {
+    position: relative;
+    padding: 2rem 1rem;
+    min-height: calc(100vh - 160px);
+    /* Adjust based on header/footer */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .registration-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    width: 100%;
+    max-width: 480px;
+    position: relative;
+    overflow: hidden;
+    padding: 2.5rem;
+  }
+
+  .registration-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent-color), #3b82f6);
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .light-mode .form-input {
+    background-color: rgba(0, 0, 0, 0.02);
+  }
+
+  .form-input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    background-color: var(--bg-card);
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    background-color: var(--accent-color);
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-submit:hover {
+    background-color: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);
+  }
+
+  .btn-submit:active {
+    transform: translateY(0);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    text-decoration: none;
+    transition: color 0.2s ease;
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link:hover {
+    color: var(--accent-color);
+  }
+</style>
+{% endblock %}
+
+{% block sidebar %}
+{% include 'pages/tpc_sidebar.html' %}
+{% endblock %}
+
+{% block header_title %}Company Request{% endblock %}
+
+{% block content %}
+<div
+  class="p-4 md:p-6 lg:p-8 animate-fade-in dashboard-content w-full flex-1 flex flex-col items-center justify-center min-h-full">
+
+  <div class="w-full max-w-md mb-4 text-left">
+    <a href="{% url 'landing' %}" class="back-link group">
+      <i class="fas fa-arrow-left mr-2 transform group-hover:-translate-x-1 transition-transform"></i>
+      Back to Home
+    </a>
+  </div>
+
+  <div class="registration-card">
+    <div class="text-center mb-8">
+      <div
+        class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-500/10 text-indigo-500 mb-4">
+        <i class="fas fa-building text-2xl"></i>
+      </div>
+      <h1 class="text-3xl font-bold mb-2" style="color:var(--text-primary);">Company Registration</h1>
+      <p class="text-sm" style="color:var(--text-secondary);">Submit a request to join the LaunchPad placement network.
+      </p>
+    </div>
+
+    <form class="space-y-6">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label for="company-name" class="form-label">Company Name</label>
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+            <i class="fas fa-briefcase"></i>
+          </div>
+          <input type="text" id="company-name" name="company-name" required class="form-input pl-10"
+            placeholder="e.g. Acme Corp">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="contact-email" class="form-label">Contact Email</label>
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+            <i class="fas fa-envelope"></i>
+          </div>
+          <input type="email" id="contact-email" name="contact-email" required class="form-input pl-10"
+            placeholder="hr@company.com">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="contact-phone" class="form-label">Phone Number</label>
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+            <i class="fas fa-phone-alt"></i>
+          </div>
+          <input type="tel" id="contact-phone" name="contact-phone" required class="form-input pl-10"
+            placeholder="+1 (555) 000-0000">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit mt-8 relative overflow-hidden group">
+        <span class="relative z-10">Submit Request</span>
+        <i
+          class="fas fa-paper-plane relative z-10 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all"></i>
+      </button>
+      <p class="text-xs text-center mt-4 opacity-75" style="color:var(--text-secondary);">
+        We will review your request and contact you within 1-2 business days.
+      </p>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+

@@ -128,6 +128,11 @@ def company8_view(request):
 
     # Fetch all colleges for the college selector
     all_colleges = CollegePartner.objects.select_related('college').all()
+    
+    all_colleges_json = [
+        {'id': cp.id, 'name': cp.college.college_name} 
+        for cp in all_colleges
+    ]
 
     # 👉 NEW: Fetch the Job Offers to display in the tracking section
     offers = JobOffer.objects.filter(
@@ -140,6 +145,7 @@ def company8_view(request):
         'drives': drives,
         'candidates': candidates,
         'all_colleges': all_colleges,
+        'all_colleges_json': all_colleges_json,
         'offers': offers,  # 👉 NEW: Added to context
     }
     return render(request, 'pages/company8.html', context)

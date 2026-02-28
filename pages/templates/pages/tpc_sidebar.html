@@ -1,0 +1,101 @@
+<aside id="sidebar" class="sidebar">
+    <div class="h-[73px] flex items-center w-full"
+        style="padding-left: 40px; border-bottom: 1px solid var(--border-color);">
+        <i class="fas fa-rocket text-2xl flex-shrink-0 flex items-center justify-center"
+            style="width: 24px; color: var(--accent-color);"></i>
+        <h3 class="menu-text text-lg font-bold tracking-wide"
+            style="margin-left: 16px; white-space: nowrap; color: var(--accent-color);">LaunchPad</h3>
+    </div>
+
+    <ul class="sidebar-menu p-4">
+        <li>
+            <a href="{% url 'tpc-admin' %}"
+                class="{% if request.resolver_match.url_name == 'tpc-admin' %}active{% endif %}"
+                data-tooltip="Dashboard">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Dashboard</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'placement-applications' %}"
+                class="{% if request.resolver_match.url_name == 'placement-applications' %}active{% endif %}"
+                data-tooltip="Applications">
+                <i class="fas fa-file-alt"></i>
+                <span class="menu-text">Applications</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'job-listings' %}"
+                class="{% if request.resolver_match.url_name == 'job-listings' %}active{% endif %}"
+                data-tooltip="Job Listings">
+                <i class="fas fa-briefcase"></i>
+                <span class="menu-text">Job Listings</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'manage-students' %}"
+                class="{% if request.resolver_match.url_name == 'manage-students' %}active{% endif %}"
+                data-tooltip="Student Data">
+                <i class="fas fa-users"></i>
+                <span class="menu-text">Student Management</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'lab-management' %}"
+                class="{% if request.resolver_match.url_name == 'lab-management' %}active{% endif %}"
+                data-tooltip="Lab Management">
+                <i class="fas fa-flask"></i>
+                <span class="menu-text">Lab Management</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'poster_generation' %}"
+                class="{% if request.resolver_match.url_name == 'poster_generation' %}active{% endif %}"
+                data-tooltip="Poster Generation">
+                <i class="fas fa-image"></i>
+                <span class="menu-text">Poster Generation</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'statistics' %}"
+                class="{% if request.resolver_match.url_name == 'statistics' %}active{% endif %}"
+                data-tooltip="Statistics">
+                <i class="fas fa-chart-pie"></i>
+                <span class="menu-text">Statistics</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'manage-training' %}"
+                class="{% if request.resolver_match.url_name == 'manage-training' %}active{% endif %}"
+                data-tooltip="Manage Training">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span class="menu-text">Manage Training</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'manage-announcements' %}"
+                class="{% if request.resolver_match.url_name == 'manage-announcements' %}active{% endif %}"
+                data-tooltip="Announcements">
+                <i class="fas fa-bullhorn"></i>
+                <span class="menu-text">Announcements</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'upload-statistics' %}"
+                class="{% if request.resolver_match.url_name == 'upload-statistics' %}active{% endif %}"
+                data-tooltip="Upload Statistics">
+                <i class="fas fa-upload"></i>
+                <span class="menu-text">Upload Statistics</span>
+            </a>
+        </li>
+        <li>
+            <a href="#" data-tooltip="Settings">
+                <i class="fas fa-cog"></i>
+                <span class="menu-text">Settings</span>
+            </a>
+        </li>
+    </ul>
+</aside>
+
+<!-- Overlay for mobile -->
+<div class="overlay" id="overlay"></div>
