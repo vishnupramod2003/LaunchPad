@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
-import 'login_screen.dart';
-import 'resume_screen.dart'; // Will implement next
+import '../widgets/app_drawer.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -16,20 +13,10 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   List<dynamic> _drives = [];
   bool _isLoading = true;
-  String _username = '';
-
   @override
   void initState() {
     super.initState();
-    _loadUserData();
     _fetchDrives();
-  }
-
-  Future<void> _loadUserData() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _username = prefs.getString('username') ?? 'Student';
-    });
   }
 
   Future<void> _fetchDrives() async {
@@ -40,45 +27,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading drives: $e')),
-        );
-        setState(() => _isLoading = false);
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading drives: $e')),
+      );
+      setState(() => _isLoading = false);
     }
   }
 
   Future<void> _apply(int driveId) async {
     try {
       await ApiService.applyToDrive(driveId);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Applied successfully!')),
-        );
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Applied successfully!')),
+      );
+      _fetchDrives();
     } catch (e) {
-      if (mounted) {
-        // Refresh to update UI (switch back to 'Apply Now' if failed, though optimal UX would be optimistic update)
-        // Here we just show the error.
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Application failed: ${e.toString().replaceAll("Exception:", "")}'),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _logout() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
-    if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const LoginScreen()),
+      if (!mounted) return;
+      // Refresh to update UI (switch back to 'Apply Now' if failed, though optimal UX would be optimistic update)
+      // Here we just show the error.
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Application failed: ${e.toString().replaceAll("Exception:", "")}'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 4),
+        ),
       );
     }
   }
@@ -87,45 +61,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Dashboard', style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
+        title: Text('Placement Drives', style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
       ),
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            UserAccountsDrawerHeader(
-              decoration: const BoxDecoration(color: Colors.indigo),
-              accountName: Text(_username, style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
-              accountEmail: const Text('Student Role'),
-              currentAccountPicture: const CircleAvatar(
-                backgroundColor: Colors.white,
-                child: Icon(Icons.person, color: Colors.indigo),
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.dashboard),
-              title: Text('Dashboard', style: GoogleFonts.poppins()),
-              onTap: () => Navigator.pop(context),
-            ),
-            ListTile(
-              leading: const Icon(Icons.contact_page),
-              title: Text('My Resume', style: GoogleFonts.poppins()),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const ResumeScreen()));
-              },
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.exit_to_app, color: Colors.red),
-              title: Text('Logout', style: GoogleFonts.poppins(color: Colors.red)),
-              onTap: _logout,
-            ),
-          ],
-        ),
-      ),
+      drawer: const AppDrawer(currentRoute: 'Dashboard'),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(

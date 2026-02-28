@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
+import '../widgets/app_drawer.dart';
 
 class ResumeScreen extends StatefulWidget {
   const ResumeScreen({super.key});
@@ -63,7 +64,6 @@ class _ResumeScreenState extends State<ResumeScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Resume updated successfully!')),
         );
-        Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
@@ -107,6 +107,7 @@ class _ResumeScreenState extends State<ResumeScreen> {
           ),
         ],
       ),
+      drawer: const AppDrawer(currentRoute: 'Resume'),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(

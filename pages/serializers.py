@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import CustomUser, Student, PlacementDrive, JobApplication, StudentResume, Lab, LabSchedule
+from .models import CustomUser, Student, PlacementDrive, JobApplication, StudentResume, Lab, LabSchedule, TrainingSession, AlumniPost, AlumniReply
 from django.contrib.auth import authenticate
 
 class UserSerializer(serializers.ModelSerializer):
@@ -44,6 +44,39 @@ class ResumeSerializer(serializers.ModelSerializer):
     class Meta:
         model = StudentResume
         fields = ['summary', 'technical_skills', 'projects', 'education', 'achievements', 'updated_at']
+
+class TrainingSessionSerializer(serializers.ModelSerializer):
+    is_registered = serializers.SerializerMethodField()
+
+    class Meta:
+        model = TrainingSession
+        fields = ['id', 'topic', 'description', 'trainer_name', 'date', 'category', 'study_material_link', 'assessment_link', 'created_at', 'is_registered']
+
+    def get_is_registered(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            try:
+                # We need to check if the student associated with the user is in the registered_students list
+                student = Student.objects.get(user=request.user)
+                return obj.registered_students.filter(user=student.user).exists()
+            except Student.DoesNotExist:
+                return False
+        return False
+
+class AlumniReplySerializer(serializers.ModelSerializer):
+    author_name = serializers.CharField(source='author.username', read_only=True)
+
+    class Meta:
+        model = AlumniReply
+        fields = ['id', 'content', 'author_name', 'created_at']
+
+class AlumniPostSerializer(serializers.ModelSerializer):
+    author_name = serializers.CharField(source='author.username', read_only=True)
+    replies = AlumniReplySerializer(many=True, read_only=True)
+
+    class Meta:
+        model = AlumniPost
+        fields = ['id', 'content', 'author_name', 'created_at', 'replies']
 
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField()
