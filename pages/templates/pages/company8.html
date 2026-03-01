@@ -483,53 +483,74 @@
           </div>
         </div>
 
-        <div class="lg:col-span-2">
-          <h4 class="font-medium mb-2">Candidate Profiles</h4>
-          <div class="space-y-4">
-
-            {% if candidates %}
-            {% for app in candidates %}
-            <div class="border border-indigo-500/20 rounded-lg p-4 candidate-card"
-              data-drive="{{ app.drive.drive_name }}">
-              <div class="flex justify-between items-start">
-                <div>
-                  <h5 class="font-medium text-white">
-                    {{ app.student.user.first_name }} {{ app.student.user.last_name}}
-                  </h5>
-                  <p class="text-sm text-gray-400">
-                    {{ app.drive.drive_name }} • Roll No: {{ app.student.roll_no }} • CGPA: {{ app.student.cgpa }}
-                  </p>
+        <div class="lg:col-span-2 card p-0 rounded-2xl border border-gray-700 flex flex-col h-[750px] overflow-hidden bg-[#1e293b]">
+            
+            <div class="p-6 border-b border-gray-700 flex justify-between items-center bg-[#0f172a] flex-shrink-0">
+              <h4 class="font-medium text-xl text-emerald-400"><i class="fas fa-users mr-2"></i>Candidate Profiles</h4>
+              <div class="relative w-72">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <i class="fas fa-search text-gray-500"></i>
                 </div>
-                <span class="px-2 py-1 bg-indigo-500/20 text-indigo-400 rounded-full text-xs">
-                  Forwarded by Admin
-                </span>
-              </div>
-              <div class="mt-3 flex space-x-2">
-                <button onclick="openStudentModal(this)"
-                  data-name="{{ app.student.user.first_name }} {{ app.student.user.last_name }}"
-                  data-email="{{ app.student.user.email }}"
-                  data-phone="{{ app.student.user.phone_number|default:'--' }}"
-                  data-summary="{{ app.student.resume.first.summary|default:'No summary added.' }}"
-                  data-skills="{{ app.student.resume.first.technical_skills|default:'--' }}"
-                  data-projects="{{ app.student.resume.first.projects|default:'--' }}"
-                  class="px-3 py-1 rounded-lg bg-indigo-400 text-white text-sm hover:bg-indigo-500 transition">
-                  View Profile
-                </button>
-                <a href="{% url 'download-resume' app.student.user.id %}"
-                  class="px-3 py-1 rounded-lg border border-indigo-500/20 text-gray-400 text-sm hover:bg-gray-800/50 transition">
-                  <i class="fas fa-download mr-1"></i> Download PDF
-                </a>
+                <input type="text" id="candidateSearchInput" class="w-full pl-10 p-2 rounded-lg border border-gray-600 bg-[#1e293b] focus:border-emerald-500 focus:outline-none text-white transition text-sm" placeholder="Search candidates by name...">
               </div>
             </div>
-            {% endfor %}
-            {% else %}
-            <div class="text-center py-8 text-gray-500 border border-indigo-500/20 rounded-lg">
-              <p>No candidates have been forwarded by TPC Admin yet.</p>
-            </div>
-            {% endif %}
 
+            <div class="p-6 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
+              {% if candidates %}
+                {% for app in candidates %}
+                <div class="border border-gray-700 rounded-xl p-5 candidate-card bg-gray-800/30 transition-all hover:border-gray-500" 
+                     data-drive="{{ app.drive.drive_name }}"
+                     data-name="{% if app.student.user.first_name %}{{ app.student.user.first_name }} {{ app.student.user.last_name }}{% else %}{{ app.student.user.username }}{% endif %}">
+                  
+                  <div class="flex justify-between items-start mb-4">
+                    <div>
+                      <h5 class="font-bold text-white text-lg">
+                        {% if app.student.user.first_name %}
+                          {{ app.student.user.first_name }} {{ app.student.user.last_name }}
+                        {% else %}
+                          {{ app.student.user.username }}
+                        {% endif %}
+                      </h5>
+                      <p class="text-sm text-gray-400 mt-1">
+                        <i class="fas fa-briefcase text-indigo-400 mr-1"></i> {{ app.drive.drive_name }} • 
+                        <i class="fas fa-id-badge text-amber-400 mx-1"></i> {{ app.student.roll_no }} • 
+                        <i class="fas fa-graduation-cap text-emerald-400 mx-1"></i> CGPA: <span class="text-white font-bold">{{ app.student.cgpa }}</span>
+                      </p>
+                    </div>
+                    
+                    <span class="px-3 py-1 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full text-xs font-bold shadow-sm">
+                      Forwarded by Admin
+                    </span>
+                  </div>
+                  
+                  <div class="flex space-x-3 mt-4 pt-4 border-t border-gray-700/50">
+                    <button onclick="openStudentModal(this)"
+                      data-name="{% if app.student.user.first_name %}{{ app.student.user.first_name }} {{ app.student.user.last_name }}{% else %}{{ app.student.user.username }}{% endif %}"
+                      data-email="{{ app.student.user.email }}"
+                      data-summary="{{ app.student.resume.first.summary|default:'No summary added.' }}"
+                      data-skills="{{ app.student.resume.first.technical_skills|default:'--' }}"
+                      data-projects="{{ app.student.resume.first.projects|default:'--' }}"
+                      class="px-4 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-sm hover:bg-emerald-500 hover:text-white transition font-medium">
+                      <i class="fas fa-user-circle mr-1.5"></i> View Profile
+                    </button>
+                    <a href="{% url 'download-resume' app.student.user.id %}"
+                      class="px-4 py-1.5 rounded-lg bg-gray-800 text-gray-300 border border-gray-600 text-sm hover:bg-gray-700 hover:text-white transition font-medium">
+                      <i class="fas fa-file-pdf mr-1.5 text-red-400"></i> Resume
+                    </a>
+                  </div>
+                </div>
+                {% endfor %}
+              {% else %}
+                <div class="flex flex-col items-center justify-center h-full text-center py-12 text-gray-500">
+                  <div class="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mb-4 border border-gray-700">
+                    <i class="fas fa-user-slash text-2xl opacity-50"></i>
+                  </div>
+                  <p class="font-medium text-lg text-gray-400 mb-1">No Candidates Found</p>
+                  <p class="text-sm max-w-xs mx-auto">Candidates will appear here once the TPC Admin approves their applications.</p>
+                </div>
+              {% endif %}
+            </div>
           </div>
-        </div>
       </div>
     </div>
   </div>
@@ -1055,22 +1076,34 @@
       });
     });
 
-    const driveFilter = document.getElementById('driveFilter');
-    if (driveFilter) {
-      driveFilter.addEventListener('change', function () {
-        const selectedDrive = this.value;
+    // ----------------------------------------------------
+      // CANDIDATE SEARCH & FILTER LOGIC
+      // ----------------------------------------------------
+      const driveFilter = document.getElementById('driveFilter');
+      const candidateSearchInput = document.getElementById('candidateSearchInput');
+
+      function filterCandidates() {
+        const selectedDrive = driveFilter ? driveFilter.value : 'all';
+        const searchTerm = candidateSearchInput ? candidateSearchInput.value.toLowerCase() : '';
         const cards = document.querySelectorAll('.candidate-card');
 
         cards.forEach(card => {
           const cardDrive = card.getAttribute('data-drive');
-          if (selectedDrive === 'all' || cardDrive === selectedDrive) {
+          const cardName = card.getAttribute('data-name').toLowerCase();
+          
+          const matchesDrive = (selectedDrive === 'all' || cardDrive === selectedDrive);
+          const matchesName = cardName.includes(searchTerm);
+
+          if (matchesDrive && matchesName) {
             card.style.display = 'block';
           } else {
             card.style.display = 'none';
           }
         });
-      });
-    }
+      }
+
+      if (driveFilter) driveFilter.addEventListener('change', filterCandidates);
+      if (candidateSearchInput) candidateSearchInput.addEventListener('input', filterCandidates);
 
     initializeCollegeSelection();
 
