@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import CustomUser, Student, PlacementDrive, JobApplication, StudentResume, Lab, LabSchedule, TrainingSession, AlumniPost, AlumniReply
+from .models import CustomUser, Student, PlacementDrive, JobApplication, StudentResume, Lab, LabSchedule, TrainingSession, AlumniPost, AlumniReply, Notification
 from django.contrib.auth import authenticate
 
 class UserSerializer(serializers.ModelSerializer):
@@ -77,6 +77,11 @@ class AlumniPostSerializer(serializers.ModelSerializer):
     class Meta:
         model = AlumniPost
         fields = ['id', 'content', 'author_name', 'created_at', 'replies']
+
+class NotificationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Notification
+        fields = ['id', 'title', 'message', 'is_read', 'created_at', 'link']
 
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField()

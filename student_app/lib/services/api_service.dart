@@ -237,4 +237,44 @@ class ApiService {
       throw Exception('Failed to register: ${response.body}');
     }
   }
+
+  static Future<List<dynamic>> getNotifications() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+
+    final response = await http.get(
+      Uri.parse('$baseUrl/notifications/'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Token $token',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else if (response.statusCode == 401) {
+      throw Exception('Unauthorized: Please log in again');
+    } else {
+      throw Exception('Failed to load notifications: ${response.body}');
+    }
+  }
+
+  static Future<void> markNotificationsRead() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+
+    final response = await http.post(
+      Uri.parse('$baseUrl/notifications/mark-read/'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Token $token',
+      },
+    );
+
+    if (response.statusCode == 401) {
+      throw Exception('Unauthorized: Please log in again');
+    } else if (response.statusCode != 200) {
+      throw Exception('Failed to mark notifications as read: ${response.body}');
+    }
+  }
 }

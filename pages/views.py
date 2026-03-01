@@ -1097,7 +1097,7 @@ def update_application_status(request, app_id, status):
             user=application.student.user,
             title="Application Forwarded",
             message=f"Your application for {application.drive.drive_name} was approved and forwarded to the company.",
-            link="/placement-applications/"
+            link="/student/drives/"
         )
 
     elif status == 'reject':

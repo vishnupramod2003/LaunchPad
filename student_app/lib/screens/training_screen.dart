@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../services/api_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/student_app_bar.dart';
 
 class TrainingScreen extends StatefulWidget {
   const TrainingScreen({super.key});
@@ -51,7 +52,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
 
   String _formatDate(String isoDate) {
     try {
-      final date = DateTime.parse(isoDate);
+      final date = DateTime.parse(isoDate).toLocal();
       return DateFormat('MMM d, yyyy • h:mm a').format(date);
     } catch (e) {
       return isoDate;
@@ -83,11 +84,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Placement Training', style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
-      ),
+      appBar: const StudentAppBar(title: 'Placement Training'),
       drawer: const AppDrawer(currentRoute: 'Training'),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../services/api_service.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/student_app_bar.dart';
 
 class AlumniConnectScreen extends StatefulWidget {
   const AlumniConnectScreen({super.key});
@@ -39,7 +40,7 @@ class _AlumniConnectScreenState extends State<AlumniConnectScreen> {
 
   String _formatDate(String isoDate) {
     try {
-      final date = DateTime.parse(isoDate);
+      final date = DateTime.parse(isoDate).toLocal();
       return DateFormat('MMM d, yyyy • h:mm a').format(date);
     } catch (e) {
       return isoDate;
@@ -145,11 +146,7 @@ class _AlumniConnectScreenState extends State<AlumniConnectScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Alumni Connect', style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
-      ),
+      appBar: const StudentAppBar(title: 'Alumni Connect'),
       drawer: const AppDrawer(currentRoute: 'Alumni'),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())

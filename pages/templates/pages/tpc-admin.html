@@ -416,20 +416,6 @@
 
       updateChart();
     }
-
-    // Notification Toggle
-    const notificationToggle = document.getElementById('notificationToggle');
-    const notificationDropdown = document.getElementById('notificationDropdown');
-    if (notificationToggle && notificationDropdown) {
-      notificationToggle.addEventListener('click', () => {
-        notificationDropdown.classList.toggle('hidden');
-      });
-      document.addEventListener('click', (e) => {
-        if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
-          notificationDropdown.classList.add('hidden');
-        }
-      });
-    }
   })();
 </script>
 {% endblock %}

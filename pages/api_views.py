@@ -3,11 +3,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.authtoken.models import Token
 from django.shortcuts import get_object_or_404
-from .models import PlacementDrive, JobApplication, Student, StudentResume, CustomUser, TrainingSession, AlumniPost, AlumniReply
+from .models import PlacementDrive, JobApplication, Student, StudentResume, CustomUser, TrainingSession, AlumniPost, AlumniReply, Notification
 from .serializers import (
     LoginSerializer, PlacementDriveSerializer, JobApplicationSerializer, 
     ResumeSerializer, StudentSerializer, TrainingSessionSerializer,
-    AlumniPostSerializer, AlumniReplySerializer
+    AlumniPostSerializer, AlumniReplySerializer, NotificationSerializer
 )
 
 class LoginAPIView(APIView):
@@ -195,3 +195,23 @@ class AlumniReplyAPI(APIView):
             serializer.save(author=request.user, post=post, college=request.user.college)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class NotificationListAPI(generics.ListAPIView):
+    """
+    Returns list of notifications for the logged-in student.
+    """
+    serializer_class = NotificationSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return Notification.objects.filter(user=self.request.user).order_by('-created_at')
+
+class MarkNotificationReadAPI(APIView):
+    """
+    Marks all notifications for the logged-in student as read.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
+        return Response({"status": "success"})
