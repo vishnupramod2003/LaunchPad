@@ -351,6 +351,14 @@ def student_offer_action(request, offer_id, action):
             
         offer.save()
         
+        # --- In-App Notification to Company ---
+        Notification.objects.create(
+            user=offer.drive.user,
+            title=f"Offer {offer.status}: {student_name}",
+            message=f"{student_name} has {offer.status.upper()} your job offer for {offer.position}.",
+            link="/company8/"
+        )
+        
         # --- Send the Email to the Company ---
         if company_email:
             try:
@@ -552,7 +560,13 @@ def approve_drive_view(request, drive_id):
         
         drive.save()
 
-        # --- 1. Send Email Notification to the COMPANY ---
+        # --- 1. Send Email & In-App Notification to the COMPANY ---
+        Notification.objects.create(
+            user=drive.user,
+            title=f"Drive {action.capitalize()}d",
+            message=f"Your recruitment drive '{drive.drive_name}' for {drive.position} has been {action.capitalize()}d by the TPC Admin.",
+            link="/company8/"
+        )
         if drive.user.email:
             try:
                 send_mail(
@@ -1078,6 +1092,13 @@ def update_application_status(request, app_id, status):
             messages.success(request, f"Application approved and email sent to {application.student.user.first_name}.")
         except Exception as e:
             messages.warning(request, f"Application approved, but email failed: {e}")
+            
+        Notification.objects.create(
+            user=application.student.user,
+            title="Application Forwarded",
+            message=f"Your application for {application.drive.drive_name} was approved and forwarded to the company.",
+            link="/placement-applications/"
+        )
 
     elif status == 'reject':
         application.status = 'Rejected'
@@ -1746,10 +1767,17 @@ def send_single_offer(request):
                 package=float(package)
             )
             
-            # 6. Send the Email
+            # 6. Send the Email & Notification
             subject = f"Job Offer: {position} at {drive.user.username}"
             message = f"Dear {student.user.first_name},\n\nCongratulations! We are thrilled to offer you the position of {position}.\nYour compensation package will be ₹{package} LPA.\n\nPlease log in to your LaunchPad Student Dashboard to officially accept or reject this offer.\n\nBest Regards,\nThe {drive.user.username} Team"
             
+            Notification.objects.create(
+                user=student.user,
+                title="New Job Offer!",
+                message=f"You have received a job offer from {drive.user.username} for the {position} position (₹{package} LPA).",
+                link="/student-dashboard/" 
+            )
+
             send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [student.user.email], fail_silently=True)
             
             messages.success(request, f"Offer letter sent successfully to {student.user.first_name} ({student_email})!")
@@ -1789,6 +1817,13 @@ def send_bulk_offers(request):
                         subject = f"Job Offer: {position} at {drive.user.username}"
                         message = f"Dear {user.first_name},\n\nCongratulations! We are thrilled to offer you the position of {position}.\nYour compensation package will be ₹{package} LPA.\n\nPlease log in to your LaunchPad Student Dashboard to officially accept or reject this offer.\n\nBest Regards,\nThe {drive.user.username} Team"
                         
+                        Notification.objects.create(
+                            user=student.user,
+                            title="New Job Offer!",
+                            message=f"You have received a job offer from {drive.user.username} for the {position} position (₹{package} LPA).",
+                            link="/student-dashboard/" 
+                        )
+
                         send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email], fail_silently=True)
                         offers_sent += 1
                         
@@ -1801,8 +1836,8 @@ def send_bulk_offers(request):
 @login_required
 @require_http_methods(["POST"])
 def mark_notifications_read(request):
-    """AJAX endpoint to mark all notifications as read for TPC Admins and Students."""
-    if request.user.role in ['TPC_ADMIN', 'STUDENT']:
+    """AJAX endpoint to mark all notifications as read for TPC Admins, Students, and Companies."""
+    if request.user.role in ['TPC_ADMIN', 'STUDENT', 'COMPANY']:
         request.user.notifications.filter(is_read=False).update(is_read=True)
         return JsonResponse({'status': 'success'})
     return JsonResponse({'status': 'error', 'message': 'Unauthorized'}, status=403)
