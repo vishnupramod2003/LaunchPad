@@ -39,6 +39,10 @@ from .forms import (
     AnnouncementForm
 )
 from .decorators import role_required, tpc_admin_required, student_required, company_required
+from django.http import JsonResponse
+from django.db.models import Q
+import json
+from .models import Message, CustomUser
 
 # Create your views here.
 
@@ -134,10 +138,13 @@ def company8_view(request):
         for cp in all_colleges
     ]
 
-    # 👉 NEW: Fetch the Job Offers to display in the tracking section
+    # Fetch the Job Offers to display in the tracking section
     offers = JobOffer.objects.filter(
         drive__user=request.user
     ).select_related('student__user', 'drive').order_by('-sent_on')
+
+    # 👉 NEW: Fetch all TPC Admins for the Communication Tab
+    tpc_admins = CustomUser.objects.filter(role='TPC_ADMIN')
 
     # --- 4. Render Template ---
     context = {
@@ -146,7 +153,8 @@ def company8_view(request):
         'candidates': candidates,
         'all_colleges': all_colleges,
         'all_colleges_json': all_colleges_json,
-        'offers': offers,  # 👉 NEW: Added to context
+        'offers': offers, 
+        'tpc_admins': tpc_admins,  # 👉 NEW: Added to context
     }
     return render(request, 'pages/company8.html', context)
 
@@ -405,6 +413,9 @@ def tpc_admin_view(request):
             placement_data[year] = {'branches': {}}
         placement_data[year]['branches'][stat.branch.code] = stat.placed_students
 
+    # 👉 NEW: Fetch all Company users to populate the TPC Admin's chat contact list
+    companies = CustomUser.objects.filter(role='COMPANY')
+
     # --- 4. Pass Everything to the Template ---
     context = {
         'pending_drives': pending_drives,
@@ -414,6 +425,7 @@ def tpc_admin_view(request):
         'upcoming_drives': upcoming_drives,
         'placement_data_json': placement_data,
         'available_years': available_years,
+        'companies': companies, # 👉 NEW: Added to context
     }
     
     return render(request, 'pages/tpc-admin.html', context)
@@ -1743,3 +1755,60 @@ def send_bulk_offers(request):
             messages.error(request, f"Error processing file. Ensure columns are 'Email', 'Position', 'Package'. Error: {e}")
             
     return redirect('company8')
+
+
+@login_required
+def get_chat_messages(request, user_id):
+    """Fetches chat history between the logged-in Recruiter and the selected TPC Admin"""
+    messages = Message.objects.filter(
+        (Q(sender=request.user) & Q(receiver_id=user_id)) |
+        (Q(sender_id=user_id) & Q(receiver=request.user))
+    ).order_by('timestamp')
+
+    msg_list = [{
+        'id': m.id,
+        'content': m.content,
+        'timestamp': timezone.localtime(m.timestamp).strftime("%I:%M %p"),
+        'is_me': m.sender == request.user
+    } for m in messages]
+    
+    return JsonResponse({'messages': msg_list})
+
+@login_required
+def send_chat_message(request):
+    """Saves a newly sent message to the database via AJAX"""
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        receiver_id = data.get('receiver_id')
+        content = data.get('content')
+        
+        if receiver_id and content:
+            msg = Message.objects.create(
+                sender=request.user,
+                receiver_id=receiver_id,
+                content=content
+            )
+            return JsonResponse({
+                'status': 'success',
+                'message': {
+                    'id': msg.id,  # 👉 NEW: Added the message ID here!
+                    'content': msg.content,
+                    'timestamp': timezone.localtime(msg.timestamp).strftime("%I:%M %p"),
+                    'is_me': True
+                }
+            })
+    return JsonResponse({'status': 'error'}, status=400)
+
+
+@login_required
+@tpc_admin_required
+def tpc_communications_view(request):
+    """Dedicated page for TPC Admins to chat with Companies"""
+    
+    # Fetch all Company users to populate the contact list
+    companies = CustomUser.objects.filter(role='COMPANY')
+    
+    context = {
+        'companies': companies,
+    }
+    return render(request, 'pages/tpc_communications.html', context)

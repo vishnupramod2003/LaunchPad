@@ -78,5 +78,9 @@ urlpatterns = [
     path('company/offer/single/', views.send_single_offer, name='send_single_offer'),
     path('company/offer/bulk/', views.send_bulk_offers, name='send_bulk_offers'),
     path('student/offer/<int:offer_id>/<str:action>/', views.student_offer_action, name='student_offer_action'),
+    path('api/chat/messages/<int:user_id>/', views.get_chat_messages, name='get_chat_messages'),
+    path('api/chat/send/', views.send_chat_message, name='send_chat_message'),
+    path('tpc-admin/communications/', views.tpc_communications_view, name='tpc_communications'),
+    
 
 ]

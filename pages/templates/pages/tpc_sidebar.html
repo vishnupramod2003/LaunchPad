@@ -1,5 +1,9 @@
 {% extends 'pages/base_layout.html' %}
 
+{% block title %}TPC Admin - LaunchPad{% endblock %}
+
+{% block extra_css %}{% endblock %}
+
 {% block top_bar %}
 <header class="dashboard-header flex justify-between items-center px-6 py-4">
     <div class="flex items-center">
@@ -84,6 +88,12 @@
                 data-tooltip="Job Listings">
                 <i class="fas fa-briefcase"></i>
                 <span class="menu-text">Job Listings</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'tpc_communications' %}" class="{% if request.resolver_match.url_name == 'tpc_communications' %}active{% endif %}" data-tooltip="Communication">
+                <i class="fas fa-comments"></i>
+                <span class="menu-text">Communication</span>
             </a>
         </li>
         <li>

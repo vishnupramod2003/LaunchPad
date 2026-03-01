@@ -337,3 +337,18 @@ class JobOffer(models.Model):
     
     class Meta:
         ordering = ['-sent_on']
+
+
+class Message(models.Model):
+    """Model to store direct chat messages between Users (Recruiters and TPC Admins)"""
+    sender = models.ForeignKey('CustomUser', on_delete=models.CASCADE, related_name='sent_messages')
+    receiver = models.ForeignKey('CustomUser', on_delete=models.CASCADE, related_name='received_messages')
+    content = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+    is_read = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['timestamp'] # Displays oldest messages first, like a real chat app
+
+    def __str__(self):
+        return f"From {self.sender.username} to {self.receiver.username}"
