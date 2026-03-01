@@ -67,7 +67,8 @@ class TrainingFeedbackAdmin(admin.ModelAdmin):
 
 @admin.register(Announcement)
 class AnnouncementAdmin(admin.ModelAdmin):
-    list_display = ('title', 'date_posted')
+    list_display = ('title', 'date_posted', 'college')
+    list_filter = ('college',)
     ordering = ('-date_posted',)
 
 

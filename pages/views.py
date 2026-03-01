@@ -279,8 +279,8 @@ def student_dashboard_view(request):
         status='Approved', colleges=request.user.college
     ).order_by('-created_at').distinct()
     
-    # Fetch the 5 most recent announcements
-    recent_announcements = Announcement.objects.all().order_by('-date_posted')[:5]
+    # Fetch the 5 most recent announcements for the student's college
+    recent_announcements = Announcement.objects.filter(college=request.user.college).order_by('-date_posted')[:5]
 
     # Fetch job offers for this specific student
     try:
@@ -1343,15 +1343,17 @@ def manage_announcements(request):
     if request.method == 'POST':
         form = AnnouncementForm(request.POST)
         if form.is_valid():
-            form.save()
-            messages.success(request, "Announcement posted successfully! All students can now see it.")
+            announcement = form.save(commit=False)
+            announcement.college = request.user.college
+            announcement.save()
+            messages.success(request, f"Announcement posted successfully! Students from {request.user.college.college.college_name} can now see it.")
             return redirect('manage-announcements')
         else:
             messages.error(request, "Please correct the errors below.")
     else:
         form = AnnouncementForm()
 
-    announcements = Announcement.objects.all().order_by('-date_posted')
+    announcements = Announcement.objects.filter(college=request.user.college).order_by('-date_posted')
     
     return render(request, 'pages/manage_announcements.html', {'form': form, 'announcements': announcements})
 

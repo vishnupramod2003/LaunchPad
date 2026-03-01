@@ -241,6 +241,7 @@ class Announcement(models.Model):
     title = models.CharField(max_length=255)
     message = models.TextField()
     date_posted = models.DateTimeField(auto_now_add=True)
+    college = models.ForeignKey('CollegePartner', on_delete=models.CASCADE, related_name='announcements', null=True, blank=True)
 
     def __str__(self):
         return self.title
