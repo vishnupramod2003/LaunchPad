@@ -78,5 +78,6 @@ urlpatterns = [
     path('company/offer/single/', views.send_single_offer, name='send_single_offer'),
     path('company/offer/bulk/', views.send_bulk_offers, name='send_bulk_offers'),
     path('student/offer/<int:offer_id>/<str:action>/', views.student_offer_action, name='student_offer_action'),
+    path('mark-notifications-read/', views.mark_notifications_read, name='mark_notifications_read'),
 
 ]

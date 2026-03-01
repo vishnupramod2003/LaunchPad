@@ -31,7 +31,7 @@ from .models import (
     CustomUser, Student, CollegePartner, PlacementDrive, 
     JobApplication, StudentResume, TrainingSession, 
     TrainingFeedback, Announcement, Branch, PlacementStatistic, 
-    DriveFeedback, AlumniPost, AlumniReply
+    DriveFeedback, AlumniPost, AlumniReply, Notification
 )
 from .forms import (
     CollegeRequestForm, CollegePartnerForm, ResumeForm, 
@@ -108,6 +108,23 @@ def company8_view(request):
             college_ids = request.POST.getlist('colleges')
             if college_ids:
                 drive.colleges.set(college_ids)
+                
+                # --- NEW: Create Notifications for TPC Admins ---
+                from .models import Notification
+                tpc_admins = CustomUser.objects.filter(role='TPC_ADMIN', college__id__in=college_ids)
+                notifications = []
+                for admin in tpc_admins:
+                    notifications.append(
+                        Notification(
+                            user=admin,
+                            title="New Placement Drive Request",
+                            message=f"{request.user.username} has sent a new placement drive request for {drive.position}.",
+                            link="/tpc-admin/"
+                        )
+                    )
+                if notifications:
+                    Notification.objects.bulk_create(notifications)
+
             messages.success(request, "Recruitment Drive Created Successfully!")
             return redirect('company8')  # Refresh page to prevent duplicate submission
         else:
@@ -594,7 +611,19 @@ Launch Pad
                     # Send mass email efficiently
                     send_mass_mail(tuple(email_messages), fail_silently=False)
                     print("✅ Eligibility emails sent to students successfully!")
-                    messages.success(request, f"Notified {eligible_students.count()} eligible students via email.")
+                    
+                    # Also create an in-app Notification for each eligible student
+                    Notification.objects.bulk_create([
+                        Notification(
+                            user=student.user,
+                            title=f"New Drive: {drive.drive_name}",
+                            message=f"A new placement drive for {drive.position} has been approved. Check your dashboard to apply!",
+                            link=f"/student/drives/"
+                        ) for student in eligible_students
+                    ])
+                    print("✅ In-app notifications created for eligible students successfully!")
+                    
+                    messages.success(request, f"Notified {eligible_students.count()} eligible students via email and notifications.")
                     
             except Exception as e:
                 print(f"❌ Error sending emails to students: {e}")
@@ -1223,6 +1252,17 @@ Launch Pad
                 send_mass_mail(tuple(email_messages), fail_silently=False)
                 print("✅ Training emails sent successfully!")
 
+                # 4. Create in-app Notifications for all students in the college
+                Notification.objects.bulk_create([
+                    Notification(
+                        user=student.user,
+                        title=f"New Training: {session.topic}",
+                        message=f"A new {session.get_category_display()} training session has been scheduled for {session.date.strftime('%B %d, %Y')}.",
+                        link="/student-training/"
+                    ) for student in students
+                ])
+                print("✅ In-app training notifications created successfully!")
+
             messages.success(request, f"Training session '{session.topic}' scheduled and students notified!")
             return redirect('manage-training')
         else:
@@ -1346,6 +1386,18 @@ def manage_announcements(request):
             announcement = form.save(commit=False)
             announcement.college = request.user.college
             announcement.save()
+            
+            # Create a Notification for all students in the college
+            students_in_college = CustomUser.objects.filter(role='STUDENT', college=request.user.college)
+            Notification.objects.bulk_create([
+                Notification(
+                    user=student,
+                    title=f"New Announcement: {announcement.title}",
+                    message=announcement.message,
+                    link="#"
+                ) for student in students_in_college
+            ])
+            
             messages.success(request, f"Announcement posted successfully! Students from {request.user.college.college.college_name} can now see it.")
             return redirect('manage-announcements')
         else:
@@ -1745,3 +1797,12 @@ def send_bulk_offers(request):
             messages.error(request, f"Error processing file. Ensure columns are 'Email', 'Position', 'Package'. Error: {e}")
             
     return redirect('company8')
+
+@login_required
+@require_http_methods(["POST"])
+def mark_notifications_read(request):
+    """AJAX endpoint to mark all notifications as read for TPC Admins and Students."""
+    if request.user.role in ['TPC_ADMIN', 'STUDENT']:
+        request.user.notifications.filter(is_read=False).update(is_read=True)
+        return JsonResponse({'status': 'success'})
+    return JsonResponse({'status': 'error', 'message': 'Unauthorized'}, status=403)

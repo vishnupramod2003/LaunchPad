@@ -82,3 +82,10 @@ class PlacementStatisticAdmin(admin.ModelAdmin):
     list_display = ('branch', 'passing_year', 'total_students', 'placed_students')
     list_filter = ('passing_year', 'branch')
 
+from .models import Notification
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ('user', 'title', 'is_read', 'created_at')
+    list_filter = ('is_read', 'created_at')
+    search_fields = ('user__username', 'title', 'message')
+

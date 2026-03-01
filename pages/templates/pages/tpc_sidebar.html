@@ -11,26 +11,64 @@
         <div class="relative">
             <button id="notificationToggle" class="action-btn relative p-2 rounded-lg transition" style="border: none;">
                 <i class="fas fa-bell text-xl"></i>
-                <span
-                    class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">2</span>
+                {% if unread_notifications_count > 0 %}
+                <span id="notificationBadge"
+                    class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                    {{ unread_notifications_count }}</span>
+                {% endif %}
             </button>
             <div class="notification-dropdown absolute right-0 mt-2 w-80 rounded-lg shadow-lg border hidden"
                 id="notificationDropdown"
                 style="z-index: 1000; background-color: var(--bg-card); border-color: var(--border-color);">
                 <div class="p-3 border-b font-semibold" style="border-color: var(--border-color);">Notifications</div>
-                <div class="p-3 border-b transition hover-lift"
-                    style="border-color: var(--border-color); cursor: pointer;">
-                    <div class="font-medium">New application submitted</div>
-                    <div class="text-sm" style="color: var(--text-secondary);">Student: John Doe - Position: Software
-                        Engineer</div>
-                    <div class="text-xs mt-1" style="color: var(--text-secondary); opacity: 0.8;">2 hours ago</div>
+
+                {% for notification in notifications %}
+                <a href="{{ notification.link|default:'#' }}"
+                    class="block p-3 border-b transition hover-lift {% if not notification.is_read %}bg-gray-50 dark:bg-gray-800{% endif %}"
+                    style="border-color: var(--border-color); cursor: pointer; text-decoration: none; color: inherit;">
+                    <div class="font-medium">{{ notification.title }}</div>
+                    <div class="text-sm" style="color: var(--text-secondary);">{{ notification.message }}</div>
+                    <div class="text-xs mt-1" style="color: var(--text-secondary); opacity: 0.8;">
+                        {{ notification.created_at|timesince }} ago</div>
+                </a>
+                {% empty %}
+                <div class="p-3 text-center text-sm" style="color: var(--text-secondary);">
+                    No new notifications
                 </div>
-                <!-- More items -->
+                {% endfor %}
+
                 <div class="p-3 text-center">
                     <a href="#" class="text-sm" style="color: var(--accent-color);">View All Notifications</a>
                 </div>
             </div>
         </div>
+
+        <script>
+            // Add event listener to mark notifications read when dropdown is opened
+            document.addEventListener('DOMContentLoaded', function () {
+                const notifToggle = document.getElementById('notificationToggle');
+                const notifBadge = document.getElementById('notificationBadge');
+
+                if (notifToggle) {
+                    notifToggle.addEventListener('click', function () {
+                        // If it's the first time opening it and there's a badge
+                        if (notifBadge && notifBadge.style.display !== 'none') {
+                            fetch('{% url "mark_notifications_read" %}', {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRFToken': '{{ csrf_token }}',
+                                    'Content-Type': 'application/json'
+                                }
+                            }).then(response => {
+                                if (response.ok) {
+                                    notifBadge.style.display = 'none';
+                                }
+                            }).catch(err => console.error("Error marking marked read", err));
+                        }
+                    });
+                }
+            });
+        </script>
 
         <div class="relative">
             <button id="themeToggle" class="action-btn p-2 rounded-lg transition" style="border: none;">
