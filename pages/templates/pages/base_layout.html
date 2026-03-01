@@ -500,19 +500,45 @@
   <div class="bg-mesh"></div>
 
   {% block top_bar %}
-  <!-- Header -->
   <header class="dashboard-header flex justify-between items-center px-6 py-4">
     <div class="flex items-center">
       <h2 class="text-xl font-semibold text-indigo-400">{% block header_title %}Student Profile{% endblock %}</h2>
     </div>
 
     <div class="flex items-center space-x-6">
+      
       <div class="relative">
-        <button id="notificationToggle" class="action-btn relative p-2 rounded-lg transition">
+        <button id="notificationToggle" class="action-btn relative p-2 rounded-lg transition text-gray-300 hover:text-white">
           <i class="fas fa-bell text-xl"></i>
-          <span
-            class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+          {% if announcement_count > 0 %}
+            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-sm">
+              {{ announcement_count }}
+            </span>
+          {% endif %}
         </button>
+
+        <div id="notificationDropdown" class="absolute right-0 top-full mt-3 w-80 bg-[#1e293b] border border-gray-700 rounded-xl shadow-2xl z-[100] hidden overflow-hidden origin-top-right transition-all">
+          <div class="p-4 border-b border-gray-700 bg-[#0f172a] flex justify-between items-center">
+            <h4 class="font-bold text-white"><i class="fas fa-bullhorn text-indigo-400 mr-2"></i>Announcements</h4>
+          </div>
+          
+          <div class="max-h-[320px] overflow-y-auto custom-scrollbar">
+            {% for announcement in announcements %}
+            <div class="p-4 border-b border-gray-700/50 hover:bg-gray-800/80 transition cursor-pointer">
+              <div class="flex justify-between items-start mb-1.5">
+                <h5 class="font-semibold text-sm text-white pr-2">{{ announcement.title }}</h5>
+                <span class="text-[10px] text-gray-400 whitespace-nowrap bg-gray-800 px-1.5 py-0.5 rounded">{{ announcement.date_posted|date:"M d" }}</span>
+              </div>
+              <p class="text-xs text-gray-400 leading-relaxed">{{ announcement.message }}</p>
+            </div>
+            {% empty %}
+            <div class="p-8 text-center text-gray-500">
+              <i class="fas fa-bell-slash text-xl mb-2 opacity-50"></i>
+              <p class="text-sm">No announcements yet</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
       </div>
 
       <div class="relative">
@@ -693,6 +719,24 @@
         document.querySelector('.main-content').style.marginLeft = '70px';
       }*/
     });
+
+    // --- NOTIFICATION DROPDOWN LOGIC ---
+      const notificationToggle = document.getElementById('notificationToggle');
+      const notificationDropdown = document.getElementById('notificationDropdown');
+      
+      if(notificationToggle && notificationDropdown) {
+        notificationToggle.addEventListener('click', (e) => {
+          e.stopPropagation(); // Stops the click from bubbling up to the document
+          notificationDropdown.classList.toggle('hidden');
+        });
+
+        // Close dropdown when clicking outside of it
+        document.addEventListener('click', (e) => {
+          if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
+            notificationDropdown.classList.add('hidden');
+          }
+        });
+      }
   </script>
 </body>
 
