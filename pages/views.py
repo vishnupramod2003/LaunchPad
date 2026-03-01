@@ -31,7 +31,7 @@ from .models import (
     CustomUser, Student, CollegePartner, PlacementDrive, 
     JobApplication, StudentResume, TrainingSession, 
     TrainingFeedback, Announcement, Branch, PlacementStatistic, 
-    DriveFeedback, AlumniPost, AlumniReply
+    DriveFeedback, AlumniPost, AlumniReply, Notification
 )
 from .forms import (
     CollegeRequestForm, CollegePartnerForm, ResumeForm, 
@@ -112,6 +112,23 @@ def company8_view(request):
             college_ids = request.POST.getlist('colleges')
             if college_ids:
                 drive.colleges.set(college_ids)
+                
+                # --- NEW: Create Notifications for TPC Admins ---
+                from .models import Notification
+                tpc_admins = CustomUser.objects.filter(role='TPC_ADMIN', college__id__in=college_ids)
+                notifications = []
+                for admin in tpc_admins:
+                    notifications.append(
+                        Notification(
+                            user=admin,
+                            title="New Placement Drive Request",
+                            message=f"{request.user.username} has sent a new placement drive request for {drive.position}.",
+                            link="/tpc-admin/"
+                        )
+                    )
+                if notifications:
+                    Notification.objects.bulk_create(notifications)
+
             messages.success(request, "Recruitment Drive Created Successfully!")
             return redirect('company8')  # Refresh page to prevent duplicate submission
         else:
@@ -287,8 +304,8 @@ def student_dashboard_view(request):
         status='Approved', colleges=request.user.college
     ).order_by('-created_at').distinct()
     
-    # Fetch the 5 most recent announcements
-    recent_announcements = Announcement.objects.all().order_by('-date_posted')[:5]
+    # Fetch the 5 most recent announcements for the student's college
+    recent_announcements = Announcement.objects.filter(college=request.user.college).order_by('-date_posted')[:5]
 
     # Fetch job offers for this specific student
     try:
@@ -341,6 +358,14 @@ def student_offer_action(request, offer_id, action):
             message = f"Hello {company_name},\n\nWe wanted to inform you that {student_name} has DECLINED your job offer for the {offer.position} position from the {offer.drive.drive_name} drive.\n\nYou can view the updated status in your LaunchPad Recruiter Dashboard.\n\nBest regards,\nThe LaunchPad Team"
             
         offer.save()
+        
+        # --- In-App Notification to Company ---
+        Notification.objects.create(
+            user=offer.drive.user,
+            title=f"Offer {offer.status}: {student_name}",
+            message=f"{student_name} has {offer.status.upper()} your job offer for {offer.position}.",
+            link="/company8/"
+        )
         
         # --- Send the Email to the Company ---
         if company_email:
@@ -547,7 +572,13 @@ def approve_drive_view(request, drive_id):
         
         drive.save()
 
-        # --- 1. Send Email Notification to the COMPANY ---
+        # --- 1. Send Email & In-App Notification to the COMPANY ---
+        Notification.objects.create(
+            user=drive.user,
+            title=f"Drive {action.capitalize()}d",
+            message=f"Your recruitment drive '{drive.drive_name}' for {drive.position} has been {action.capitalize()}d by the TPC Admin.",
+            link="/company8/"
+        )
         if drive.user.email:
             try:
                 send_mail(
@@ -606,7 +637,19 @@ Launch Pad
                     # Send mass email efficiently
                     send_mass_mail(tuple(email_messages), fail_silently=False)
                     print("✅ Eligibility emails sent to students successfully!")
-                    messages.success(request, f"Notified {eligible_students.count()} eligible students via email.")
+                    
+                    # Also create an in-app Notification for each eligible student
+                    Notification.objects.bulk_create([
+                        Notification(
+                            user=student.user,
+                            title=f"New Drive: {drive.drive_name}",
+                            message=f"A new placement drive for {drive.position} has been approved. Check your dashboard to apply!",
+                            link=f"/student/drives/"
+                        ) for student in eligible_students
+                    ])
+                    print("✅ In-app notifications created for eligible students successfully!")
+                    
+                    messages.success(request, f"Notified {eligible_students.count()} eligible students via email and notifications.")
                     
             except Exception as e:
                 print(f"❌ Error sending emails to students: {e}")
@@ -1061,6 +1104,13 @@ def update_application_status(request, app_id, status):
             messages.success(request, f"Application approved and email sent to {application.student.user.first_name}.")
         except Exception as e:
             messages.warning(request, f"Application approved, but email failed: {e}")
+            
+        Notification.objects.create(
+            user=application.student.user,
+            title="Application Forwarded",
+            message=f"Your application for {application.drive.drive_name} was approved and forwarded to the company.",
+            link="/student/drives/"
+        )
 
     elif status == 'reject':
         application.status = 'Rejected'
@@ -1235,6 +1285,17 @@ Launch Pad
                 send_mass_mail(tuple(email_messages), fail_silently=False)
                 print("✅ Training emails sent successfully!")
 
+                # 4. Create in-app Notifications for all students in the college
+                Notification.objects.bulk_create([
+                    Notification(
+                        user=student.user,
+                        title=f"New Training: {session.topic}",
+                        message=f"A new {session.get_category_display()} training session has been scheduled for {session.date.strftime('%B %d, %Y')}.",
+                        link="/student-training/"
+                    ) for student in students
+                ])
+                print("✅ In-app training notifications created successfully!")
+
             messages.success(request, f"Training session '{session.topic}' scheduled and students notified!")
             return redirect('manage-training')
         else:
@@ -1355,15 +1416,29 @@ def manage_announcements(request):
     if request.method == 'POST':
         form = AnnouncementForm(request.POST)
         if form.is_valid():
-            form.save()
-            messages.success(request, "Announcement posted successfully! All students can now see it.")
+            announcement = form.save(commit=False)
+            announcement.college = request.user.college
+            announcement.save()
+            
+            # Create a Notification for all students in the college
+            students_in_college = CustomUser.objects.filter(role='STUDENT', college=request.user.college)
+            Notification.objects.bulk_create([
+                Notification(
+                    user=student,
+                    title=f"New Announcement: {announcement.title}",
+                    message=announcement.message,
+                    link="#"
+                ) for student in students_in_college
+            ])
+            
+            messages.success(request, f"Announcement posted successfully! Students from {request.user.college.college.college_name} can now see it.")
             return redirect('manage-announcements')
         else:
             messages.error(request, "Please correct the errors below.")
     else:
         form = AnnouncementForm()
 
-    announcements = Announcement.objects.all().order_by('-date_posted')
+    announcements = Announcement.objects.filter(college=request.user.college).order_by('-date_posted')
     
     return render(request, 'pages/manage_announcements.html', {'form': form, 'announcements': announcements})
 
@@ -1704,10 +1779,17 @@ def send_single_offer(request):
                 package=float(package)
             )
             
-            # 6. Send the Email
+            # 6. Send the Email & Notification
             subject = f"Job Offer: {position} at {drive.user.username}"
             message = f"Dear {student.user.first_name},\n\nCongratulations! We are thrilled to offer you the position of {position}.\nYour compensation package will be ₹{package} LPA.\n\nPlease log in to your LaunchPad Student Dashboard to officially accept or reject this offer.\n\nBest Regards,\nThe {drive.user.username} Team"
             
+            Notification.objects.create(
+                user=student.user,
+                title="New Job Offer!",
+                message=f"You have received a job offer from {drive.user.username} for the {position} position (₹{package} LPA).",
+                link="/student-dashboard/" 
+            )
+
             send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [student.user.email], fail_silently=True)
             
             messages.success(request, f"Offer letter sent successfully to {student.user.first_name} ({student_email})!")
@@ -1747,6 +1829,13 @@ def send_bulk_offers(request):
                         subject = f"Job Offer: {position} at {drive.user.username}"
                         message = f"Dear {user.first_name},\n\nCongratulations! We are thrilled to offer you the position of {position}.\nYour compensation package will be ₹{package} LPA.\n\nPlease log in to your LaunchPad Student Dashboard to officially accept or reject this offer.\n\nBest Regards,\nThe {drive.user.username} Team"
                         
+                        Notification.objects.create(
+                            user=student.user,
+                            title="New Job Offer!",
+                            message=f"You have received a job offer from {drive.user.username} for the {position} position (₹{package} LPA).",
+                            link="/student-dashboard/" 
+                        )
+
                         send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email], fail_silently=True)
                         offers_sent += 1
                         
@@ -1812,3 +1901,11 @@ def tpc_communications_view(request):
         'companies': companies,
     }
     return render(request, 'pages/tpc_communications.html', context)
+@login_required
+@require_http_methods(["POST"])
+def mark_notifications_read(request):
+    """AJAX endpoint to mark all notifications as read for TPC Admins, Students, and Companies."""
+    if request.user.role in ['TPC_ADMIN', 'STUDENT', 'COMPANY']:
+        request.user.notifications.filter(is_read=False).update(is_read=True)
+        return JsonResponse({'status': 'success'})
+    return JsonResponse({'status': 'error', 'message': 'Unauthorized'}, status=403)

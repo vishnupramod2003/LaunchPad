@@ -12,41 +12,83 @@
     </div>
 
     <div class="flex items-center space-x-6">
+        <!-- Notifications -->
         <div class="relative">
-            <button id="notificationToggle" class="action-btn relative p-2 rounded-lg transition" style="border: none;">
+            <button id="notificationToggle" class="action-btn relative p-2 rounded-lg transition hover:scale-105"
+                title="Notifications">
                 <i class="fas fa-bell text-xl"></i>
-                <span
-                    class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">2</span>
+                {% if unread_notifications_count > 0 %}
+                <span id="notificationBadge"
+                    class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center border-2 border-[var(--bg-secondary)]">
+                    {{ unread_notifications_count }}</span>
+                {% endif %}
             </button>
-            <div class="notification-dropdown absolute right-0 mt-2 w-80 rounded-lg shadow-lg border hidden"
-                id="notificationDropdown"
-                style="z-index: 1000; background-color: var(--bg-card); border-color: var(--border-color);">
-                <div class="p-3 border-b font-semibold" style="border-color: var(--border-color);">Notifications</div>
-                <div class="p-3 border-b transition hover-lift"
-                    style="border-color: var(--border-color); cursor: pointer;">
-                    <div class="font-medium">New application submitted</div>
-                    <div class="text-sm" style="color: var(--text-secondary);">Student: John Doe - Position: Software
-                        Engineer</div>
-                    <div class="text-xs mt-1" style="color: var(--text-secondary); opacity: 0.8;">2 hours ago</div>
+            <div class="notification-dropdown absolute right-0 mt-3 w-80 rounded-xl shadow-2xl border hidden z-[1000] overflow-hidden"
+                id="notificationDropdown" style="background-color: var(--bg-card); border-color: var(--border-color);">
+                <div class="p-4 border-b font-bold flex justify-between items-center bg-[var(--bg-secondary)]/50"
+                    style="border-color: var(--border-color);">
+                    <span>Notifications</span>
+                    <span
+                        class="text-xs px-2 py-0.5 bg-[var(--accent-color)]/10 text-[var(--accent-color)] rounded-full">{{
+                        unread_notifications_count }} New</span>
                 </div>
-                <!-- More items -->
-                <div class="p-3 text-center">
-                    <a href="#" class="text-sm" style="color: var(--accent-color);">View All Notifications</a>
+
+                <div class="max-h-96 overflow-y-auto" id="notificationList">
+                    {% for notification in notifications %}
+                    <a href="{{ notification.link|default:'#' }}"
+                        class="block p-4 border-b transition hover:bg-[var(--bg-secondary)]/50 {% if not notification.is_read %}bg-[var(--accent-color)]/5{% endif %}"
+                        style="border-color: var(--border-color); cursor: pointer; text-decoration: none; color: inherit;"
+                        onclick="markAsRead('{{ notification.id }}', '{{ notification.link }}')">
+                        <div class="flex gap-3">
+                            <div
+                                class="w-8 h-8 rounded-full bg-[var(--accent-color)]/10 flex items-center justify-center text-[var(--accent-color)] flex-shrink-0">
+                                <i
+                                    class="fas {% if 'application' in notification.message|lower %}fa-file-alt{% elif 'drive' in notification.message|lower %}fa-briefcase{% else %}fa-bell{% endif %} text-xs"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-semibold text-sm text-[var(--text-primary)]">{{ notification.title }}
+                                </div>
+                                <div class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);">{{
+                                    notification.message }}</div>
+                                <div class="text-[10px] mt-2 flex items-center"
+                                    style="color: var(--text-secondary); opacity: 0.7;">
+                                    <i class="far fa-clock mr-1"></i> {{ notification.created_at|timesince }} ago
+                                </div>
+                            </div>
+                            {% if not notification.is_read %}
+                            <div class="w-2 h-2 bg-[var(--accent-color)] rounded-full mt-1 flex-shrink-0"></div>
+                            {% endif %}
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="p-8 text-center" style="color: var(--text-secondary);">
+                        <i class="fas fa-bell-slash text-3xl mb-3 opacity-20"></i>
+                        <p class="text-sm">No new notifications</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="p-3 text-center border-t bg-[var(--bg-secondary)]/30"
+                    style="border-color: var(--border-color);">
+                    <a href="#" class="text-xs font-bold hover:underline" style="color: var(--accent-color);">View All
+                        Activity</a>
                 </div>
             </div>
         </div>
 
+        <!-- Theme Toggle -->
         <div class="relative">
-            <button id="themeToggle" class="action-btn p-2 rounded-lg transition" style="border: none;">
+            <button id="themeToggle" class="action-btn p-2 rounded-lg transition hover:scale-105" title="Toggle Theme">
                 <i class="fas fa-moon"></i>
             </button>
         </div>
 
+        <!-- Logout -->
         <div class="relative">
-            <form action="{% url 'logout' %}" method="POST" class="inline">
+            <form action="{% url 'logout' %}" method="POST" class="m-0 p-0">
                 {% csrf_token %}
-                <button type="submit" class="action-btn p-2 block rounded-lg transition" title="Logout"
-                    style="border: none;">
+                <button type="submit" class="action-btn p-2 rounded-lg transition hover:scale-105 hover:text-red-500"
+                    title="Logout">
                     <i class="fas fa-sign-out-alt"></i>
                 </button>
             </form>

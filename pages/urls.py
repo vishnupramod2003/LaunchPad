@@ -67,6 +67,8 @@ urlpatterns = [
     path('api/v1/training/<int:session_id>/register/', api_views.RegisterTrainingAPI.as_view(), name='api-training-register'),
     path('api/v1/alumni-posts/', api_views.AlumniPostAPI.as_view(), name='api-alumni-posts'),
     path('api/v1/alumni-replies/<int:post_id>/', api_views.AlumniReplyAPI.as_view(), name='api-alumni-replies'),
+    path('api/v1/notifications/', api_views.NotificationListAPI.as_view(), name='api-notifications'),
+    path('api/v1/notifications/mark-read/', api_views.MarkNotificationReadAPI.as_view(), name='api-notifications-mark-read'),
     path('student/drives/', views.student_drives_board, name='student-drives'),
     path('student/drives/<int:drive_id>/apply/', views.apply_for_drive, name='apply-drive'),
     path('student/drives/<int:drive_id>/feedback/', views.submit_drive_feedback, name='submit-feedback'),
@@ -82,5 +84,6 @@ urlpatterns = [
     path('api/chat/send/', views.send_chat_message, name='send_chat_message'),
     path('tpc-admin/communications/', views.tpc_communications_view, name='tpc_communications'),
     
+    path('mark-notifications-read/', views.mark_notifications_read, name='mark_notifications_read'),
 
 ]

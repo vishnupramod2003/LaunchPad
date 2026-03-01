@@ -364,70 +364,58 @@
 
 {% block extra_scripts %}
 <script>
-  let chartInstance = null;
-  const ctx = document.getElementById('placementChart').getContext('2d');
-  const yearSelect = document.getElementById('yearSelect');
-  const toggleGraph = document.getElementById('toggleGraph');
-  const togglePie = document.getElementById('togglePie');
+  (function () {
+    let chartInstance = null;
+    const ctx = document.getElementById('placementChart').getContext('2d');
+    const yearSelect = document.getElementById('yearSelect');
+    const toggleGraph = document.getElementById('toggleGraph');
+    const togglePie = document.getElementById('togglePie');
 
-  const placementDataRaw = document.getElementById('placement-data');
-  if (placementDataRaw) {
-    const placementData = JSON.parse(placementDataRaw.textContent);
-    let currentChartType = 'bar';
+    const placementDataRaw = document.getElementById('placement-data');
+    if (placementDataRaw) {
+      const placementData = JSON.parse(placementDataRaw.textContent);
+      let currentChartType = 'bar';
 
-    function updateChart() {
-      if (chartInstance) chartInstance.destroy();
-      const year = yearSelect.value;
-      const yearData = placementData[year];
-      if (!yearData || !yearData.branches) return;
-      const data = yearData.branches;
-      const labels = Object.keys(data);
-      const values = Object.values(data);
-      const colors = ['#3b82f6', '#8b5cf6', '#6366f1', '#f59e0b', '#ef4444', '#6366f1', '#ec4899', '#14b8a6'];
-      const backgroundColors = labels.map((_, index) => colors[index % colors.length]);
-      const borderColors = currentChartType === 'bar' ? backgroundColors.map(color => color.replace('0.8', '1')) : 'transparent';
+      function updateChart() {
+        if (chartInstance) chartInstance.destroy();
+        const year = yearSelect.value;
+        const yearData = placementData[year];
+        if (!yearData || !yearData.branches) return;
+        const data = yearData.branches;
+        const labels = Object.keys(data);
+        const values = Object.values(data);
+        const colors = ['#3b82f6', '#8b5cf6', '#6366f1', '#f59e0b', '#ef4444', '#6366f1', '#ec4899', '#14b8a6'];
+        const backgroundColors = labels.map((_, index) => colors[index % colors.length]);
+        const borderColors = currentChartType === 'bar' ? backgroundColors.map(color => color.replace('0.8', '1')) : 'transparent';
 
-      chartInstance = new Chart(ctx, {
-        type: currentChartType,
-        data: { labels, datasets: [{ label: `Branch-wise Placements ${year}`, data: values, backgroundColor: backgroundColors, borderColor: borderColors, borderWidth: 2 }] },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          scales: currentChartType === 'bar' ? {
-            y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#d1d5db' } },
-            x: { grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#d1d5db' } }
-          } : {},
-          plugins: { legend: { labels: { color: '#d1d5db' } } }
-        }
-      });
-      toggleGraph.classList.toggle('active', currentChartType === 'bar');
-      togglePie.classList.toggle('active', currentChartType === 'pie');
-    }
-
-    if (yearSelect) yearSelect.addEventListener('change', updateChart);
-    if (toggleGraph) toggleGraph.addEventListener('click', () => { currentChartType = 'bar'; updateChart(); });
-    if (togglePie) togglePie.addEventListener('click', () => { currentChartType = 'pie'; updateChart(); });
-
-    // Handle theme matching for charts
-    const themeToggleBtn = document.getElementById('themeToggle');
-    if (themeToggleBtn) {
-      themeToggleBtn.addEventListener('click', () => { setTimeout(() => updateChart(), 50); });
-    }
-
-    updateChart();
-  }
-
-  // Notification Toggle
-  const notificationToggle = document.getElementById('notificationToggle');
-  const notificationDropdown = document.getElementById('notificationDropdown');
-  if (notificationToggle && notificationDropdown) {
-    notificationToggle.addEventListener('click', () => {
-      notificationDropdown.classList.toggle('hidden');
-    });
-    document.addEventListener('click', (e) => {
-      if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
-        notificationDropdown.classList.add('hidden');
+        chartInstance = new Chart(ctx, {
+          type: currentChartType,
+          data: { labels, datasets: [{ label: `Branch-wise Placements ${year}`, data: values, backgroundColor: backgroundColors, borderColor: borderColors, borderWidth: 2 }] },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: currentChartType === 'bar' ? {
+              y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#d1d5db' } },
+              x: { grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#d1d5db' } }
+            } : {},
+            plugins: { legend: { labels: { color: '#d1d5db' } } }
+          }
+        });
+        toggleGraph.classList.toggle('active', currentChartType === 'bar');
+        togglePie.classList.toggle('active', currentChartType === 'pie');
       }
-    });
-  }
+
+      if (yearSelect) yearSelect.addEventListener('change', updateChart);
+      if (toggleGraph) toggleGraph.addEventListener('click', () => { currentChartType = 'bar'; updateChart(); });
+      if (togglePie) togglePie.addEventListener('click', () => { currentChartType = 'pie'; updateChart(); });
+
+      // Handle theme matching for charts
+      const themeToggleBtn = document.getElementById('themeToggle');
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => { setTimeout(() => updateChart(), 50); });
+      }
+
+      updateChart();
+    }
+  })();
 </script>
 {% endblock %}

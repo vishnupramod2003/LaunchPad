@@ -241,6 +241,7 @@ class Announcement(models.Model):
     title = models.CharField(max_length=255)
     message = models.TextField()
     date_posted = models.DateTimeField(auto_now_add=True)
+    college = models.ForeignKey('CollegePartner', on_delete=models.CASCADE, related_name='announcements', null=True, blank=True)
 
     def __str__(self):
         return self.title
@@ -352,3 +353,16 @@ class Message(models.Model):
 
     def __str__(self):
         return f"From {self.sender.username} to {self.receiver.username}"
+class Notification(models.Model):
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='notifications')
+    title = models.CharField(max_length=255)
+    message = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    link = models.CharField(max_length=255, blank=True, null=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Notification for {self.user.username}: {self.title}"

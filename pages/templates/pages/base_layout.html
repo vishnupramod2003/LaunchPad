@@ -506,37 +506,57 @@
     </div>
 
     <div class="flex items-center space-x-6">
-      
+
       <div class="relative">
-        <button id="notificationToggle" class="action-btn relative p-2 rounded-lg transition text-gray-300 hover:text-white">
+        <button id="notificationToggle" class="action-btn relative p-2 rounded-lg transition" title="Notifications">
           <i class="fas fa-bell text-xl"></i>
-          {% if announcement_count > 0 %}
-            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-sm">
-              {{ announcement_count }}
-            </span>
+          {% with total_unread=unread_notifications_count|default:0 %}
+          {% if total_unread > 0 %}
+          <span id="notificationBadge"
+            class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-sm">
+            {{ total_unread }}
+          </span>
           {% endif %}
+          {% endwith %}
         </button>
 
-        <div id="notificationDropdown" class="absolute right-0 top-full mt-3 w-80 bg-[#1e293b] border border-gray-700 rounded-xl shadow-2xl z-[100] hidden overflow-hidden origin-top-right transition-all">
-          <div class="p-4 border-b border-gray-700 bg-[#0f172a] flex justify-between items-center">
-            <h4 class="font-bold text-white"><i class="fas fa-bullhorn text-indigo-400 mr-2"></i>Announcements</h4>
+        <div id="notificationDropdown"
+          class="absolute right-0 top-full mt-3 w-80 rounded-xl shadow-2xl z-[100] hidden overflow-hidden origin-top-right transition-all"
+          style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
+          <div class="p-4 border-b flex justify-between items-center"
+            style="border-color: var(--border-color); background-color: var(--bg-secondary);">
+            <h4 class="font-bold" style="color: var(--text-primary);"><i class="fas fa-bell mr-2"
+                style="color: var(--accent-color);"></i>Updates</h4>
           </div>
-          
+
           <div class="max-h-[320px] overflow-y-auto custom-scrollbar">
-            {% for announcement in announcements %}
-            <div class="p-4 border-b border-gray-700/50 hover:bg-gray-800/80 transition cursor-pointer">
-              <div class="flex justify-between items-start mb-1.5">
-                <h5 class="font-semibold text-sm text-white pr-2">{{ announcement.title }}</h5>
-                <span class="text-[10px] text-gray-400 whitespace-nowrap bg-gray-800 px-1.5 py-0.5 rounded">{{ announcement.date_posted|date:"M d" }}</span>
-              </div>
-              <p class="text-xs text-gray-400 leading-relaxed">{{ announcement.message }}</p>
+            <!-- Notifications Section -->
+            {% if notifications %}
+            <div class="px-4 py-2 text-[10px] font-bold uppercase tracking-wider bg-[var(--accent-color)]/5"
+              style="color: var(--text-secondary);">
+              Recent Notifications
             </div>
-            {% empty %}
+            {% for notification in notifications %}
+            <a href="{{ notification.link|default:'#' }}"
+              class="block p-4 border-b transition hover:bg-[var(--bg-secondary)]/50 {% if not notification.is_read %}bg-[var(--accent-color)]/5{% endif %}"
+              style="border-color: var(--border-color); text-decoration: none; color: inherit;">
+              <div class="flex justify-between items-start mb-1.5">
+                <h5 class="font-bold text-sm" style="color: var(--text-primary);">{{ notification.title }}</h5>
+                <span class="text-[9px] font-semibold whitespace-nowrap px-1.5 py-0.5 rounded"
+                  style="background-color: var(--bg-secondary); color: var(--text-secondary);">
+                  {{ notification.created_at|timesince }} ago</span>
+              </div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">{{ notification.message }}</p>
+            </a>
+            {% endfor %}
+            {% endif %}
+
+            {% if not notifications %}
             <div class="p-8 text-center text-gray-500">
               <i class="fas fa-bell-slash text-xl mb-2 opacity-50"></i>
-              <p class="text-sm">No announcements yet</p>
+              <p class="text-sm">No new updates</p>
             </div>
-            {% endfor %}
+            {% endif %}
           </div>
         </div>
       </div>
@@ -721,22 +741,37 @@
     });
 
     // --- NOTIFICATION DROPDOWN LOGIC ---
-      const notificationToggle = document.getElementById('notificationToggle');
-      const notificationDropdown = document.getElementById('notificationDropdown');
-      
-      if(notificationToggle && notificationDropdown) {
-        notificationToggle.addEventListener('click', (e) => {
-          e.stopPropagation(); // Stops the click from bubbling up to the document
-          notificationDropdown.classList.toggle('hidden');
-        });
+    const notificationToggle = document.getElementById('notificationToggle');
+    const notificationDropdown = document.getElementById('notificationDropdown');
+    const notificationBadge = document.getElementById('notificationBadge');
 
-        // Close dropdown when clicking outside of it
-        document.addEventListener('click', (e) => {
-          if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
-            notificationDropdown.classList.add('hidden');
-          }
-        });
-      }
+    if (notificationToggle && notificationDropdown) {
+      notificationToggle.addEventListener('click', (e) => {
+        e.stopPropagation(); // Stops the click from bubbling up to the document
+        notificationDropdown.classList.toggle('hidden');
+
+        if (notificationBadge && notificationBadge.style.display !== 'none') {
+          fetch('{% url "mark_notifications_read" %}', {
+            method: 'POST',
+            headers: {
+              'X-CSRFToken': '{{ csrf_token }}',
+              'Content-Type': 'application/json'
+            }
+          }).then(response => {
+            if (response.ok) {
+              notificationBadge.style.display = 'none';
+            }
+          }).catch(err => console.error("Error marking marked read", err));
+        }
+      });
+
+      // Close dropdown when clicking outside of it
+      document.addEventListener('click', (e) => {
+        if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
+          notificationDropdown.classList.add('hidden');
+        }
+      });
+    }
   </script>
 </body>
 
