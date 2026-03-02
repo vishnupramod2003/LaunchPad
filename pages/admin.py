@@ -32,8 +32,9 @@ admin.site.register(Student)
 
 @admin.register(Lab)
 class LabAdmin(admin.ModelAdmin):
-    list_display = ['id', 'name']
-    search_fields = ['name']
+    list_display = ['id', 'name', 'college']
+    list_filter = ['college']
+    search_fields = ['name', 'college__college__college_name']
 
 
 @admin.register(LabSchedule)

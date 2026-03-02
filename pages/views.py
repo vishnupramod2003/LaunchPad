@@ -923,9 +923,15 @@ def get_lab_schedule_api(request):
         
         # Get all labs or specific lab
         if lab_id:
-            labs = Lab.objects.filter(id=lab_id)
+            if request.user.college:
+                labs = Lab.objects.filter(id=lab_id, college=request.user.college)
+            else:
+                labs = Lab.objects.filter(id=lab_id)
         else:
-            labs = Lab.objects.all()
+            if request.user.college:
+                labs = Lab.objects.filter(college=request.user.college)
+            else:
+                labs = Lab.objects.all()
         
         # Define available slots
         available_slots = [
@@ -1001,6 +1007,7 @@ def book_lab_slot_api(request):
         date_str = data.get('date')
         slot = data.get('slot')
         booked_by = data.get('booked_by', 'Anonymous')
+        purpose = data.get('purpose', '')
         
         # Validate required fields
         if not all([lab_id, date_str, slot]):
@@ -1020,11 +1027,14 @@ def book_lab_slot_api(request):
         
         # Get the lab
         try:
-            lab = Lab.objects.get(id=lab_id)
+            if request.user.college:
+                lab = Lab.objects.get(id=lab_id, college=request.user.college)
+            else:
+                lab = Lab.objects.get(id=lab_id)
         except Lab.DoesNotExist:
             return JsonResponse({
                 'success': False,
-                'error': f'Lab with ID {lab_id} does not exist'
+                'error': f'Lab with ID {lab_id} does not exist or you do not have permission'
             }, status=404)
         
         # Check if slot is already booked
@@ -1038,7 +1048,8 @@ def book_lab_slot_api(request):
             return JsonResponse({
                 'success': False,
                 'error': f'Lab {lab.name} is already booked for {date_str} during {slot}',
-                'booked_by': existing_booking.booked_by
+                'booked_by': existing_booking.booked_by,
+                'purpose': existing_booking.purpose
             }, status=409)  # 409 Conflict
         
         # Create the booking
@@ -1046,7 +1057,8 @@ def book_lab_slot_api(request):
             lab=lab,
             date=date,
             slot=slot,
-            booked_by=booked_by
+            booked_by=booked_by,
+            purpose=purpose
         )
         
         return JsonResponse({
@@ -1055,6 +1067,86 @@ def book_lab_slot_api(request):
             'booking': serialize_lab_schedule(booking)
         }, status=201)
         
+    except json.JSONDecodeError:
+        return JsonResponse({
+            'success': False,
+            'error': 'Invalid JSON in request body'
+        }, status=400)
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'error': str(e)
+        }, status=500)
+
+
+@login_required
+@require_http_methods(["POST"])
+def unbook_lab_slot_api(request):
+    """
+    API endpoint to unbook an existing lab slot.
+    
+    POST Parameters (JSON):
+    - lab_id: ID of the lab to unbook
+    - date: Date in YYYY-MM-DD format
+    - slot: Time slot (e.g., "09:00-11:00")
+    """
+    try:
+        # Require TPC Admin role
+        if request.user.role != CustomUser.Role.TPC_ADMIN:
+            return JsonResponse({'success': False, 'error': 'Only TPC Admins can modify lab bookings'}, status=403)
+
+        data = json.loads(request.body)
+        
+        lab_id = data.get('lab_id')
+        date_str = data.get('date')
+        slot = data.get('slot')
+        
+        # Validate required fields
+        if not all([lab_id, date_str, slot]):
+            return JsonResponse({
+                'success': False,
+                'error': 'Missing required fields: lab_id, date, slot'
+            }, status=400)
+            
+        # Parse date
+        try:
+            date = datetime.strptime(date_str, '%Y-%m-%d').date()
+        except ValueError:
+            return JsonResponse({
+                'success': False,
+                'error': 'Invalid date format. Use YYYY-MM-DD'
+            }, status=400)
+            
+        # Get the lab
+        try:
+            if request.user.college:
+                lab = Lab.objects.get(id=lab_id, college=request.user.college)
+            else:
+                lab = Lab.objects.get(id=lab_id)
+        except Lab.DoesNotExist:
+            return JsonResponse({
+                'success': False,
+                'error': f'Lab with ID {lab_id} does not exist or you do not have permission'
+            }, status=404)
+            
+        # Check if slot exists
+        try:
+            booking = LabSchedule.objects.get(
+                lab=lab,
+                date=date,
+                slot=slot
+            )
+            booking.delete()
+            return JsonResponse({
+                'success': True,
+                'message': f'Successfully unbooked Lab {lab.name} on {date_str} during {slot}'
+            }, status=200)
+        except LabSchedule.DoesNotExist:
+            return JsonResponse({
+                'success': False,
+                'error': 'No existing booking found for this slot'
+            }, status=404)
+
     except json.JSONDecodeError:
         return JsonResponse({
             'success': False,
@@ -1099,10 +1191,13 @@ def get_booking_details_api(request):
         
         # Get the lab
         try:
-            lab = Lab.objects.get(id=lab_id)
+            if request.user.college:
+                lab = Lab.objects.get(id=lab_id, college=request.user.college)
+            else:
+                lab = Lab.objects.get(id=lab_id)
         except Lab.DoesNotExist:
             return JsonResponse({
-                'error': f'Lab with ID {lab_id} does not exist'
+                'error': f'Lab with ID {lab_id} does not exist or you do not have permission'
             }, status=404)
         
         # Check for booking
@@ -1116,6 +1211,7 @@ def get_booking_details_api(request):
             return JsonResponse({
                 'is_booked': True,
                 'booked_by': booking.booked_by,
+                'purpose': booking.purpose,
                 'booking_time': booking.created_at.isoformat(),
                 'lab_name': lab.name,
                 'date': date_str,
@@ -1141,7 +1237,11 @@ def get_all_labs_api(request):
     Returns a list of all labs in the database.
     """
     try:
-        labs = Lab.objects.all().order_by('id')
+        if request.user.college:
+            labs = Lab.objects.filter(college=request.user.college).order_by('id')
+        else:
+            labs = Lab.objects.all().order_by('id')
+            
         labs_data = [serialize_lab(lab) for lab in labs]
         
         return JsonResponse({
@@ -1150,6 +1250,72 @@ def get_all_labs_api(request):
         })
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
+
+
+@login_required
+@require_http_methods(["POST"])
+def add_lab_api(request):
+    """
+    API endpoint to add a new lab for the current TPC admin's college.
+    """
+    try:
+        # Require TPC Admin role
+        if request.user.role != CustomUser.Role.TPC_ADMIN:
+            return JsonResponse({'success': False, 'error': 'Only TPC Admins can add labs'}, status=403)
+            
+        if not request.user.college:
+            return JsonResponse({'success': False, 'error': 'You must be associated with a college to add a lab'}, status=403)
+            
+        data = json.loads(request.body)
+        lab_name = data.get('name', '').strip()
+        
+        if not lab_name:
+            return JsonResponse({'success': False, 'error': 'Lab name is required'}, status=400)
+            
+        # Check if a lab with this name already exists for this college
+        if Lab.objects.filter(name__iexact=lab_name, college=request.user.college).exists():
+            return JsonResponse({'success': False, 'error': 'A lab with this name already exists in your college'}, status=400)
+            
+        # Create the new lab
+        lab = Lab.objects.create(
+            name=lab_name,
+            college=request.user.college
+        )
+        
+        return JsonResponse({
+            'success': True,
+            'lab': serialize_lab(lab)
+        })
+        
+    except json.JSONDecodeError:
+        return JsonResponse({'success': False, 'error': 'Invalid JSON data'}, status=400)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@require_http_methods(["DELETE"])
+def remove_lab_api(request, lab_id):
+    """
+    API endpoint to remove an existing lab for the current TPC admin's college.
+    """
+    try:
+        # Require TPC Admin role
+        if request.user.role != CustomUser.Role.TPC_ADMIN:
+            return JsonResponse({'success': False, 'error': 'Only TPC Admins can remove labs'}, status=403)
+            
+        if not request.user.college:
+            return JsonResponse({'success': False, 'error': 'You must be associated with a college to remove a lab'}, status=403)
+            
+        try:
+            lab = Lab.objects.get(id=lab_id, college=request.user.college)
+            lab.delete()
+            return JsonResponse({'success': True})
+        except Lab.DoesNotExist:
+            return JsonResponse({'success': False, 'error': 'Lab not found or you do not have permission to delete it'}, status=404)
+            
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
 
 

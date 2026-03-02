@@ -44,8 +44,11 @@ urlpatterns = [
     
     # Lab Management API endpoints
     path('api/labs/', views.get_all_labs_api, name='api-all-labs'),
+    path('api/labs/add/', views.add_lab_api, name='api-add-lab'),
+    path('api/labs/<int:lab_id>/remove/', views.remove_lab_api, name='api-remove-lab'),
     path('api/lab-schedule/', views.get_lab_schedule_api, name='api-lab-schedule'),
     path('api/book-slot/', views.book_lab_slot_api, name='api-book-slot'),
+    path('api/unbook-slot/', views.unbook_lab_slot_api, name='api-unbook-slot'),
     path('api/booking-details/', views.get_booking_details_api, name='api-booking-details'),
     path('apply/<int:drive_id>/', views.apply_to_drive_view, name='apply_to_drive'),
     path('application/<int:app_id>/update/<str:status>/', views.update_application_status, name='update_application_status'),
