@@ -1,4 +1,5 @@
 {% extends 'pages/tpc_sidebar.html' %}
+{% load static %}
 
 {% block title %}Communication Center - LaunchPad{% endblock %}
 
@@ -6,130 +7,154 @@
 
 {% block top_bar %}
 <header class="dashboard-header flex justify-between items-center px-6 py-4">
-    <div class="flex items-center">
-        <h2 class="text-xl font-semibold" style="color: var(--accent-color);">Communication Center</h2>
+  <div class="flex items-center">
+    <h2 class="text-xl font-semibold" style="color: var(--accent-color);">Communication Center</h2>
+  </div>
+
+  <div class="flex items-center space-x-6">
+    <div class="relative">
+      <button id="notificationToggle" class="action-btn relative p-2 rounded-lg transition" style="border: none;">
+        <i class="fas fa-bell text-xl"></i>
+        <span
+          class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">2</span>
+      </button>
+      <div class="notification-dropdown absolute right-0 mt-2 w-80 rounded-lg shadow-lg border hidden"
+        id="notificationDropdown"
+        style="z-index: 1000; background-color: var(--bg-card); border-color: var(--border-color);">
+        <div class="p-3 border-b font-semibold" style="border-color: var(--border-color);">Notifications</div>
+        <div class="p-3 border-b transition hover-lift" style="border-color: var(--border-color); cursor: pointer;">
+          <div class="font-medium">New application submitted</div>
+          <div class="text-sm" style="color: var(--text-secondary);">Student: John Doe - Position: Software Engineer
+          </div>
+          <div class="text-xs mt-1" style="color: var(--text-secondary); opacity: 0.8;">2 hours ago</div>
+        </div>
+        <div class="p-3 text-center">
+          <a href="#" class="text-sm" style="color: var(--accent-color);">View All Notifications</a>
+        </div>
+      </div>
     </div>
 
-    <div class="flex items-center space-x-6">
-        <div class="relative">
-            <button id="notificationToggle" class="action-btn relative p-2 rounded-lg transition" style="border: none;">
-                <i class="fas fa-bell text-xl"></i>
-                <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">2</span>
-            </button>
-            <div class="notification-dropdown absolute right-0 mt-2 w-80 rounded-lg shadow-lg border hidden"
-                id="notificationDropdown"
-                style="z-index: 1000; background-color: var(--bg-card); border-color: var(--border-color);">
-                <div class="p-3 border-b font-semibold" style="border-color: var(--border-color);">Notifications</div>
-                <div class="p-3 border-b transition hover-lift" style="border-color: var(--border-color); cursor: pointer;">
-                    <div class="font-medium">New application submitted</div>
-                    <div class="text-sm" style="color: var(--text-secondary);">Student: John Doe - Position: Software Engineer</div>
-                    <div class="text-xs mt-1" style="color: var(--text-secondary); opacity: 0.8;">2 hours ago</div>
-                </div>
-                <div class="p-3 text-center">
-                    <a href="#" class="text-sm" style="color: var(--accent-color);">View All Notifications</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="relative">
-            <button id="themeToggle" class="action-btn p-2 rounded-lg transition" style="border: none;">
-                <i class="fas fa-moon"></i>
-            </button>
-        </div>
-
-        <div class="relative">
-            <form action="{% url 'logout' %}" method="POST" class="inline">
-                {% csrf_token %}
-                <button type="submit" class="action-btn p-2 block rounded-lg transition" title="Logout" style="border: none;">
-                    <i class="fas fa-sign-out-alt"></i>
-                </button>
-            </form>
-        </div>
+    <div class="relative">
+      <button id="themeToggle" class="action-btn p-2 rounded-lg transition" style="border: none;">
+        <i class="fas fa-moon"></i>
+      </button>
     </div>
+
+    <div class="relative">
+      <form action="{% url 'logout' %}" method="POST" class="inline">
+        {% csrf_token %}
+        <button type="submit" class="action-btn p-2 block rounded-lg transition" title="Logout" style="border: none;">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </form>
+    </div>
+  </div>
 </header>
 {% endblock %}
 
 {% block sidebar %}
 <aside id="sidebar" class="sidebar">
-    <div class="h-[73px] flex items-center w-full" style="padding-left: 40px; border-bottom: 1px solid var(--border-color);">
-        <i class="fas fa-rocket text-2xl flex-shrink-0 flex items-center justify-center" style="width: 24px; color: var(--accent-color);"></i>
-        <h3 class="menu-text text-lg font-bold tracking-wide" style="margin-left: 16px; white-space: nowrap; color: var(--accent-color);">LaunchPad</h3>
-    </div>
+  <div class="h-[73px] flex items-center w-full"
+    style="padding-left: 40px; border-bottom: 1px solid var(--border-color);">
+    <img src="{% static 'images/logo.png' %}" alt="LaunchPad Logo" class="flex-shrink-0"
+      style="width: 68px; height: 68px; object-fit: contain;">
+    <h3 class="menu-text text-lg font-bold tracking-wide"
+      style="margin-left: 16px; white-space: nowrap; color: var(--accent-color);">LaunchPad</h3>
+  </div>
 
-    <ul class="sidebar-menu p-4">
-        <li>
-            <a href="{% url 'tpc-admin' %}" class="{% if request.resolver_match.url_name == 'tpc-admin' %}active{% endif %}" data-tooltip="Dashboard">
-                <i class="fas fa-home"></i>
-                <span class="menu-text">Dashboard</span>
-            </a>
-        </li>
-        <li>
-            <a href="{% url 'placement-applications' %}" class="{% if request.resolver_match.url_name == 'placement-applications' %}active{% endif %}" data-tooltip="Applications">
-                <i class="fas fa-file-alt"></i>
-                <span class="menu-text">Applications</span>
-            </a>
-        </li>
-        <li>
-            <a href="{% url 'job-listings' %}" class="{% if request.resolver_match.url_name == 'job-listings' %}active{% endif %}" data-tooltip="Job Listings">
-                <i class="fas fa-briefcase"></i>
-                <span class="menu-text">Job Listings</span>
-            </a>
-        </li>
-        <li>
-            <a href="{% url 'tpc_communications' %}" class="{% if request.resolver_match.url_name == 'tpc_communications' %}active{% endif %}" data-tooltip="Communication">
-                <i class="fas fa-comments"></i>
-                <span class="menu-text">Communication</span>
-            </a>
-        </li>
-        <li>
-            <a href="{% url 'manage-students' %}" class="{% if request.resolver_match.url_name == 'manage-students' %}active{% endif %}" data-tooltip="Student Data">
-                <i class="fas fa-users"></i>
-                <span class="menu-text">Student Management</span>
-            </a>
-        </li>
-        <li>
-            <a href="{% url 'lab-management' %}" class="{% if request.resolver_match.url_name == 'lab-management' %}active{% endif %}" data-tooltip="Lab Management">
-                <i class="fas fa-flask"></i>
-                <span class="menu-text">Lab Management</span>
-            </a>
-        </li>
-        <li>
-            <a href="{% url 'poster_generation' %}" class="{% if request.resolver_match.url_name == 'poster_generation' %}active{% endif %}" data-tooltip="Poster Generation">
-                <i class="fas fa-image"></i>
-                <span class="menu-text">Poster Generation</span>
-            </a>
-        </li>
-        <li>
-            <a href="{% url 'statistics' %}" class="{% if request.resolver_match.url_name == 'statistics' %}active{% endif %}" data-tooltip="Statistics">
-                <i class="fas fa-chart-pie"></i>
-                <span class="menu-text">Statistics</span>
-            </a>
-        </li>
-        <li>
-            <a href="{% url 'manage-training' %}" class="{% if request.resolver_match.url_name == 'manage-training' %}active{% endif %}" data-tooltip="Manage Training">
-                <i class="fas fa-chalkboard-teacher"></i>
-                <span class="menu-text">Manage Training</span>
-            </a>
-        </li>
-        <li>
-            <a href="{% url 'manage-announcements' %}" class="{% if request.resolver_match.url_name == 'manage-announcements' %}active{% endif %}" data-tooltip="Announcements">
-                <i class="fas fa-bullhorn"></i>
-                <span class="menu-text">Announcements</span>
-            </a>
-        </li>
-        <li>
-            <a href="{% url 'upload-statistics' %}" class="{% if request.resolver_match.url_name == 'upload-statistics' %}active{% endif %}" data-tooltip="Upload Statistics">
-                <i class="fas fa-upload"></i>
-                <span class="menu-text">Upload Statistics</span>
-            </a>
-        </li>
-        <li>
-            <a href="#" data-tooltip="Settings">
-                <i class="fas fa-cog"></i>
-                <span class="menu-text">Settings</span>
-            </a>
-        </li>
-    </ul>
+  <ul class="sidebar-menu p-4">
+    <li>
+      <a href="{% url 'tpc-admin' %}" class="{% if request.resolver_match.url_name == 'tpc-admin' %}active{% endif %}"
+        data-tooltip="Dashboard">
+        <i class="fas fa-home"></i>
+        <span class="menu-text">Dashboard</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'placement-applications' %}"
+        class="{% if request.resolver_match.url_name == 'placement-applications' %}active{% endif %}"
+        data-tooltip="Applications">
+        <i class="fas fa-file-alt"></i>
+        <span class="menu-text">Applications</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'job-listings' %}"
+        class="{% if request.resolver_match.url_name == 'job-listings' %}active{% endif %}" data-tooltip="Job Listings">
+        <i class="fas fa-briefcase"></i>
+        <span class="menu-text">Job Listings</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'tpc_communications' %}"
+        class="{% if request.resolver_match.url_name == 'tpc_communications' %}active{% endif %}"
+        data-tooltip="Communication">
+        <i class="fas fa-comments"></i>
+        <span class="menu-text">Communication</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'manage-students' %}"
+        class="{% if request.resolver_match.url_name == 'manage-students' %}active{% endif %}"
+        data-tooltip="Student Data">
+        <i class="fas fa-users"></i>
+        <span class="menu-text">Student Management</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'lab-management' %}"
+        class="{% if request.resolver_match.url_name == 'lab-management' %}active{% endif %}"
+        data-tooltip="Lab Management">
+        <i class="fas fa-flask"></i>
+        <span class="menu-text">Lab Management</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'poster_generation' %}"
+        class="{% if request.resolver_match.url_name == 'poster_generation' %}active{% endif %}"
+        data-tooltip="Poster Generation">
+        <i class="fas fa-image"></i>
+        <span class="menu-text">Poster Generation</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'statistics' %}" class="{% if request.resolver_match.url_name == 'statistics' %}active{% endif %}"
+        data-tooltip="Statistics">
+        <i class="fas fa-chart-pie"></i>
+        <span class="menu-text">Statistics</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'manage-training' %}"
+        class="{% if request.resolver_match.url_name == 'manage-training' %}active{% endif %}"
+        data-tooltip="Manage Training">
+        <i class="fas fa-chalkboard-teacher"></i>
+        <span class="menu-text">Manage Training</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'manage-announcements' %}"
+        class="{% if request.resolver_match.url_name == 'manage-announcements' %}active{% endif %}"
+        data-tooltip="Announcements">
+        <i class="fas fa-bullhorn"></i>
+        <span class="menu-text">Announcements</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'upload-statistics' %}"
+        class="{% if request.resolver_match.url_name == 'upload-statistics' %}active{% endif %}"
+        data-tooltip="Upload Statistics">
+        <i class="fas fa-upload"></i>
+        <span class="menu-text">Upload Statistics</span>
+      </a>
+    </li>
+    <li>
+      <a href="#" data-tooltip="Settings">
+        <i class="fas fa-cog"></i>
+        <span class="menu-text">Settings</span>
+      </a>
+    </li>
+  </ul>
 </aside>
 <div class="overlay" id="overlay"></div>
 {% endblock %}
@@ -141,22 +166,23 @@
   </div>
 
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    
-    <div class="glass-card p-6 rounded-2xl h-[600px] flex flex-col border border-indigo-500/20" style="background: var(--bg-card);">
+
+    <div class="glass-card p-6 rounded-2xl h-[600px] flex flex-col border border-indigo-500/20"
+      style="background: var(--bg-card);">
       <h3 class="text-xl font-semibold text-indigo-400 mb-4">Company Contacts</h3>
 
       <div class="space-y-4 overflow-y-auto custom-scrollbar flex-1 pr-2">
         {% for company in companies %}
         <div class="contact-item border border-indigo-500/20 rounded-lg p-4 cursor-pointer transition"
-             style="background: rgba(255,255,255,0.02);"
-             data-id="{{ company.id }}" 
-             onclick="loadChat({{ company.id }}, '{{ company.get_full_name|default:company.username|escapejs }}')">
+          style="background: rgba(255,255,255,0.02);" data-id="{{ company.id }}"
+          onclick="loadChat({{ company.id }}, '{{ company.get_full_name|default:company.username|escapejs }}')">
           <div class="flex items-center space-x-3">
             <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center">
               <i class="fas fa-building text-indigo-400"></i>
             </div>
             <div>
-              <p class="font-medium" style="color: var(--text-primary);">{{ company.get_full_name|default:company.username }}</p>
+              <p class="font-medium" style="color: var(--text-primary);">{{
+                company.get_full_name|default:company.username }}</p>
               <p class="text-xs" style="color: var(--text-secondary);">Recruiter</p>
             </div>
           </div>
@@ -167,9 +193,12 @@
       </div>
     </div>
 
-    <div class="lg:col-span-2 glass-card p-0 rounded-2xl flex flex-col h-[600px] overflow-hidden border border-indigo-500/20" style="background: var(--bg-card);">
-      
-      <div class="p-4 border-b border-indigo-500/20 flex items-center shadow-sm z-10 flex-shrink-0" style="background: rgba(0,0,0,0.2);">
+    <div
+      class="lg:col-span-2 glass-card p-0 rounded-2xl flex flex-col h-[600px] overflow-hidden border border-indigo-500/20"
+      style="background: var(--bg-card);">
+
+      <div class="p-4 border-b border-indigo-500/20 flex items-center shadow-sm z-10 flex-shrink-0"
+        style="background: rgba(0,0,0,0.2);">
         <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center mr-3">
           <i class="fas fa-comments text-indigo-400"></i>
         </div>
@@ -188,8 +217,11 @@
       <div class="p-4 border-t border-indigo-500/20 flex-shrink-0" style="background: rgba(0,0,0,0.2);">
         <form id="chatForm" class="flex space-x-3" onsubmit="sendMessage(event)">
           <input type="hidden" id="activeChatUserId" value="">
-          <input type="text" id="chatInput" disabled class="flex-1 p-3 rounded-lg border border-indigo-500/30 bg-transparent focus:border-indigo-400 focus:outline-none transition disabled:opacity-50" style="color: var(--text-primary);" placeholder="Type your message...">
-          <button type="submit" id="chatSendBtn" disabled class="px-6 py-2 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition font-bold disabled:opacity-50 disabled:cursor-not-allowed">
+          <input type="text" id="chatInput" disabled
+            class="flex-1 p-3 rounded-lg border border-indigo-500/30 bg-transparent focus:border-indigo-400 focus:outline-none transition disabled:opacity-50"
+            style="color: var(--text-primary);" placeholder="Type your message...">
+          <button type="submit" id="chatSendBtn" disabled
+            class="px-6 py-2 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition font-bold disabled:opacity-50 disabled:cursor-not-allowed">
             <i class="fas fa-paper-plane"></i>
           </button>
         </form>
@@ -212,7 +244,7 @@
   const chatSendBtn = document.getElementById('chatSendBtn');
 
   // 👉 NEW: Variables to track polling state
-  let chatPollInterval = null; 
+  let chatPollInterval = null;
   let lastMessageId = 0;
 
   function getCookie(name) {
@@ -243,8 +275,8 @@
       el.classList.remove('bg-indigo-500/10', 'border-indigo-500/50');
     });
     const selectedItem = document.querySelector(`.contact-item[data-id="${userId}"]`);
-    if(selectedItem) {
-        selectedItem.classList.add('bg-indigo-500/10', 'border-indigo-500/50');
+    if (selectedItem) {
+      selectedItem.classList.add('bg-indigo-500/10', 'border-indigo-500/50');
     }
 
     // 👉 NEW: Stop polling the previous chat when we switch to a new one
@@ -253,8 +285,8 @@
     fetch(`/api/chat/messages/${userId}/`)
       .then(response => response.json())
       .then(data => {
-        chatMessagesArea.innerHTML = ''; 
-        
+        chatMessagesArea.innerHTML = '';
+
         if (data.messages.length === 0) {
           chatMessagesArea.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-gray-500"><i class="fas fa-comments text-3xl mb-2 opacity-50"></i><p>No previous messages.</p></div>`;
           lastMessageId = 0;
@@ -265,7 +297,7 @@
           // Track the very last message we loaded
           lastMessageId = data.messages[data.messages.length - 1].id;
         }
-        
+
         chatMessagesArea.scrollTop = chatMessagesArea.scrollHeight;
 
         // 👉 NEW: Start checking for new messages every 3 seconds (3000ms)
@@ -284,10 +316,10 @@
       .then(data => {
         // Filter out messages we already have on the screen
         const newMessages = data.messages.filter(msg => msg.id > lastMessageId);
-        
+
         if (newMessages.length > 0) {
-          if(chatMessagesArea.innerHTML.includes("No previous messages")) {
-              chatMessagesArea.innerHTML = '';
+          if (chatMessagesArea.innerHTML.includes("No previous messages")) {
+            chatMessagesArea.innerHTML = '';
           }
           // Append only the newly received messages
           newMessages.forEach(msg => {
@@ -321,31 +353,31 @@
         content: content
       })
     })
-    .then(response => response.json())
-    .then(data => {
-      if (data.status === 'success') {
-        if(chatMessagesArea.innerHTML.includes("No previous messages")) {
+      .then(response => response.json())
+      .then(data => {
+        if (data.status === 'success') {
+          if (chatMessagesArea.innerHTML.includes("No previous messages")) {
             chatMessagesArea.innerHTML = '';
+          }
+          appendMessageToUI(data.message.content, data.message.timestamp, data.message.is_me);
+
+          // 👉 NEW: Update the tracker so the polling function doesn't duplicate this!
+          lastMessageId = data.message.id;
+
+          chatMessagesArea.scrollTop = chatMessagesArea.scrollHeight;
         }
-        appendMessageToUI(data.message.content, data.message.timestamp, data.message.is_me);
-        
-        // 👉 NEW: Update the tracker so the polling function doesn't duplicate this!
-        lastMessageId = data.message.id; 
-        
-        chatMessagesArea.scrollTop = chatMessagesArea.scrollHeight;
-      }
-    });
+      });
   }
 
   function appendMessageToUI(content, time, isMe) {
     const msgWrapper = document.createElement('div');
     msgWrapper.className = isMe ? "flex justify-end" : "flex justify-start";
-    
+
     // TPC Admin UI specific styles 
-    const bubbleStyle = isMe 
-      ? "background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.3); color: var(--text-primary); border-radius: 1rem 1rem 0.125rem 1rem; padding: 0.75rem; max-width: 75%; box-shadow: var(--shadow-soft);" 
+    const bubbleStyle = isMe
+      ? "background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.3); color: var(--text-primary); border-radius: 1rem 1rem 0.125rem 1rem; padding: 0.75rem; max-width: 75%; box-shadow: var(--shadow-soft);"
       : "background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 1rem 1rem 1rem 0.125rem; padding: 0.75rem; max-width: 75%; box-shadow: var(--shadow-soft);";
-    
+
     msgWrapper.innerHTML = `
       <div style="${bubbleStyle}">
         <p class="text-sm leading-relaxed">${content}</p>
@@ -354,7 +386,7 @@
         </p>
       </div>
     `;
-    
+
     chatMessagesArea.appendChild(msgWrapper);
   }
 

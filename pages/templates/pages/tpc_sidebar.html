@@ -1,4 +1,5 @@
 {% extends 'pages/base_layout.html' %}
+{% load static %}
 
 {% block title %}TPC Admin - LaunchPad{% endblock %}
 
@@ -101,8 +102,8 @@
 <aside id="sidebar" class="sidebar">
     <div class="h-[73px] flex items-center w-full"
         style="padding-left: 40px; border-bottom: 1px solid var(--border-color);">
-        <i class="fas fa-rocket text-2xl flex-shrink-0 flex items-center justify-center"
-            style="width: 24px; color: var(--accent-color);"></i>
+        <img src="{% static 'images/logo.png' %}" alt="LaunchPad Logo" class="flex-shrink-0"
+            style="width: 68px; height: 68px; object-fit: contain;">
         <h3 class="menu-text text-lg font-bold tracking-wide"
             style="margin-left: 16px; white-space: nowrap; color: var(--accent-color);">LaunchPad</h3>
     </div>
@@ -133,7 +134,9 @@
             </a>
         </li>
         <li>
-            <a href="{% url 'tpc_communications' %}" class="{% if request.resolver_match.url_name == 'tpc_communications' %}active{% endif %}" data-tooltip="Communication">
+            <a href="{% url 'tpc_communications' %}"
+                class="{% if request.resolver_match.url_name == 'tpc_communications' %}active{% endif %}"
+                data-tooltip="Communication">
                 <i class="fas fa-comments"></i>
                 <span class="menu-text">Communication</span>
             </a>
