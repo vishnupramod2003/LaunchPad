@@ -162,7 +162,18 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 # Redirect unauthenticated users to login page
 LOGIN_URL = '/login/'
 
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# settings.py
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+
+# Securely fetching from .env
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
+print(f"DEBUG EMAIL: {EMAIL_HOST_USER}")
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER) # Falls back to your email if not set
 
 CSRF_TRUSTED_ORIGINS = [
     'http://127.0.0.1:8000',
