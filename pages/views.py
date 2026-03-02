@@ -226,56 +226,112 @@ def manage_students_view(request):
     upload_form = StudentDataUploadForm()
 
     if request.method == 'POST':
-        upload_form = StudentDataUploadForm(request.POST, request.FILES)
-        if upload_form.is_valid():
-            csv_file = request.FILES['file']
-            try:
-                data_set = csv_file.read().decode('utf-8-sig')
-                io_string = io.StringIO(data_set)
-                next(io_string) # Skip header
-                reader = csv.reader(io_string, delimiter=',', quotechar='"')
-                
-                created_count = 0
-                errors = []
+        action = request.POST.get('action')
 
-                for i, row in enumerate(reader):
-                    # --- Keep track of the plain text password ---
-                    plain_password = None # Initialize
-                    try:
-                        # ... (Extract data from row as before) ...
-                        user_id = row[6] # Username
-                        first_name = row[1]
-                        last_name = row[2]
-                        email = row[8]
-                        plain_password = row[7] # Store the password from CSV
-                        roll_no = row[9]
-                        cgpa = row[3] if row[3] else None
-                        resume_url = row[4] if row[4] else None
-                        profile_picture_url = row[5] if row[5] else None
-                        branch = row[10] if len(row) > 10 and row[10] else None
+        # =========================================================
+        # LOGIC 1: SINGLE STUDENT ADDITION (From Modal)
+        # =========================================================
+        if action == 'add_single':
+            first_name = request.POST.get('first_name', '').strip()
+            last_name = request.POST.get('last_name', '').strip()
+            email = request.POST.get('email', '').strip()
+            roll_no = request.POST.get('roll_no', '').strip()
+            branch = request.POST.get('branch', '').strip()
+            cgpa = request.POST.get('cgpa')
 
-                        with transaction.atomic():
-                            user = CustomUser.objects.create_user(
-                                username=user_id,
-                                email=email,
-                                password=plain_password, # Use the password here
-                                first_name=first_name,
-                                last_name=last_name,
-                                role=CustomUser.Role.STUDENT,  # Set role to STUDENT
-                                college=request.user.college  # Assign to same college as TPC Admin
-                            )
-                            Student.objects.create(
-                                user=user,
-                                roll_no=roll_no,
-                                cgpa=cgpa,
-                                resume_url=resume_url,
-                                profile_picture_url=profile_picture_url,
-                                branch=branch
-                            )
+            # 1. Validation Check
+            if CustomUser.objects.filter(email=email).exists() or Student.objects.filter(roll_no=roll_no).exists():
+                messages.error(request, f"Failed: A student with the email '{email}' or roll number '{roll_no}' already exists.")
+            else:
+                try:
+                    with transaction.atomic():
+                        # 2. Generate secure credentials
+                        temp_password = get_random_string(length=10)
+                        username = roll_no  # Using Roll Number as their login Username
+
+                        # 3. Create the Base User
+                        user = CustomUser.objects.create_user(
+                            username=username,
+                            email=email,
+                            password=temp_password,
+                            first_name=first_name,
+                            last_name=last_name,
+                            role=CustomUser.Role.STUDENT,
+                            college=request.user.college # Lock them to this TPC Admin's college
+                        )
                         
-                        # --- Send the confirmation email ---
+                        # 4. Create the Student Profile
+                        Student.objects.create(
+                            user=user,
+                            roll_no=roll_no,
+                            branch=branch,
+                            cgpa=cgpa
+                        )
+
+                        # 5. Send Welcome Email
                         subject = 'Welcome to LaunchPad!'
-                        message = f"""Hi {first_name},
+                        message = f"Hi {first_name},\n\nYour account for the LaunchPad placement platform has been manually created by your TPC Admin.\n\nYou can log in using the following credentials:\nUsername: {username}\nPassword: {temp_password}\n\nPlease log in and change your password immediately.\n\nWelcome aboard!\nThe LaunchPad Team"
+                        send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email], fail_silently=True)
+
+                        messages.success(request, f"Success! Account for {first_name} {last_name} created and credentials emailed.")
+                except Exception as e:
+                    messages.error(request, f"An unexpected error occurred: {e}")
+            
+            return redirect('manage-students')
+
+        # =========================================================
+        # LOGIC 2: BULK CSV UPLOAD (Existing logic)
+        # =========================================================
+        else:
+            upload_form = StudentDataUploadForm(request.POST, request.FILES)
+            if upload_form.is_valid():
+                csv_file = request.FILES['file']
+                try:
+                    data_set = csv_file.read().decode('utf-8-sig')
+                    io_string = io.StringIO(data_set)
+                    next(io_string) # Skip header
+                    reader = csv.reader(io_string, delimiter=',', quotechar='"')
+                    
+                    created_count = 0
+                    errors = []
+
+                    for i, row in enumerate(reader):
+                        # --- Keep track of the plain text password ---
+                        plain_password = None # Initialize
+                        try:
+                            user_id = row[6] # Username
+                            first_name = row[1]
+                            last_name = row[2]
+                            email = row[8]
+                            plain_password = row[7] # Store the password from CSV
+                            roll_no = row[9]
+                            cgpa = row[3] if row[3] else None
+                            resume_url = row[4] if row[4] else None
+                            profile_picture_url = row[5] if row[5] else None
+                            branch = row[10] if len(row) > 10 and row[10] else None
+
+                            with transaction.atomic():
+                                user = CustomUser.objects.create_user(
+                                    username=user_id,
+                                    email=email,
+                                    password=plain_password, # Use the password here
+                                    first_name=first_name,
+                                    last_name=last_name,
+                                    role=CustomUser.Role.STUDENT,  # Set role to STUDENT
+                                    college=request.user.college  # Assign to same college as TPC Admin
+                                )
+                                Student.objects.create(
+                                    user=user,
+                                    roll_no=roll_no,
+                                    cgpa=cgpa,
+                                    resume_url=resume_url,
+                                    profile_picture_url=profile_picture_url,
+                                    branch=branch
+                                )
+                            
+                            # --- Send the confirmation email ---
+                            subject = 'Welcome to LaunchPad!'
+                            message = f"""Hi {first_name},
 
 Your account for the LaunchPad placement platform has been created.
 
@@ -287,33 +343,35 @@ Please log in and consider changing your password soon.
 
 Welcome aboard!
 The LaunchPad Team"""
-                        
-                        from_email = 'noreply@launchpad.com' # Or your desired sender address
-                        recipient_list = [email]
+                            
+                            from_email = 'noreply@launchpad.com' # Or your desired sender address
+                            recipient_list = [email]
 
-                        send_mail(subject, message, from_email, recipient_list, fail_silently=False)
-                        # --- End of email sending code ---
-                        
-                        created_count += 1
+                            send_mail(subject, message, from_email, recipient_list, fail_silently=False)
+                            
+                            created_count += 1
 
-                    # ... (Keep your existing except blocks for error handling) ...
-                    except IntegrityError as e:
-                         errors.append(f"Row {i+2}: Error creating user '{user_id}'. Likely duplicate username or email. ({e})")
-                    except IndexError:
-                        errors.append(f"Row {i+2}: Incorrect number of columns.")
-                    except ValueError as e:
-                         errors.append(f"Row {i+2}: Invalid data format (e.g., CGPA). ({e})")
-                    except Exception as e:
-                        errors.append(f"Row {i+2}: An unexpected error occurred: {e}")
+                        except IntegrityError as e:
+                             errors.append(f"Row {i+2}: Error creating user '{user_id}'. Likely duplicate username or email. ({e})")
+                        except IndexError:
+                            errors.append(f"Row {i+2}: Incorrect number of columns.")
+                        except ValueError as e:
+                             errors.append(f"Row {i+2}: Invalid data format (e.g., CGPA). ({e})")
+                        except Exception as e:
+                            errors.append(f"Row {i+2}: An unexpected error occurred: {e}")
 
-                # ... (Keep your feedback messages code) ...
+                    if errors:
+                        for error in errors:
+                            messages.warning(request, error)
+                    if created_count > 0:
+                        messages.success(request, f"Successfully created {created_count} student accounts!")
 
-            except Exception as e:
-                messages.error(request, f"Error reading or processing CSV file: {e}")
+                except Exception as e:
+                    messages.error(request, f"Error reading or processing CSV file: {e}")
             
             return redirect('manage-students')
 
-    # ... (Keep the GET request handling) ...
+    # --- GET REQUEST LOGIC (Displaying the page) ---
     students = Student.objects.filter(user__college=request.user.college).select_related('user').prefetch_related('resume')
     context = { 'students': students, 'upload_form': upload_form }
     return render(request, 'pages/manage-students.html', context)

@@ -532,17 +532,47 @@
 <div id="addStudentModal" class="modal">
   <div class="modal-content">
     <span class="close" onclick="closeAddStudentModal()">&times;</span>
-    <h3 class="modal-title">Add Student</h3>
-    <form>
-      <div class="form-group">
-        <label class="form-label">First Name</label>
-        <input type="text" placeholder="John">
+    <h3 class="modal-title">Add Single Student</h3>
+    
+    <form method="POST" action="{% url 'manage-students' %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_single">
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="form-group mb-2">
+          <label class="form-label text-sm text-gray-400">First Name</label>
+          <input type="text" name="first_name" placeholder="e.g. John" required>
+        </div>
+        <div class="form-group mb-2">
+          <label class="form-label text-sm text-gray-400">Last Name</label>
+          <input type="text" name="last_name" placeholder="e.g. Doe" required>
+        </div>
       </div>
-      <div class="form-group">
-        <label class="form-label">Last Name</label>
-        <input type="text" placeholder="Doe">
+
+      <div class="form-group mb-4">
+        <label class="form-label text-sm text-gray-400">Email Address</label>
+        <input type="email" name="email" placeholder="student@college.edu" required>
       </div>
-      <button type="submit" class="btn btn-primary w-full justify-center mt-4">Save Student</button>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="form-group mb-2">
+          <label class="form-label text-sm text-gray-400">Roll Number / ID</label>
+          <input type="text" name="roll_no" placeholder="e.g. CS2024001" required>
+        </div>
+        <div class="form-group mb-2">
+          <label class="form-label text-sm text-gray-400">Branch</label>
+          <input type="text" name="branch" placeholder="e.g. CSE" required>
+        </div>
+      </div>
+
+      <div class="form-group mb-6">
+        <label class="form-label text-sm text-gray-400">Current CGPA</label>
+        <input type="number" step="0.01" name="cgpa" placeholder="e.g. 8.5" min="0" max="10" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full justify-center text-lg font-bold">
+        <i class="fas fa-user-plus mr-2"></i> Create Student Account
+      </button>
     </form>
   </div>
 </div>
