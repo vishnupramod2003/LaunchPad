@@ -101,13 +101,15 @@ class Student(models.Model):
 
 class Lab(models.Model):
     """Model to store lab information"""
-    name = models.CharField(max_length=50, unique=True)
+    name = models.CharField(max_length=50)
+    college = models.ForeignKey('CollegePartner', on_delete=models.CASCADE, related_name='labs', null=True, blank=True)
     
     def __str__(self):
         return f"Lab {self.name}"
     
     class Meta:
         ordering = ['name']
+        unique_together = [['name', 'college']]
 
 
 class LabSchedule(models.Model):
@@ -116,10 +118,11 @@ class LabSchedule(models.Model):
     date = models.DateField()
     slot = models.CharField(max_length=50)  # e.g., "09:00-11:00"
     booked_by = models.CharField(max_length=200)  # Username or email of person who booked
+    purpose = models.CharField(max_length=500, blank=True, null=True) # Purpose of the booking
     created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
-        return f"{self.lab.name} - {self.date} ({self.slot}) - Booked by {self.booked_by}"
+        return f"{self.lab.name} - {self.date} ({self.slot}) - Booked for: {self.purpose or 'No purpose'}"
     
     class Meta:
         # Prevent double booking: each lab can only be booked once per date+slot
