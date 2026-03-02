@@ -85,5 +85,8 @@ urlpatterns = [
     path('tpc-admin/communications/', views.tpc_communications_view, name='tpc_communications'),
     
     path('mark-notifications-read/', views.mark_notifications_read, name='mark_notifications_read'),
+    path('launchpad-admin/', views.launchpad_admin_view, name='launchpad-admin'),
+    path('launchpad-admin/college/<int:req_id>/<str:action>/', views.process_college_request, name='process-college-request'),
+    path('launchpad-admin/company/<int:req_id>/<str:action>/', views.process_company_request, name='process-company-request'),
 
 ]

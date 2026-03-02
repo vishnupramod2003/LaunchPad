@@ -12,6 +12,13 @@ from django.utils.crypto import get_random_string
 from django.db.models import Avg, Max, Sum
 from django.views.decorators.http import require_http_methods
 from .models import JobOffer
+from .models import (
+    CustomUser, Student, CollegePartner, PlacementDrive, 
+    JobApplication, StudentResume, TrainingSession, 
+    TrainingFeedback, Announcement, Branch, PlacementStatistic, 
+    DriveFeedback, AlumniPost, AlumniReply, Notification,
+    CollegeRequest, CompanyRequest
+)
 
 import io
 import csv
@@ -97,6 +104,31 @@ def college_request_view(request):
     return render(request, 'pages/college-request.html', {'form': form})
 
 def company_request_view(request):
+    """Catches the public company registration form and saves it as Pending"""
+    if request.method == 'POST':
+        company_name = request.POST.get('company_name')
+        company_website = request.POST.get('company_website')
+        contact_name = request.POST.get('contact_name')
+        contact_email = request.POST.get('contact_email')
+        contact_phone = request.POST.get('contact_phone')
+        designation = request.POST.get('designation')
+        
+        # Prevent duplicate requests
+        if CompanyRequest.objects.filter(contact_email=contact_email).exists():
+            messages.warning(request, "A request from this email already exists.")
+            return redirect('company-request')
+
+        CompanyRequest.objects.create(
+            company_name=company_name,
+            company_website=company_website,
+            contact_name=contact_name,
+            contact_email=contact_email,
+            contact_phone=contact_phone,
+            designation=designation
+        )
+        messages.success(request, 'Your registration request has been submitted successfully! We will contact you soon.')
+        return redirect('landing')
+        
     return render(request, 'pages/company-request.html')
 
 @company_required
@@ -413,10 +445,30 @@ def tpc_admin_view(request):
 
     # --- 2. Live Counts for Quick Stats ---
     try:
-        pending_applications = 0
-        active_jobs = 0
-        total_students = CustomUser.objects.filter(role='STUDENT').count()
-        upcoming_drives = PlacementDrive.objects.filter(drive_date__gte=timezone.now().date()).count()
+        # 👉 FIX 1: Filter students by this exact college
+        total_students = CustomUser.objects.filter(
+            role='STUDENT', 
+            college=request.user.college
+        ).count()
+        
+        # 👉 FIX 2: Count real pending applications for this college's students
+        pending_applications = JobApplication.objects.filter(
+            status='Pending', 
+            student__user__college=request.user.college
+        ).count()
+        
+        # 👉 FIX 3: Count real active jobs approved for this college
+        active_jobs = PlacementDrive.objects.filter(
+            status='Approved', 
+            colleges=request.user.college
+        ).count()
+        
+        # 👉 FIX 4: Count upcoming drives targeted at this college
+        upcoming_drives = PlacementDrive.objects.filter(
+            drive_date__gte=timezone.now().date(), 
+            colleges=request.user.college
+        ).count()
+        
     except Exception as e:
         print(f"Error fetching quick stats: {e}")
         pending_applications = 0
@@ -438,10 +490,9 @@ def tpc_admin_view(request):
             placement_data[year] = {'branches': {}}
         placement_data[year]['branches'][stat.branch.code] = stat.placed_students
 
-    # 👉 NEW: Fetch all Company users to populate the TPC Admin's chat contact list
+    # Fetch all Company users to populate the TPC Admin's chat contact list
     companies = CustomUser.objects.filter(role='COMPANY')
 
-    # --- 4. Pass Everything to the Template ---
     context = {
         'pending_drives': pending_drives,
         'pending_applications': pending_applications,
@@ -450,7 +501,7 @@ def tpc_admin_view(request):
         'upcoming_drives': upcoming_drives,
         'placement_data_json': placement_data,
         'available_years': available_years,
-        'companies': companies, # 👉 NEW: Added to context
+        'companies': companies,
     }
     
     return render(request, 'pages/tpc-admin.html', context)
@@ -470,7 +521,6 @@ def logout_view(request):
 
 def landing_redirect_view(request):
     if request.user.is_authenticated:
-        # FIX: Access the role from request.user
         role = request.user.role.upper() 
         
         if role == 'STUDENT':
@@ -481,6 +531,8 @@ def landing_redirect_view(request):
             return redirect('company8')
         elif role == 'ALUMNI':
             return redirect('alumni-connect')
+        elif role == 'LAUNCHPAD_ADMIN':
+            return redirect('launchpad-admin')
         else:
             return redirect('student-dashboard')
     else:
@@ -501,10 +553,7 @@ def register_view(request):
 
 
 def custom_login_view(request):
-    """
-    Custom login view with role-based redirection.
-    Redirects users to different dashboards based on their role.
-    """
+    """Custom login view with role-based redirection."""
     if request.method == 'POST':
         form = AuthenticationForm(request, data=request.POST)
         if form.is_valid():
@@ -524,8 +573,9 @@ def custom_login_view(request):
                     return redirect('company8')
                 elif user.role == CustomUser.Role.ALUMNI:
                     return redirect('alumni-connect')
+                elif user.role == CustomUser.Role.LAUNCHPAD_ADMIN:
+                    return redirect('launchpad-admin')
                 else:
-                    # Default fallback
                     return redirect('student-dashboard')
             else:
                 messages.error(request, "Invalid username or password.")
@@ -1909,3 +1959,120 @@ def mark_notifications_read(request):
         request.user.notifications.filter(is_read=False).update(is_read=True)
         return JsonResponse({'status': 'success'})
     return JsonResponse({'status': 'error', 'message': 'Unauthorized'}, status=403)
+
+
+
+# =================================================================
+# LAUNCHPAD ADMINISTRATOR VIEWS
+# =================================================================
+
+@login_required
+def launchpad_admin_view(request):
+    """Main dashboard for the System Administrator"""
+    # Security Check: Only LaunchPad Admins allowed!
+    if request.user.role != 'LAUNCHPAD_ADMIN':
+        messages.error(request, "Unauthorized access.")
+        return redirect('landing')
+        
+    # Fetch all Pending Requests
+    pending_colleges = CollegeRequest.objects.filter(status='Pending').order_by('-requested_on')
+    pending_companies = CompanyRequest.objects.filter(status='Pending').order_by('-requested_on')
+    
+    # Calculate some quick stats
+    context = {
+        'pending_colleges': pending_colleges,
+        'pending_companies': pending_companies,
+        'total_colleges': CollegePartner.objects.count(),
+        'total_companies': CustomUser.objects.filter(role='COMPANY').count(),
+        'total_students': CustomUser.objects.filter(role='STUDENT').count()
+    }
+    return render(request, 'pages/launchpad_admin.html', context)
+
+
+@login_required
+def process_college_request(request, req_id, action):
+    """Approves/Rejects College. If Approved, creates a TPC Admin account."""
+    if request.user.role != 'LAUNCHPAD_ADMIN': return redirect('landing')
+    
+    req = get_object_or_404(CollegeRequest, id=req_id)
+    
+    if action == 'approve':
+        req.status = 'Approved'
+        req.save()
+        
+        # 1. Generate Credentials
+        temp_password = get_random_string(length=10)
+        base_username = req.contact_email.split('@')[0]
+        
+        # 2. Create the TPC Admin User
+        user = CustomUser.objects.create_user(
+            username=f"tpc_{base_username}",
+            email=req.contact_email,
+            password=temp_password,
+            first_name="TPC",
+            last_name="Admin",
+            role='TPC_ADMIN'
+        )
+        
+        # 3. Create the CollegePartner link
+        partner = CollegePartner.objects.create(
+            college=req,
+            contact_email=req.contact_email,
+            contact_phone=req.contact_phone
+        )
+        user.college = partner
+        user.save()
+        
+        # 4. Send Welcome Email
+        subject = "College Registration Approved - LaunchPad"
+        message = f"Welcome to LaunchPad!\n\nYour college '{req.college_name}' has been approved.\n\nHere are your TPC Admin credentials:\nUsername: {user.username}\nPassword: {temp_password}\n\nPlease log in and change your password immediately."
+        send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [req.contact_email], fail_silently=True)
+        
+        messages.success(request, f"Approved! TPC Admin credentials sent to {req.contact_email}.")
+        
+    elif action == 'reject':
+        req.status = 'Rejected'
+        req.save()
+        messages.warning(request, f"Request from {req.college_name} was rejected.")
+        
+    return redirect('launchpad-admin')
+
+
+@login_required
+def process_company_request(request, req_id, action):
+    """Approves/Rejects Company. If Approved, creates a Company account."""
+    if request.user.role != 'LAUNCHPAD_ADMIN': return redirect('landing')
+    
+    req = get_object_or_404(CompanyRequest, id=req_id)
+    
+    if action == 'approve':
+        req.status = 'Approved'
+        req.save()
+        
+        # 1. Generate Credentials
+        temp_password = get_random_string(length=10)
+        base_username = req.contact_email.split('@')[0]
+        
+        # 2. Create the Company User
+        CustomUser.objects.create_user(
+            username=f"hr_{base_username}",
+            email=req.contact_email,
+            password=temp_password,
+            first_name=req.contact_name,
+            last_name=req.company_name, # Storing company name in last_name for easy access
+            role='COMPANY'
+        )
+        
+        # 3. Send Welcome Email
+        subject = "Company Registration Approved - LaunchPad"
+        message = f"Hello {req.contact_name},\n\nYour company '{req.company_name}' has been approved to recruit on LaunchPad.\n\nHere are your Recruiter credentials:\nUsername: hr_{base_username}\nPassword: {temp_password}\n\nPlease log in and change your password immediately."
+        send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [req.contact_email], fail_silently=True)
+        
+        messages.success(request, f"Approved! Recruiter credentials sent to {req.contact_email}.")
+        
+    elif action == 'reject':
+        req.status = 'Rejected'
+        req.save()
+        messages.warning(request, f"Request from {req.company_name} was rejected.")
+        
+    return redirect('launchpad-admin')

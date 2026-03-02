@@ -11,12 +11,13 @@ class CustomUser(AbstractUser):
         STUDENT = 'STUDENT', 'Student'
         TPC_ADMIN = 'TPC_ADMIN', 'TPC Admin'
         COMPANY = 'COMPANY', 'Company'
-        ALUMNI = 'ALUMNI', 'Alumni'  # <-- ADDED THIS LINE HERE!
+        ALUMNI = 'ALUMNI', 'Alumni'
+        LAUNCHPAD_ADMIN = 'LAUNCHPAD_ADMIN', 'LaunchPad Admin'  # 👉 NEW: The System Admin
     
     role = models.CharField(
         max_length=20,
         choices=Role.choices,
-        default=Role.STUDENT,        # <-- Notice this stays uppercase STUDENT
+        default=Role.STUDENT,
         help_text='User role for access control and redirection'
     )
     
@@ -41,6 +42,28 @@ class CollegeRequest(models.Model):
 
     def __str__(self):
         return f"{self.college_name} ({self.status})"
+    
+
+class CompanyRequest(models.Model):
+    """Stores incoming registration requests from Companies/Recruiters"""
+    STATUS_CHOICES = [
+        ('Pending', 'Pending'),
+        ('Approved', 'Approved'),
+        ('Rejected', 'Rejected'),
+    ]
+
+    company_name = models.CharField(max_length=200)
+    company_website = models.URLField(blank=True, null=True)
+    contact_name = models.CharField(max_length=150)
+    contact_email = models.EmailField(unique=True)
+    contact_phone = models.CharField(max_length=15)
+    designation = models.CharField(max_length=100, blank=True, null=True)
+    
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='Pending')
+    requested_on = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.company_name} - {self.contact_name} ({self.status})"
     
 class CollegePartner(models.Model):
     # Link to the original, approved college request
