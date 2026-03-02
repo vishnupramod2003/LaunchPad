@@ -6,7 +6,8 @@ import '../screens/notifications_screen.dart';
 class StudentAppBar extends StatefulWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget>? actions;
-  const StudentAppBar({super.key, required this.title, this.actions});
+  final bool showBackButton;
+  const StudentAppBar({super.key, required this.title, this.actions, this.showBackButton = true});
 
   @override
   State<StudentAppBar> createState() => _StudentAppBarState();
@@ -41,8 +42,10 @@ class _StudentAppBarState extends State<StudentAppBar> {
   Widget build(BuildContext context) {
     return AppBar(
       title: Text(widget.title, style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
-      backgroundColor: Colors.indigo,
-      foregroundColor: Colors.white,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      automaticallyImplyLeading: widget.showBackButton,
+      foregroundColor: Colors.indigo.shade900,
       actions: [
         if (widget.actions != null) ...widget.actions!,
         Stack(

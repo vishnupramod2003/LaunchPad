@@ -84,8 +84,8 @@
 
                 <div class="flex-1">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="font-bold" style="color: var(--text-primary);">{{ post.author.first_name }} {{
-                            post.author.last_name }}</span>
+                        <span class="font-bold" style="color: var(--text-primary);">{{ post.author.first_name }}
+                            {{ post.author.last_name }}</span>
                         <span class="text-sm" style="color: var(--text-secondary);">@{{ post.author.username }}</span>
 
                         {% if post.author.role == 'ALUMNI' %}

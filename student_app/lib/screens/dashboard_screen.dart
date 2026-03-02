@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'dart:ui';
 import '../services/api_service.dart';
-import '../widgets/app_drawer.dart';
 import '../widgets/student_app_bar.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -61,8 +61,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const StudentAppBar(title: 'Placement Drives'),
-      drawer: const AppDrawer(currentRoute: 'Dashboard'),
+      backgroundColor: Colors.transparent,
+      appBar: const StudentAppBar(title: 'Placement Drives', showBackButton: false),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -74,13 +74,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       itemCount: _drives.length,
                       itemBuilder: (context, index) {
                         final drive = _drives[index];
-                        return Card(
-                          elevation: 3,
+                        return Container(
                           margin: const EdgeInsets.only(bottom: 16),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
+                          decoration: BoxDecoration(
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 10,
+                                spreadRadius: 2,
+                              )
+                            ]
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                              child: Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.6),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.white.withOpacity(0.8), width: 1.5),
+                                ),
+                                child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
@@ -139,8 +155,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ],
                             ),
                           ),
-                        );
-                      },
+                        ),
+                      ),
+                    );
+                  },
                     ),
             ),
     );

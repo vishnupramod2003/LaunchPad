@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'dart:ui';
 import '../services/api_service.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -60,10 +61,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: Text('Notifications', style: GoogleFonts.poppins(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        foregroundColor: Colors.indigo.shade900,
         actions: [
           IconButton(
             icon: const Icon(Icons.done_all),
@@ -72,15 +76,48 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _fetchNotifications,
-              child: _notifications.isEmpty
-                  ? Center(child: Text('No notifications yet.', style: GoogleFonts.poppins()))
-                  : ListView.builder(
-                      itemCount: _notifications.length,
-                      itemBuilder: (context, index) {
+      body: Container(
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFE0C3FC), Color(0xFF8EC5FC)],
+            stops: [0.0, 1.0],
+          ),
+        ),
+        child: SafeArea(
+          child: _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : RefreshIndicator(
+                  onRefresh: _fetchNotifications,
+                  child: _notifications.isEmpty
+                      ? Center(child: Text('No notifications yet.', style: GoogleFonts.poppins()))
+                      : SingleChildScrollView(
+                          padding: const EdgeInsets.all(24.0),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.6),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.white.withOpacity(0.8), width: 1.5),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.05),
+                                      blurRadius: 10,
+                                      spreadRadius: 2,
+                                    )
+                                  ],
+                                ),
+                                child: ListView.builder(
+                                  physics: const NeverScrollableScrollPhysics(), // Since it's in a SingleChildScrollView
+                                  shrinkWrap: true,
+                                  itemCount: _notifications.length,
+                                  itemBuilder: (context, index) {
                         final notification = _notifications[index];
                         final isRead = notification['is_read'] ?? false;
                         return Column(
@@ -122,7 +159,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         );
                       },
                     ),
+                  ),
+                ),
+              ),
             ),
+          ),
+        ),
+      ),
     );
   }
 }

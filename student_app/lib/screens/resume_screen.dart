@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'dart:ui';
 import '../services/api_service.dart';
-import '../widgets/app_drawer.dart';
 import '../widgets/student_app_bar.dart';
 
 class ResumeScreen extends StatefulWidget {
@@ -97,8 +97,11 @@ class _ResumeScreenState extends State<ResumeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
+      extendBodyBehindAppBar: true,
       appBar: StudentAppBar(
         title: 'My Resume',
+        showBackButton: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.save),
@@ -106,14 +109,42 @@ class _ResumeScreenState extends State<ResumeScreen> {
           ),
         ],
       ),
-      drawer: const AppDrawer(currentRoute: 'Resume'),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(16.0),
-              child: Form(
-                key: _formKey,
-                child: Column(
+      body: Container(
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFE0C3FC), Color(0xFF8EC5FC)],
+            stops: [0.0, 1.0],
+          ),
+        ),
+        child: SafeArea(
+          child: _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.all(24.0),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                      child: Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.6),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.white.withOpacity(0.8), width: 1.5),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                            )
+                          ],
+                        ),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
                   children: [
                     _buildTextField('Professional Summary', _summaryController),
                     _buildTextField('Technical Skills', _skillsController, maxLines: 2),
@@ -138,10 +169,15 @@ class _ResumeScreenState extends State<ResumeScreen> {
                               ),
                       ),
                     ),
-                  ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
+        ),
+      ),
     );
   }
 }

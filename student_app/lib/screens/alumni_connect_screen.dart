@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'dart:ui';
 import '../services/api_service.dart';
-import '../widgets/app_drawer.dart';
 import '../widgets/student_app_bar.dart';
 
 class AlumniConnectScreen extends StatefulWidget {
@@ -146,8 +146,8 @@ class _AlumniConnectScreenState extends State<AlumniConnectScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const StudentAppBar(title: 'Alumni Connect'),
-      drawer: const AppDrawer(currentRoute: 'Alumni'),
+      backgroundColor: Colors.transparent,
+      appBar: const StudentAppBar(title: 'Alumni Connect', showBackButton: false),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -161,13 +161,29 @@ class _AlumniConnectScreenState extends State<AlumniConnectScreen> {
                         final post = _posts[index];
                         final replies = post['replies'] as List<dynamic>? ?? [];
 
-                        return Card(
-                          elevation: 2,
+                        return Container(
                           margin: const EdgeInsets.only(bottom: 16),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
+                          decoration: BoxDecoration(
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 10,
+                                spreadRadius: 2,
+                              )
+                            ]
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                              child: Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.6),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.white.withOpacity(0.8), width: 1.5),
+                                ),
+                                child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
@@ -263,8 +279,10 @@ class _AlumniConnectScreenState extends State<AlumniConnectScreen> {
                               ],
                             ),
                           ),
-                        );
-                      },
+                        ),
+                      ),
+                    );
+                  },
                     ),
             ),
       floatingActionButton: FloatingActionButton(

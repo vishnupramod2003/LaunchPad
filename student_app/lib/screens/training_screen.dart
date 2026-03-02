@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'dart:ui';
 import '../services/api_service.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../widgets/app_drawer.dart';
 import '../widgets/student_app_bar.dart';
 
 class TrainingScreen extends StatefulWidget {
@@ -84,8 +84,8 @@ class _TrainingScreenState extends State<TrainingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const StudentAppBar(title: 'Placement Training'),
-      drawer: const AppDrawer(currentRoute: 'Training'),
+      backgroundColor: Colors.transparent,
+      appBar: const StudentAppBar(title: 'Placement Training', showBackButton: false),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -97,13 +97,29 @@ class _TrainingScreenState extends State<TrainingScreen> {
                       itemCount: _sessions.length,
                       itemBuilder: (context, index) {
                         final session = _sessions[index];
-                        return Card(
-                          elevation: 3,
+                        return Container(
                           margin: const EdgeInsets.only(bottom: 16),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
+                          decoration: BoxDecoration(
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 10,
+                                spreadRadius: 2,
+                              )
+                            ]
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                              child: Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.6),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.white.withOpacity(0.8), width: 1.5),
+                                ),
+                                child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
@@ -223,8 +239,10 @@ class _TrainingScreenState extends State<TrainingScreen> {
                               ],
                             ),
                           ),
-                        );
-                      },
+                        ),
+                      ),
+                    );
+                  },
                     ),
             ),
     );
