@@ -1641,11 +1641,12 @@ def student_training_view(request):
 def download_training_report(request, session_id):
     session = get_object_or_404(TrainingSession, id=session_id)
     feedbacks = session.feedbacks.all()
+    registered_students = session.registered_students.select_related('user').all()
     
     response = HttpResponse(content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="Training_Report_{session.id}.pdf"'
+    response['Content-Disposition'] = f'attachment; filename="Training_Report_{session.topic.replace(" ", "_")}.pdf"'
     
-    doc = SimpleDocTemplate(response, pagesize=letter)
+    doc = SimpleDocTemplate(response, pagesize=letter, rightMargin=40, leftMargin=40, topMargin=40, bottomMargin=40)
     elements = []
     styles = getSampleStyleSheet()
     
@@ -1655,27 +1656,63 @@ def download_training_report(request, session_id):
     elements.append(Spacer(1, 12))
     
     # --- 2. Session Statistics ---
-    elements.append(Paragraph(f"<b>Trainer:</b> {session.trainer_name}", styles['Normal']))
-    elements.append(Paragraph(f"<b>Date:</b> {session.date.strftime('%B %d, %Y')}", styles['Normal']))
-    elements.append(Paragraph(f"<b>Total Registered:</b> {session.registered_students.count()}", styles['Normal']))
-    elements.append(Paragraph(f"<b>Feedback Responses:</b> {feedbacks.count()}", styles['Normal']))
-    
     avg_rating = feedbacks.aggregate(Avg('rating'))['rating__avg']
     avg_str = f"{avg_rating:.1f} / 5.0" if avg_rating else "N/A"
-    elements.append(Paragraph(f"<b>Average Rating:</b> {avg_str}", styles['Normal']))
+
+    elements.append(Paragraph(f"<b>Trainer:</b> {session.trainer_name}", styles['Normal']))
+    local_time = timezone.localtime(session.date)
+    elements.append(Paragraph(f"<b>Date:</b> {local_time.strftime('%B %d, %Y at %I:%M %p')}", styles['Normal']))
+    elements.append(Paragraph(f"<b>Total Registered Students:</b> {registered_students.count()}", styles['Normal']))
+    elements.append(Paragraph(f"<b>Average Feedback Rating:</b> {avg_str}", styles['Normal']))
     elements.append(Spacer(1, 20))
     
-    # --- 3. Feedback Table ---
+    # --- 3. Registered Students Table ---
+    elements.append(Paragraph("Registered Students", styles['Heading3']))
+    elements.append(Spacer(1, 10))
+
+    if registered_students.exists():
+        # Table Headers
+        student_data = [['Roll No.', 'Name', 'Branch', 'Email']]
+        
+        # Table Rows
+        for student in registered_students:
+            name = student.user.get_full_name() or student.user.username
+            roll_no = student.roll_no or "N/A"
+            branch = student.branch or "N/A"
+            email = student.user.email
+            student_data.append([roll_no, name, branch, email])
+        
+        # Draw Table
+        student_table = Table(student_data, colWidths=[80, 150, 100, 200])
+        student_table.setStyle(TableStyle([
+            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#4f46e5')), # Indigo header
+            ('TEXTCOLOR', (0,0), (-1,0), colors.whitesmoke),
+            ('ALIGN', (0,0), (-1,-1), 'LEFT'),
+            ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+            ('BOTTOMPADDING', (0,0), (-1,0), 10),
+            ('BACKGROUND', (0,1), (-1,-1), colors.HexColor('#f8fafc')),
+            ('GRID', (0,0), (-1,-1), 1, colors.HexColor('#e2e8f0')),
+        ]))
+        elements.append(student_table)
+    else:
+        elements.append(Paragraph("No students have registered for this session yet.", styles['Italic']))
+
+    elements.append(Spacer(1, 30))
+
+    # --- 4. Feedback Table ---
+    elements.append(Paragraph("Student Feedback", styles['Heading3']))
+    elements.append(Spacer(1, 10))
+
     if feedbacks.exists():
-        data = [['Student', 'Rating', 'Comments']]
+        feedback_data = [['Student', 'Rating', 'Comments']]
         for f in feedbacks:
             student_name = f.student.user.get_full_name() or f.student.user.username
-            comment_paragraph = Paragraph(f.comments, styles['Normal'])
-            data.append([student_name, f"{f.rating} Stars", comment_paragraph])
+            comment_paragraph = Paragraph(f.comments or "No comments.", styles['Normal'])
+            feedback_data.append([student_name, f"{f.rating} Stars", comment_paragraph])
         
-        t = Table(data, colWidths=[120, 60, 280])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#2563eb')),
+        feedback_table = Table(feedback_data, colWidths=[120, 60, 350])
+        feedback_table.setStyle(TableStyle([
+            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#10b981')), # Emerald header
             ('TEXTCOLOR', (0,0), (-1,0), colors.whitesmoke),
             ('ALIGN', (0,0), (-1,-1), 'LEFT'),
             ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
@@ -1684,10 +1721,11 @@ def download_training_report(request, session_id):
             ('GRID', (0,0), (-1,-1), 1, colors.HexColor('#e2e8f0')),
             ('VALIGN',(0,0),(-1,-1),'TOP'),
         ]))
-        elements.append(t)
+        elements.append(feedback_table)
     else:
         elements.append(Paragraph("No feedback has been submitted for this session yet.", styles['Italic']))
         
+    # Build PDF
     doc.build(elements)
     return response
 

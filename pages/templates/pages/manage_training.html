@@ -174,10 +174,9 @@
                 </span>
               </td>
               <td class="py-3 px-4 text-sm">
-                <button class="bg-indigo-500 text-white text-xs px-3 py-1 rounded opacity-50 cursor-not-allowed"
-                  title="PDF Report feature coming next">
-                  Get Report
-                </button>
+                <a href="{% url 'download-training-report' session.id %}" target="_blank" class="bg-indigo-500 hover:bg-indigo-600 text-white text-xs px-3 py-1.5 rounded transition inline-flex items-center shadow-sm">
+                  <i class="fas fa-file-pdf mr-1"></i> Get Report
+                </a>
               </td>
             </tr>
             {% empty %}
