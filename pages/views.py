@@ -17,7 +17,7 @@ from .models import (
     JobApplication, StudentResume, TrainingSession, 
     TrainingFeedback, Announcement, Branch, PlacementStatistic, 
     DriveFeedback, AlumniPost, AlumniReply, Notification,
-    CollegeRequest, CompanyRequest
+    CollegeRequest, CompanyRequest, OTPVerification
 )
 
 import io
@@ -50,6 +50,8 @@ from django.http import JsonResponse
 from django.db.models import Q
 import json
 from .models import Message, CustomUser
+import random
+from django.contrib.auth import update_session_auth_hash
 
 # Create your views here.
 
@@ -2300,3 +2302,86 @@ def process_company_request(request, req_id, action):
         messages.warning(request, f"Request from {req.company_name} was rejected.")
         
     return redirect('launchpad-admin')
+
+
+import random
+from django.contrib.auth import update_session_auth_hash
+
+# =================================================================
+# STUDENT PROFILE & PASSWORD SECURITY
+# =================================================================
+
+@login_required
+@student_required
+def student_profile_view(request):
+    """Displays the student profile and handles profile picture uploads."""
+    student = request.user.student
+    
+    if request.method == 'POST' and 'profile_pic' in request.FILES:
+        student.profile_image = request.FILES['profile_pic']
+        student.save()
+        messages.success(request, "Profile picture updated successfully!")
+        return redirect('student-profile')
+        
+    return render(request, 'pages/student_profile.html', {'student': student})
+
+
+@login_required
+def request_otp_view(request):
+    """Generates a 6-digit OTP and emails it to the user."""
+    if request.method == 'POST':
+        user = request.user
+        otp_code = str(random.randint(100000, 999999))
+        
+        # Create or update the OTP record for this user
+        otp_record, created = OTPVerification.objects.get_or_create(user=user)
+        otp_record.otp = otp_code
+        otp_record.save()
+        
+        # Send Email
+        subject = "LaunchPad - Your Password Reset OTP"
+        message = f"Hello {user.first_name},\n\nYour OTP to change your password is: {otp_code}\n\nThis OTP is valid for 10 minutes. If you did not request this, please ignore this email."
+        
+        try:
+            send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
+            return JsonResponse({'status': 'success', 'message': 'OTP sent successfully to your email.'})
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': 'Failed to send email. Please try again.'})
+            
+    return JsonResponse({'status': 'error'}, status=400)
+
+
+@login_required
+def verify_otp_and_change_password(request):
+    """Verifies the OTP and securely changes the password."""
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        otp_entered = data.get('otp')
+        new_password = data.get('new_password')
+        
+        if len(new_password) < 8:
+            return JsonResponse({'status': 'error', 'message': 'Password must be at least 8 characters long.'})
+            
+        try:
+            otp_record = OTPVerification.objects.get(user=request.user)
+            
+            # Check if OTP matches and hasn't expired
+            if otp_record.otp == otp_entered and otp_record.is_valid():
+                # Update password
+                request.user.set_password(new_password)
+                request.user.save()
+                
+                # VERY IMPORTANT: Keep user logged in after password change
+                update_session_auth_hash(request, request.user) 
+                
+                # Delete OTP so it can't be used again
+                otp_record.delete()
+                
+                return JsonResponse({'status': 'success', 'message': 'Password updated successfully!'})
+            else:
+                return JsonResponse({'status': 'error', 'message': 'Invalid or expired OTP.'})
+                
+        except OTPVerification.DoesNotExist:
+            return JsonResponse({'status': 'error', 'message': 'Please request an OTP first.'})
+            
+    return JsonResponse({'status': 'error'}, status=400)

@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.utils import timezone
 
 # Create your models here.
 
@@ -93,6 +94,7 @@ class Student(models.Model):
     resume_url = models.URLField(max_length=255, null=True, blank=True) # Increased length
     profile_picture_url = models.URLField(max_length=255, null=True, blank=True) # Increased length
     branch = models.CharField(max_length=100, null=True, blank=True)
+    profile_image = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
 
     def __str__(self):
         # Use user's name which should be populated from CSV
@@ -392,3 +394,19 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"Notification for {self.user.username}: {self.title}"
+
+
+
+
+class OTPVerification(models.Model):
+    """Temporarily stores OTP codes for password resets"""
+    user = models.OneToOneField(CustomUser, on_delete=models.CASCADE, related_name='otp_profile')
+    otp = models.CharField(max_length=6)
+    created_at = models.DateTimeField(auto_now=True)
+    
+    def is_valid(self):
+        # OTP is only valid for 10 minutes (600 seconds)
+        return (timezone.now() - self.created_at).total_seconds() < 600
+
+    def __str__(self):
+        return f"OTP for {self.user.username}"

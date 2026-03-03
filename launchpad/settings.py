@@ -194,3 +194,6 @@ REST_FRAMEWORK = {
 # CORS Configuration
 CORS_ALLOW_ALL_ORIGINS = True # Allow all for development, restrict in production
 
+# Media files (User uploaded images, PDFs, etc.)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')

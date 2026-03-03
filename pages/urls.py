@@ -91,5 +91,8 @@ urlpatterns = [
     path('launchpad-admin/', views.launchpad_admin_view, name='launchpad-admin'),
     path('launchpad-admin/college/<int:req_id>/<str:action>/', views.process_college_request, name='process-college-request'),
     path('launchpad-admin/company/<int:req_id>/<str:action>/', views.process_company_request, name='process-company-request'),
+    path('student/profile/', views.student_profile_view, name='student-profile'),
+    path('api/request-otp/', views.request_otp_view, name='request_otp'),
+    path('api/change-password/', views.verify_otp_and_change_password, name='change_password'),
 
 ]
