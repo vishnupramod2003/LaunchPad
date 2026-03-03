@@ -45,10 +45,15 @@
                     {% csrf_token %}
                     <input type="hidden" name="action" value="register">
                     <input type="hidden" name="session_id" value="{{ session.id }}">
-                    <button type="submit"
-                        class="w-full btn-primary glow-effect font-bold py-2 rounded text-sm transition">
-                        <i class="fas fa-sign-in-alt mr-1"></i> Register for Session
+                    {% if request.user.student.is_blacklisted %}
+                    <button disabled class="w-full py-2 rounded-lg bg-gray-600/50 text-gray-400 cursor-not-allowed border border-gray-600 font-bold flex items-center justify-center">
+                        <i class="fas fa-ban mr-2"></i> Account Restricted
                     </button>
+                    {% else %}
+                    <button type="submit" name="action" value="register" class="w-full py-2 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white font-bold transition flex items-center justify-center">
+                        <i class="fas fa-user-plus mr-2"></i> Register Now
+                    </button>
+                    {% endif %}
                 </form>
                 {% endif %}
 

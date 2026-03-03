@@ -94,5 +94,6 @@ urlpatterns = [
     path('student/profile/', views.student_profile_view, name='student-profile'),
     path('api/request-otp/', views.request_otp_view, name='request_otp'),
     path('api/change-password/', views.verify_otp_and_change_password, name='change_password'),
+    path('tpc-admin/student/<int:student_id>/', views.tpc_student_profile_view, name='tpc-student-profile'),
 
 ]

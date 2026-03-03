@@ -508,9 +508,9 @@
             </div>
           </td>
           <td>
-            <button class="btn-edit" onclick="editStudent('{{ student.user.id }}')">
+            <a href="{% url 'tpc-student-profile' student.user.id %}" class="btn-edit inline-block text-center">
               <i class="fas fa-pencil-alt mr-1"></i> Edit
-            </button>
+            </a>
           </td>
         </tr>
         {% empty %}

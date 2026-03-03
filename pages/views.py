@@ -1596,6 +1596,12 @@ def student_training_view(request):
         
         # LOGIC 1: Student clicks "Register"
         if action == 'register':
+            
+            # 👉 ENFORCE BLACKLIST CHECK HERE:
+            if student.is_blacklisted:
+                messages.error(request, "Your account is blacklisted. You cannot register for training sessions.")
+                return redirect('student-training')
+                
             if session.date > timezone.now():
                 session.registered_students.add(student)
                 messages.success(request, f"Successfully registered for {session.topic}!")
@@ -1788,13 +1794,18 @@ def student_drives_board(request):
 @login_required
 def apply_for_drive(request, drive_id):
     if request.method == 'POST':
+        # 1. Enforce Blacklist Check IMMEDIATELY
+        if request.user.student.is_blacklisted:
+            messages.error(request, "Your account is blacklisted. You cannot apply for placement drives.")
+            return redirect('student-drives')
+
+        # 2. Fetch the drive
         drive = get_object_or_404(PlacementDrive, id=drive_id)
         
-        # Check if they already applied (prevent double-clicking)
-        # Adjust 'student=request.user.student' to match your setup!
+        # 3. Check if they already applied (prevent double-clicking)
         if not JobApplication.objects.filter(student__user=request.user, drive=drive).exists():
             JobApplication.objects.create(
-                student=request.user.student, # Adjust this!
+                student=request.user.student, 
                 drive=drive,
                 status='Pending'
             )
@@ -1802,6 +1813,7 @@ def apply_for_drive(request, drive_id):
         else:
             messages.warning(request, "You have already applied to this drive.")
             
+    # 4. Universal Return: Guarantees the function NEVER returns 'None'
     return redirect('student-drives')
 
 @login_required
@@ -2385,3 +2397,46 @@ def verify_otp_and_change_password(request):
             return JsonResponse({'status': 'error', 'message': 'Please request an OTP first.'})
             
     return JsonResponse({'status': 'error'}, status=400)
+
+
+
+@login_required
+@tpc_admin_required
+def tpc_student_profile_view(request, student_id):
+    """Allows TPC Admin to edit a student's profile and manage blacklist status"""
+    # Security: Ensure the student belongs to the TPC Admin's college
+    student = get_object_or_404(Student, user__id=student_id, user__college=request.user.college)
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'edit_profile':
+            student.user.first_name = request.POST.get('first_name')
+            student.user.last_name = request.POST.get('last_name')
+            student.roll_no = request.POST.get('roll_no')
+            student.branch = request.POST.get('branch')
+            student.cgpa = request.POST.get('cgpa')
+            
+            student.user.save()
+            student.save()
+            messages.success(request, f"Profile for {student.user.first_name} updated successfully.")
+
+        elif action == 'toggle_blacklist':
+            student.is_blacklisted = not student.is_blacklisted
+            student.save()
+            
+            # Send Notification Email
+            subject = "Important Update Regarding Your LaunchPad Account"
+            if student.is_blacklisted:
+                messages.warning(request, f"{student.user.first_name} has been BLACKLISTED.")
+                message = f"Dear {student.user.first_name},\n\nYou have been blacklisted by your TPC Admin. You are temporarily restricted from applying to new placement drives and training sessions.\n\nPlease contact your placement cell immediately for more information."
+            else:
+                messages.success(request, f"{student.user.first_name} has been UNBLACKLISTED.")
+                message = f"Dear {student.user.first_name},\n\nYour account has been unblacklisted by your TPC Admin. You may now resume applying for drives and training sessions."
+                
+            send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [student.user.email], fail_silently=True)
+
+        return redirect('tpc-student-profile', student_id=student.user.id)
+
+    return render(request, 'pages/tpc_student_profile.html', {'student': student})
+

@@ -95,6 +95,7 @@ class Student(models.Model):
     profile_picture_url = models.URLField(max_length=255, null=True, blank=True) # Increased length
     branch = models.CharField(max_length=100, null=True, blank=True)
     profile_image = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
+    is_blacklisted = models.BooleanField(default=False)
 
     def __str__(self):
         # Use user's name which should be populated from CSV
