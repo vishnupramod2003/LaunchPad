@@ -378,23 +378,23 @@
   <div class="stats-grid">
     <div class="stat-card">
       <div class="stat-icon"><i class="fas fa-users"></i></div>
-      <div class="stat-value">156</div>
+      <div class="stat-value">{{ total_students }}</div>
       <div class="stat-label">Total Students</div>
     </div>
     <div class="stat-card">
       <div class="stat-icon"><i class="fas fa-graduation-cap"></i></div>
-      <div class="stat-value">8.2</div>
+      <div class="stat-value">{{ avg_cgpa }}</div>
       <div class="stat-label">Average CGPA</div>
     </div>
     <div class="stat-card">
       <div class="stat-icon"><i class="fas fa-code-branch"></i></div>
-      <div class="stat-value">3</div>
+      <div class="stat-value">{{ branch_count }}</div>
       <div class="stat-label">Branches</div>
     </div>
     <div class="stat-card">
       <div class="stat-icon"><i class="fas fa-file-import"></i></div>
-      <div class="stat-value">24</div>
-      <div class="stat-label">Updated Today</div>
+      <div class="stat-value">{{ updated_today }}</div>
+      <div class="stat-label">Joined Today</div>
     </div>
   </div>
 
@@ -533,11 +533,11 @@
   <div class="modal-content">
     <span class="close" onclick="closeAddStudentModal()">&times;</span>
     <h3 class="modal-title">Add Single Student</h3>
-    
+
     <form method="POST" action="{% url 'manage-students' %}">
       {% csrf_token %}
       <input type="hidden" name="action" value="add_single">
-      
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="form-group mb-2">
           <label class="form-label text-sm text-gray-400">First Name</label>

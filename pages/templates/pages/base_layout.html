@@ -500,6 +500,12 @@
 </head>
 
 <body>
+  <script>
+    // Synchronously apply theme to prevent flashing and ensure persistence
+    if (localStorage.getItem('theme') === 'light') {
+      document.body.classList.add('light-mode');
+    }
+  </script>
   <!-- Animated Background -->
   <div class="bg-mesh"></div>
 
@@ -631,18 +637,6 @@
             data-tooltip="Resume Builder">
             <i class="fas fa-file-invoice"></i>
             <span class="menu-text">Resume Builder</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" data-tooltip="Application Status">
-            <i class="fas fa-file-alt"></i>
-            <span class="menu-text">Application Status</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" data-tooltip="Settings">
-            <i class="fas fa-cog"></i>
-            <span class="menu-text">Settings</span>
           </a>
         </li>
         <li>
