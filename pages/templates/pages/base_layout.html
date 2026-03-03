@@ -23,6 +23,7 @@
       --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.3);
       --shadow-hover: 0 12px 48px rgba(0, 0, 0, 0.5);
       --radius-glass: 16px;
+      --bg-dropdown: #1e293b;
     }
 
     .light-mode {
@@ -38,6 +39,7 @@
       --reject-color: #dc2626;
       --shadow-soft: 0 8px 32px rgba(31, 38, 135, 0.07);
       --shadow-hover: 0 12px 48px rgba(31, 38, 135, 0.15);
+      --bg-dropdown: #ffffff;
     }
 
     body {
@@ -524,9 +526,9 @@
 
         <div id="notificationDropdown"
           class="absolute right-0 top-full mt-3 w-80 rounded-xl shadow-2xl z-[100] hidden overflow-hidden origin-top-right transition-all"
-          style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
-          <div class="p-4 border-b flex justify-between items-center"
-            style="border-color: var(--border-color); background-color: var(--bg-secondary);">
+          style="background-color: var(--bg-dropdown); border: 1px solid var(--border-color);">
+          <div class="p-4 border-b flex justify-between items-center bg-black/10"
+            style="border-color: var(--border-color);">
             <h4 class="font-bold" style="color: var(--text-primary);"><i class="fas fa-bell mr-2"
                 style="color: var(--accent-color);"></i>Updates</h4>
           </div>
@@ -534,13 +536,13 @@
           <div class="max-h-[320px] overflow-y-auto custom-scrollbar">
             <!-- Notifications Section -->
             {% if notifications %}
-            <div class="px-4 py-2 text-[10px] font-bold uppercase tracking-wider bg-[var(--accent-color)]/5"
+            <div class="px-4 py-2 text-[10px] font-bold uppercase tracking-wider bg-black/5"
               style="color: var(--text-secondary);">
               Recent Notifications
             </div>
             {% for notification in notifications %}
             <a href="{{ notification.link|default:'#' }}"
-              class="block p-4 border-b transition hover:bg-[var(--bg-secondary)]/50 {% if not notification.is_read %}bg-[var(--accent-color)]/5{% endif %}"
+              class="block p-4 border-b transition hover:bg-black/10 {% if not notification.is_read %}bg-[var(--accent-color)]/5{% endif %}"
               style="border-color: var(--border-color); text-decoration: none; color: inherit;">
               <div class="flex justify-between items-start mb-1.5">
                 <h5 class="font-bold text-sm" style="color: var(--text-primary);">{{ notification.title }}</h5>

@@ -3,161 +3,8 @@
 
 {% block title %}Communication Center - LaunchPad{% endblock %}
 
-{% block extra_css %}{% endblock %}
+{% block header_title %}Communication Center{% endblock %}
 
-{% block top_bar %}
-<header class="dashboard-header flex justify-between items-center px-6 py-4">
-  <div class="flex items-center">
-    <h2 class="text-xl font-semibold" style="color: var(--accent-color);">Communication Center</h2>
-  </div>
-
-  <div class="flex items-center space-x-6">
-    <div class="relative">
-      <button id="notificationToggle" class="action-btn relative p-2 rounded-lg transition" style="border: none;">
-        <i class="fas fa-bell text-xl"></i>
-        <span
-          class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">2</span>
-      </button>
-      <div class="notification-dropdown absolute right-0 mt-2 w-80 rounded-lg shadow-lg border hidden"
-        id="notificationDropdown"
-        style="z-index: 1000; background-color: var(--bg-card); border-color: var(--border-color);">
-        <div class="p-3 border-b font-semibold" style="border-color: var(--border-color);">Notifications</div>
-        <div class="p-3 border-b transition hover-lift" style="border-color: var(--border-color); cursor: pointer;">
-          <div class="font-medium">New application submitted</div>
-          <div class="text-sm" style="color: var(--text-secondary);">Student: John Doe - Position: Software Engineer
-          </div>
-          <div class="text-xs mt-1" style="color: var(--text-secondary); opacity: 0.8;">2 hours ago</div>
-        </div>
-        <div class="p-3 text-center">
-          <a href="#" class="text-sm" style="color: var(--accent-color);">View All Notifications</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="relative">
-      <button id="themeToggle" class="action-btn p-2 rounded-lg transition" style="border: none;">
-        <i class="fas fa-moon"></i>
-      </button>
-    </div>
-
-    <div class="relative">
-      <form action="{% url 'logout' %}" method="POST" class="inline">
-        {% csrf_token %}
-        <button type="submit" class="action-btn p-2 block rounded-lg transition" title="Logout" style="border: none;">
-          <i class="fas fa-sign-out-alt"></i>
-        </button>
-      </form>
-    </div>
-  </div>
-</header>
-{% endblock %}
-
-{% block sidebar %}
-<aside id="sidebar" class="sidebar">
-  <div class="h-[73px] flex items-center w-full"
-    style="padding-left: 40px; border-bottom: 1px solid var(--border-color);">
-    <img src="{% static 'images/logo.png' %}" alt="LaunchPad Logo" class="flex-shrink-0"
-      style="width: 68px; height: 68px; object-fit: contain;">
-    <h3 class="menu-text text-lg font-bold tracking-wide"
-      style="margin-left: 16px; white-space: nowrap; color: var(--accent-color);">LaunchPad</h3>
-  </div>
-
-  <ul class="sidebar-menu p-4">
-    <li>
-      <a href="{% url 'tpc-admin' %}" class="{% if request.resolver_match.url_name == 'tpc-admin' %}active{% endif %}"
-        data-tooltip="Dashboard">
-        <i class="fas fa-home"></i>
-        <span class="menu-text">Dashboard</span>
-      </a>
-    </li>
-    <li>
-      <a href="{% url 'placement-applications' %}"
-        class="{% if request.resolver_match.url_name == 'placement-applications' %}active{% endif %}"
-        data-tooltip="Applications">
-        <i class="fas fa-file-alt"></i>
-        <span class="menu-text">Applications</span>
-      </a>
-    </li>
-    <li>
-      <a href="{% url 'job-listings' %}"
-        class="{% if request.resolver_match.url_name == 'job-listings' %}active{% endif %}" data-tooltip="Job Listings">
-        <i class="fas fa-briefcase"></i>
-        <span class="menu-text">Job Listings</span>
-      </a>
-    </li>
-    <li>
-      <a href="{% url 'tpc_communications' %}"
-        class="{% if request.resolver_match.url_name == 'tpc_communications' %}active{% endif %}"
-        data-tooltip="Communication">
-        <i class="fas fa-comments"></i>
-        <span class="menu-text">Communication</span>
-      </a>
-    </li>
-    <li>
-      <a href="{% url 'manage-students' %}"
-        class="{% if request.resolver_match.url_name == 'manage-students' %}active{% endif %}"
-        data-tooltip="Student Data">
-        <i class="fas fa-users"></i>
-        <span class="menu-text">Student Management</span>
-      </a>
-    </li>
-    <li>
-      <a href="{% url 'lab-management' %}"
-        class="{% if request.resolver_match.url_name == 'lab-management' %}active{% endif %}"
-        data-tooltip="Lab Management">
-        <i class="fas fa-flask"></i>
-        <span class="menu-text">Lab Management</span>
-      </a>
-    </li>
-    <li>
-      <a href="{% url 'poster_generation' %}"
-        class="{% if request.resolver_match.url_name == 'poster_generation' %}active{% endif %}"
-        data-tooltip="Poster Generation">
-        <i class="fas fa-image"></i>
-        <span class="menu-text">Poster Generation</span>
-      </a>
-    </li>
-    <li>
-      <a href="{% url 'statistics' %}" class="{% if request.resolver_match.url_name == 'statistics' %}active{% endif %}"
-        data-tooltip="Statistics">
-        <i class="fas fa-chart-pie"></i>
-        <span class="menu-text">Statistics</span>
-      </a>
-    </li>
-    <li>
-      <a href="{% url 'manage-training' %}"
-        class="{% if request.resolver_match.url_name == 'manage-training' %}active{% endif %}"
-        data-tooltip="Manage Training">
-        <i class="fas fa-chalkboard-teacher"></i>
-        <span class="menu-text">Manage Training</span>
-      </a>
-    </li>
-    <li>
-      <a href="{% url 'manage-announcements' %}"
-        class="{% if request.resolver_match.url_name == 'manage-announcements' %}active{% endif %}"
-        data-tooltip="Announcements">
-        <i class="fas fa-bullhorn"></i>
-        <span class="menu-text">Announcements</span>
-      </a>
-    </li>
-    <li>
-      <a href="{% url 'upload-statistics' %}"
-        class="{% if request.resolver_match.url_name == 'upload-statistics' %}active{% endif %}"
-        data-tooltip="Upload Statistics">
-        <i class="fas fa-upload"></i>
-        <span class="menu-text">Upload Statistics</span>
-      </a>
-    </li>
-    <li>
-      <a href="#" data-tooltip="Settings">
-        <i class="fas fa-cog"></i>
-        <span class="menu-text">Settings</span>
-      </a>
-    </li>
-  </ul>
-</aside>
-<div class="overlay" id="overlay"></div>
-{% endblock %}
 
 {% block content %}
 <div class="p-4 md:p-6 lg:p-8 animate-fade-in dashboard-content w-full">
@@ -175,7 +22,7 @@
         {% for company in companies %}
         <div class="contact-item border border-indigo-500/20 rounded-lg p-4 cursor-pointer transition"
           style="background: rgba(255,255,255,0.02);" data-id="{{ company.id }}"
-          onclick="loadChat({{ company.id }}, '{{ company.get_full_name|default:company.username|escapejs }}')">
+          onclick="loadChat('{{ company.id }}', '{{ company.get_full_name|default:company.username|escapejs }}')">
           <div class="flex items-center space-x-3">
             <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center">
               <i class="fas fa-building text-indigo-400"></i>
@@ -214,27 +61,33 @@
         </div>
       </div>
 
-      <div id="filePreview" class="hidden px-4 py-2 bg-[#1e293b] border-t border-indigo-500/20 flex justify-between items-center text-sm">
+      <div id="filePreview"
+        class="hidden px-4 py-2 bg-[#1e293b] border-t border-indigo-500/20 flex justify-between items-center text-sm">
         <div class="flex items-center text-indigo-300">
           <i class="fas fa-file-alt mr-2 text-lg"></i>
           <span id="fileNameDisplay" class="font-medium truncate max-w-[200px]">filename.pdf</span>
         </div>
-        <button type="button" onclick="clearFile()" class="text-red-400 hover:text-red-300"><i class="fas fa-times"></i></button>
+        <button type="button" onclick="clearFile()" class="text-red-400 hover:text-red-300"><i
+            class="fas fa-times"></i></button>
       </div>
 
       <div class="p-4 border-t border-indigo-500/20 bg-[#0f172a]/50 flex-shrink-0">
         <form id="chatForm" class="flex space-x-3 items-center" onsubmit="sendMessage(event)">
           <input type="hidden" id="activeChatUserId" value="">
-          
+
           <input type="file" id="chatFileInput" class="hidden" onchange="showFilePreview()">
-          
-          <button type="button" id="chatAttachBtn" disabled onclick="document.getElementById('chatFileInput').click()" class="p-3 rounded-lg text-gray-400 hover:text-indigo-400 hover:bg-indigo-500/10 transition disabled:opacity-50 disabled:cursor-not-allowed">
+
+          <button type="button" id="chatAttachBtn" disabled onclick="document.getElementById('chatFileInput').click()"
+            class="p-3 rounded-lg text-gray-400 hover:text-indigo-400 hover:bg-indigo-500/10 transition disabled:opacity-50 disabled:cursor-not-allowed">
             <i class="fas fa-paperclip text-xl"></i>
           </button>
 
-          <input type="text" id="chatInput" disabled class="flex-1 p-3 rounded-lg border border-indigo-500/30 bg-transparent focus:border-indigo-400 focus:outline-none transition disabled:opacity-50" style="color: var(--text-primary);" placeholder="Type your message...">
-          
-          <button type="submit" id="chatSendBtn" disabled class="px-6 py-3 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition font-bold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center">
+          <input type="text" id="chatInput" disabled
+            class="flex-1 p-3 rounded-lg border border-indigo-500/30 bg-transparent focus:border-indigo-400 focus:outline-none transition disabled:opacity-50"
+            style="color: var(--text-primary);" placeholder="Type your message...">
+
+          <button type="submit" id="chatSendBtn" disabled
+            class="px-6 py-3 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition font-bold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center">
             <i class="fas fa-paper-plane"></i>
           </button>
         </form>
@@ -254,8 +107,8 @@
   const chatSendBtn = document.getElementById('chatSendBtn');
   const chatAttachBtn = document.getElementById('chatAttachBtn');
   const chatFileInput = document.getElementById('chatFileInput');
-  
-  let chatPollInterval = null; 
+
+  let chatPollInterval = null;
   let lastMessageId = 0;
 
   function getCookie(name) {
@@ -294,7 +147,7 @@
     chatSendBtn.disabled = false;
     chatAttachBtn.disabled = false;
     clearFile();
-    
+
     chatMessagesArea.innerHTML = '<div class="text-center text-gray-500 my-4"><i class="fas fa-spinner fa-spin text-2xl"></i></div>';
 
     document.querySelectorAll('.contact-item').forEach(el => {
@@ -302,9 +155,9 @@
       el.style.borderColor = 'rgba(99, 102, 241, 0.2)';
     });
     const selectedItem = document.querySelector(`.contact-item[data-id="${userId}"]`);
-    if(selectedItem) {
-        selectedItem.style.background = 'rgba(99, 102, 241, 0.1)';
-        selectedItem.style.borderColor = 'rgba(99, 102, 241, 0.5)';
+    if (selectedItem) {
+      selectedItem.style.background = 'rgba(99, 102, 241, 0.1)';
+      selectedItem.style.borderColor = 'rgba(99, 102, 241, 0.5)';
     }
 
     if (chatPollInterval) clearInterval(chatPollInterval);
@@ -312,7 +165,7 @@
     fetch(`/api/chat/messages/${userId}/`)
       .then(response => response.json())
       .then(data => {
-        chatMessagesArea.innerHTML = ''; 
+        chatMessagesArea.innerHTML = '';
         if (data.messages.length === 0) {
           chatMessagesArea.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-gray-500"><i class="fas fa-comments text-3xl mb-2 opacity-50"></i><p>No previous messages.</p></div>`;
           lastMessageId = 0;
@@ -337,7 +190,7 @@
       .then(data => {
         const newMessages = data.messages.filter(msg => msg.id > lastMessageId);
         if (newMessages.length > 0) {
-          if(chatMessagesArea.innerHTML.includes("No previous messages")) chatMessagesArea.innerHTML = '';
+          if (chatMessagesArea.innerHTML.includes("No previous messages")) chatMessagesArea.innerHTML = '';
           newMessages.forEach(msg => {
             appendMessageToUI(msg.content, msg.timestamp, msg.is_me, msg.file_url, msg.file_name);
           });
@@ -374,37 +227,37 @@
       },
       body: formData
     })
-    .then(response => response.json())
-    .then(data => {
-      if (data.status === 'success') {
-        if(chatMessagesArea.innerHTML.includes("No previous messages")) chatMessagesArea.innerHTML = '';
-        appendMessageToUI(data.message.content, data.message.timestamp, data.message.is_me, data.message.file_url, data.message.file_name);
-        lastMessageId = data.message.id; 
-        chatMessagesArea.scrollTop = chatMessagesArea.scrollHeight;
-      }
-    });
+      .then(response => response.json())
+      .then(data => {
+        if (data.status === 'success') {
+          if (chatMessagesArea.innerHTML.includes("No previous messages")) chatMessagesArea.innerHTML = '';
+          appendMessageToUI(data.message.content, data.message.timestamp, data.message.is_me, data.message.file_url, data.message.file_name);
+          lastMessageId = data.message.id;
+          chatMessagesArea.scrollTop = chatMessagesArea.scrollHeight;
+        }
+      });
   }
 
   // --- Append UI (UPDATED TO SHOW FILE BOX) ---
   function appendMessageToUI(content, time, isMe, fileUrl, fileName) {
     const msgWrapper = document.createElement('div');
     msgWrapper.className = isMe ? "flex justify-end" : "flex justify-start";
-    
-    const bubbleStyle = isMe 
-      ? "background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.3); color: var(--text-primary); border-radius: 1rem 1rem 0.125rem 1rem; padding: 0.75rem; max-width: 75%; box-shadow: var(--shadow-soft);" 
+
+    const bubbleStyle = isMe
+      ? "background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.3); color: var(--text-primary); border-radius: 1rem 1rem 0.125rem 1rem; padding: 0.75rem; max-width: 75%; box-shadow: var(--shadow-soft);"
       : "background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 1rem 1rem 1rem 0.125rem; padding: 0.75rem; max-width: 75%; box-shadow: var(--shadow-soft);";
-    
+
     let htmlContent = `<div style="${bubbleStyle}">`;
-    
+
     if (content) {
-        htmlContent += `<p class="text-sm leading-relaxed whitespace-pre-wrap">${content}</p>`;
+      htmlContent += `<p class="text-sm leading-relaxed whitespace-pre-wrap">${content}</p>`;
     }
 
     // 👉 RENDER FILE ATTACHMENT BOX IF EXISTS
     if (fileUrl) {
-        const fileIcon = fileName.endsWith('.pdf') ? 'fa-file-pdf text-red-400' : (fileName.endsWith('.xls') || fileName.endsWith('.xlsx') ? 'fa-file-excel text-emerald-400' : 'fa-file-alt text-indigo-400');
-        
-        htmlContent += `
+      const fileIcon = fileName.endsWith('.pdf') ? 'fa-file-pdf text-red-400' : (fileName.endsWith('.xls') || fileName.endsWith('.xlsx') ? 'fa-file-excel text-emerald-400' : 'fa-file-alt text-indigo-400');
+
+      htmlContent += `
         <a href="${fileUrl}" target="_blank" download class="mt-2 flex items-center p-3 rounded-lg bg-black/30 border border-gray-600/50 hover:bg-black/50 transition decoration-none group block w-max">
             <div class="w-10 h-10 rounded bg-gray-800 flex items-center justify-center mr-3 shrink-0">
                 <i class="fas ${fileIcon} text-xl"></i>
@@ -422,23 +275,10 @@
         </p>
       </div>
     `;
-    
+
     msgWrapper.innerHTML = htmlContent;
     chatMessagesArea.appendChild(msgWrapper);
   }
 
-  // Handle Dropdowns and Theme matching your dashboard
-  const notificationToggle = document.getElementById('notificationToggle');
-  const notificationDropdown = document.getElementById('notificationDropdown');
-  if (notificationToggle && notificationDropdown) {
-    notificationToggle.addEventListener('click', () => {
-      notificationDropdown.classList.toggle('hidden');
-    });
-    document.addEventListener('click', (e) => {
-      if (!notificationToggle.contains(e.target) && !notificationDropdown.contains(e.target)) {
-        notificationDropdown.classList.add('hidden');
-      }
-    });
-  }
 </script>
 {% endblock %}

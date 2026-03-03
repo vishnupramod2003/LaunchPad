@@ -25,19 +25,20 @@
                 {% endif %}
             </button>
             <div class="notification-dropdown absolute right-0 mt-3 w-80 rounded-xl shadow-2xl border hidden z-[1000] overflow-hidden"
-                id="notificationDropdown" style="background-color: var(--bg-card); border-color: var(--border-color);">
-                <div class="p-4 border-b font-bold flex justify-between items-center bg-[var(--bg-secondary)]/50"
+                id="notificationDropdown"
+                style="background-color: var(--bg-dropdown); border-color: var(--border-color);">
+                <div class="p-4 border-b font-bold flex justify-between items-center bg-black/10"
                     style="border-color: var(--border-color);">
                     <span>Notifications</span>
                     <span
-                        class="text-xs px-2 py-0.5 bg-[var(--accent-color)]/10 text-[var(--accent-color)] rounded-full">{{
-                        unread_notifications_count }} New</span>
+                        class="text-xs px-2 py-0.5 bg-[var(--accent-color)]/10 text-[var(--accent-color)] rounded-full">
+                        {{ unread_notifications_count }} New</span>
                 </div>
 
                 <div class="max-h-96 overflow-y-auto" id="notificationList">
                     {% for notification in notifications %}
                     <a href="{{ notification.link|default:'#' }}"
-                        class="block p-4 border-b transition hover:bg-[var(--bg-secondary)]/50 {% if not notification.is_read %}bg-[var(--accent-color)]/5{% endif %}"
+                        class="block p-4 border-b transition hover:bg-black/10 {% if not notification.is_read %}bg-[var(--accent-color)]/5{% endif %}"
                         style="border-color: var(--border-color); cursor: pointer; text-decoration: none; color: inherit;"
                         onclick="markAsRead('{{ notification.id }}', '{{ notification.link }}')">
                         <div class="flex gap-3">
@@ -49,8 +50,8 @@
                             <div class="flex-1">
                                 <div class="font-semibold text-sm text-[var(--text-primary)]">{{ notification.title }}
                                 </div>
-                                <div class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);">{{
-                                    notification.message }}</div>
+                                <div class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);">
+                                    {{ notification.message }}</div>
                                 <div class="text-[10px] mt-2 flex items-center"
                                     style="color: var(--text-secondary); opacity: 0.7;">
                                     <i class="far fa-clock mr-1"></i> {{ notification.created_at|timesince }} ago
@@ -69,8 +70,7 @@
                     {% endfor %}
                 </div>
 
-                <div class="p-3 text-center border-t bg-[var(--bg-secondary)]/30"
-                    style="border-color: var(--border-color);">
+                <div class="p-3 text-center border-t bg-black/5" style="border-color: var(--border-color);">
                     <a href="#" class="text-xs font-bold hover:underline" style="color: var(--accent-color);">View All
                         Activity</a>
                 </div>

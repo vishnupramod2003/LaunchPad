@@ -156,11 +156,11 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <div class="glass-card p-6 rounded-2xl border">
+      <div class="glass-card p-6 rounded-2xl border border-indigo-500/20">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-2xl font-bold text-indigo-400">{{ drives.count }}</h3>
-            <p class="text-gray-400">Active Drives</p>
+            <p style="color: var(--text-secondary);">Active Drives</p>
           </div>
           <div class="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center">
             <i class="fas fa-bullhorn text-indigo-400 text-xl"></i>
@@ -168,11 +168,11 @@
         </div>
       </div>
 
-      <div class="glass-card p-6 rounded-2xl border">
+      <div class="glass-card p-6 rounded-2xl border border-indigo-500/20">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-2xl font-bold text-indigo-400">0</h3>
-            <p class="text-gray-400">Candidates</p>
+            <p style="color: var(--text-secondary);">Candidates</p>
           </div>
           <div class="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center">
             <i class="fas fa-users text-indigo-400 text-xl"></i>
@@ -180,11 +180,11 @@
         </div>
       </div>
 
-      <div class="glass-card p-6 rounded-2xl border">
+      <div class="glass-card p-6 rounded-2xl border border-indigo-500/20">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-2xl font-bold text-indigo-400">0</h3>
-            <p class="text-gray-400">Offers Sent</p>
+            <p style="color: var(--text-secondary);">Offers Sent</p>
           </div>
           <div class="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center">
             <i class="fas fa-file-contract text-amber-400 text-xl"></i>
@@ -192,11 +192,11 @@
         </div>
       </div>
 
-      <div class="glass-card p-6 rounded-2xl border">
+      <div class="glass-card p-6 rounded-2xl border border-indigo-500/20">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-2xl font-bold text-indigo-400">0</h3>
-            <p class="text-gray-400">Pending Actions</p>
+            <p style="color: var(--text-secondary);">Pending Actions</p>
           </div>
           <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
             <i class="fas fa-exclamation-circle text-red-400 text-xl"></i>
@@ -206,7 +206,7 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="glass-card p-6 rounded-2xl border">
+      <div class="glass-card p-6 rounded-2xl border border-indigo-500/20">
         <h3 class="text-xl font-semibold text-indigo-400 mb-4">Upcoming Drives</h3>
         <div class="space-y-4">
           {% for drive in drives|slice:":5" %}
@@ -228,13 +228,13 @@
             </span>
           </div>
           {% empty %}
-          <p class="text-gray-400 text-center py-4">No upcoming drives.</p>
+          <p style="color: var(--text-secondary);" class="text-center py-4">No upcoming drives.</p>
           {% endfor %}
         </div>
       </div>
 
 
-      <div class="glass-card p-6 rounded-2xl border">
+      <div class="glass-card p-6 rounded-2xl border border-indigo-500/20">
         <h3 class="text-xl font-semibold text-indigo-400 mb-4">Recent Activities</h3>
         <div class="space-y-4">
           <div class="flex items-center justify-between p-3 border border-indigo-500/20 rounded-lg">
@@ -244,7 +244,7 @@
               </div>
               <div>
                 <p class="font-medium">Offer sent to Rohan Sharma</p>
-                <p class="text-sm text-gray-400">2 hours ago</p>
+                <p class="text-sm" style="color: var(--text-secondary);">2 hours ago</p>
               </div>
             </div>
           </div>
@@ -256,7 +256,7 @@
               </div>
               <div>
                 <p class="font-medium">Drive completed at IIT Bombay</p>
-                <p class="text-sm text-gray-400">1 day ago</p>
+                <p class="text-sm" style="color: var(--text-secondary);">1 day ago</p>
               </div>
             </div>
           </div>
@@ -270,7 +270,7 @@
       <h2 class="text-2xl font-bold">Recruitment Drives</h2>
     </div>
 
-    <div class="glass-card p-6 rounded-2xl border mb-6">
+    <div class="glass-card p-6 rounded-2xl border border-indigo-500/20 mb-6">
       <h3 class="text-xl font-semibold text-indigo-400 mb-4">Drive Setup</h3>
 
       <form method="POST" id="driveForm">
@@ -281,7 +281,7 @@
           <div>
             <div class="space-y-4">
               <div>
-                <label class="block text-sm text-gray-400 mb-1">Drive Name</label>
+                <label class="block text-sm mb-1" style="color: var(--text-secondary);">Drive Name</label>
                 <input type="text" name="drive_name"
                   class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent"
                   placeholder="e.g., TechCorp Fall 2023">
@@ -379,7 +379,7 @@
       </div>
     </div>
 
-    <div class="glass-card p-6 rounded-2xl border">
+    <div class="glass-card p-6 rounded-2xl border border-indigo-500/20">
       <h3 class="text-xl font-semibold text-indigo-400 mb-4">Active Recruitment Drives</h3>
       <div class="overflow-x-auto">
         <table class="w-full">
@@ -441,7 +441,7 @@
       </div>
     </div>
 
-    <div class="glass-card p-6 rounded-2xl">
+    <div class="glass-card p-6 rounded-2xl border border-indigo-500/20">
       <h3 class="text-xl font-semibold text-indigo-400 mb-4">Candidate Review Dashboard</h3>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
@@ -487,17 +487,17 @@
           </div>
         </div>
 
-        <div
-          class="lg:col-span-2 card p-0 rounded-2xl border border-gray-700 flex flex-col h-[750px] overflow-hidden bg-[#1e293b]">
+        <div class="lg:col-span-2 flex flex-col h-[750px] overflow-hidden border border-indigo-500/20 rounded-2xl">
 
-          <div class="p-6 border-b border-gray-700 flex justify-between items-center bg-[#0f172a] flex-shrink-0">
-            <h4 class="font-medium text-xl text-emerald-400"><i class="fas fa-users mr-2"></i>Candidate Profiles</h4>
+          <div class="p-6 border-b flex justify-between items-center bg-indigo-500/10 flex-shrink-0"
+            style="border-color: rgba(99, 102, 241, 0.2);">
+            <h4 class="font-medium text-xl text-indigo-400"><i class="fas fa-users mr-2"></i>Candidate Profiles</h4>
             <div class="relative w-72">
               <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <i class="fas fa-search text-gray-500"></i>
               </div>
               <input type="text" id="candidateSearchInput"
-                class="w-full pl-10 p-2 rounded-lg border border-gray-600 bg-[#1e293b] focus:border-emerald-500 focus:outline-none text-white transition text-sm"
+                class="w-full pl-10 p-2 rounded-lg border bg-indigo-500/5 focus:border-indigo-500 focus:outline-none text-[var(--text-primary)] transition text-sm border-indigo-500/20"
                 placeholder="Search candidates by name...">
             </div>
           </div>
@@ -506,24 +506,24 @@
             {% if candidates %}
             {% for app in candidates %}
             <div
-              class="border border-gray-700 rounded-xl p-5 candidate-card bg-gray-800/30 transition-all hover:border-gray-500"
+              class="border rounded-xl p-5 candidate-card bg-indigo-500/5 transition-all hover:bg-indigo-500/10 border-indigo-500/20"
               data-drive="{{ app.drive.drive_name }}"
               data-name="{% if app.student.user.first_name %}{{ app.student.user.first_name }} {{ app.student.user.last_name }}{% else %}{{ app.student.user.username }}{% endif %}">
 
               <div class="flex justify-between items-start mb-4">
                 <div>
-                  <h5 class="font-bold text-white text-lg">
+                  <h5 class="font-bold text-lg" style="color: var(--text-primary);">
                     {% if app.student.user.first_name %}
                     {{ app.student.user.first_name }} {{ app.student.user.last_name }}
                     {% else %}
                     {{ app.student.user.username }}
                     {% endif %}
                   </h5>
-                  <p class="text-sm text-gray-400 mt-1">
+                  <p class="text-sm mt-1" style="color: var(--text-secondary);">
                     <i class="fas fa-briefcase text-indigo-400 mr-1"></i> {{ app.drive.drive_name }} •
                     <i class="fas fa-id-badge text-amber-400 mx-1"></i> {{ app.student.roll_no }} •
-                    <i class="fas fa-graduation-cap text-emerald-400 mx-1"></i> CGPA: <span
-                      class="text-white font-bold">{{ app.student.cgpa }}</span>
+                    <i class="fas fa-graduation-cap text-emerald-400 mx-1"></i> CGPA: <span class="font-bold"
+                      style="color: var(--text-primary);">{{ app.student.cgpa }}</span>
                   </p>
                 </div>
 
@@ -533,7 +533,7 @@
                 </span>
               </div>
 
-              <div class="flex space-x-3 mt-4 pt-4 border-t border-gray-700/50">
+              <div class="flex space-x-3 mt-4 pt-4 border-t border-indigo-500/10">
                 <button onclick="openStudentModal(this)"
                   data-name="{% if app.student.user.first_name %}{{ app.student.user.first_name }} {{ app.student.user.last_name }}{% else %}{{ app.student.user.username }}{% endif %}"
                   data-email="{{ app.student.user.email }}"
@@ -544,8 +544,8 @@
                   <i class="fas fa-user-circle mr-1.5"></i> View Profile
                 </button>
                 <a href="{% url 'download-resume' app.student.user.id %}"
-                  class="px-4 py-1.5 rounded-lg bg-gray-800 text-gray-300 border border-gray-600 text-sm hover:bg-gray-700 hover:text-white transition font-medium">
-                  <i class="fas fa-file-pdf mr-1.5 text-red-400"></i> Resume
+                  class="px-4 py-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-sm hover:bg-indigo-500 hover:text-white transition font-medium">
+                  <i class="fas fa-file-pdf mr-1.5 text-red-500"></i> Resume
                 </a>
               </div>
             </div>
@@ -553,11 +553,12 @@
             {% else %}
             <div class="flex flex-col items-center justify-center h-full text-center py-12 text-gray-500">
               <div
-                class="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mb-4 border border-gray-700">
-                <i class="fas fa-user-slash text-2xl opacity-50"></i>
+                class="w-16 h-16 bg-indigo-500/10 rounded-full flex items-center justify-center mb-4 border border-indigo-500/20">
+                <i class="fas fa-user-slash text-2xl opacity-50" style="color: var(--text-secondary);"></i>
               </div>
-              <p class="font-medium text-lg text-gray-400 mb-1">No Candidates Found</p>
-              <p class="text-sm max-w-xs mx-auto">Candidates will appear here once the TPC Admin approves their
+              <p class="font-medium text-lg mb-1" style="color: var(--text-primary);">No Candidates Found</p>
+              <p class="text-sm max-w-xs mx-auto" style="color: var(--text-secondary);">Candidates will appear here once
+                the TPC Admin approves their
                 applications.</p>
             </div>
             {% endif %}
@@ -589,10 +590,11 @@
                 placeholder="Type to search drives..." autocomplete="off" required>
 
               <div
-                class="drive-dropdown absolute left-0 right-0 top-full mt-1 bg-[#1e293b] border border-gray-600 rounded-lg shadow-2xl max-h-60 overflow-y-auto hidden">
+                class="drive-dropdown absolute left-0 right-0 top-full mt-1 rounded-lg shadow-2xl max-h-60 overflow-y-auto hidden z-[1000]"
+                style="background-color: var(--bg-dropdown); border: 1px solid var(--border-color);">
                 {% for drive in drives %}
                 <div
-                  class="drive-option cursor-pointer px-4 py-3 hover:bg-gray-700 border-b border-indigo-500/20/50 last:border-0 transition"
+                  class="drive-option cursor-pointer px-4 py-3 hover:bg-indigo-500/10 border-b last:border-0 transition border-indigo-500/10"
                   data-id="{{ drive.id }}" data-name="{{ drive.drive_name|escapejs }}">
                   <div class="font-bold text-indigo-400 drive-title">{{ drive.drive_name }}</div>
                   <div class="text-xs text-gray-400 mt-1">{{ drive.position }} • {{ drive.drive_date|date:"M d, Y" }}
@@ -648,10 +650,11 @@
                 placeholder="Type to search drives..." autocomplete="off" required>
 
               <div
-                class="drive-dropdown absolute left-0 right-0 top-full mt-1 bg-[#1e293b] border border-gray-600 rounded-lg shadow-2xl max-h-60 overflow-y-auto hidden">
+                class="drive-dropdown absolute left-0 right-0 top-full mt-1 rounded-lg shadow-2xl max-h-60 overflow-y-auto hidden z-[1000]"
+                style="background-color: var(--bg-dropdown); border: 1px solid var(--border-color);">
                 {% for drive in drives %}
                 <div
-                  class="drive-option cursor-pointer px-4 py-3 hover:bg-gray-700 border-b border-indigo-500/20/50 last:border-0 transition"
+                  class="drive-option cursor-pointer px-4 py-3 hover:bg-indigo-500/10 border-b last:border-0 transition border-indigo-500/10"
                   data-id="{{ drive.id }}" data-name="{{ drive.drive_name|escapejs }}">
                   <div class="font-bold text-indigo-400 drive-title">{{ drive.drive_name }}</div>
                   <div class="text-xs text-gray-400 mt-1">{{ drive.position }} • {{ drive.drive_date|date:"M d, Y" }}
@@ -677,25 +680,26 @@
 
       </div>
 
-      <div class="card p-6 rounded-2xl border border-gray-700 flex flex-col h-[750px]">
-        <h3 class="text-xl font-semibold text-emerald-400 mb-4 flex-shrink-0">Offer Status Tracking</h3>
+      <div class="glass-card p-6 rounded-2xl flex flex-col h-[750px] border border-indigo-500/20">
+        <h3 class="text-xl font-semibold text-indigo-400 mb-4 flex-shrink-0">Offer Status Tracking</h3>
 
         <div class="relative mb-4 flex-shrink-0">
           <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <i class="fas fa-search text-gray-500"></i>
           </div>
           <input type="text" id="offerSearchInput"
-            class="w-full pl-10 p-2.5 rounded-lg border border-gray-700 bg-transparent focus:border-emerald-500 focus:outline-none text-white transition"
+            class="w-full pl-10 p-2.5 rounded-lg border bg-indigo-500/5 focus:border-indigo-500 focus:outline-none text-[var(--text-primary)] transition border-indigo-500/20"
             placeholder="Search candidates, roles, or drives...">
         </div>
 
         <div class="space-y-4 overflow-y-auto flex-1 pr-2 custom-scrollbar">
           {% for offer in offers %}
-          <div class="offer-tracking-card border border-gray-700 rounded-lg p-4 bg-gray-800/20 transition-all"
+          <div
+            class="offer-tracking-card border rounded-lg p-4 bg-indigo-500/5 transition-all hover:bg-indigo-500/10 border-indigo-500/20"
             data-search="{% if offer.student.user.first_name %}{{ offer.student.user.first_name }} {{ offer.student.user.last_name }}{% else %}{{ offer.student.user.username }}{% endif %} {{ offer.position }} {{ offer.drive.drive_name }} {{ offer.get_status_display }}">
             <div class="flex justify-between items-center">
               <div>
-                <h5 class="font-bold text-white">
+                <h5 class="font-bold text-[var(--text-primary)]">
                   {% if offer.student.user.first_name %}
                   {{ offer.student.user.first_name }} {{ offer.student.user.last_name }}
                   {% else %}
@@ -718,7 +722,7 @@
             </div>
           </div>
           {% empty %}
-          <div class="text-center py-10 border border-dashed border-gray-700 rounded-lg text-gray-500">
+          <div class="text-center py-10 border border-dashed border-indigo-500/20 rounded-lg text-gray-500">
             <i class="fas fa-file-contract text-3xl mb-3"></i>
             <p>No offers have been sent yet.</p>
           </div>
@@ -736,7 +740,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-      <div class="glass-card p-6 rounded-2xl h-[600px] flex flex-col">
+      <div class="glass-card p-6 rounded-2xl h-[600px] flex flex-col border border-indigo-500/20">
         <h3 class="text-xl font-semibold text-indigo-400 mb-4">TPC Contacts</h3>
 
         <div class="space-y-4 overflow-y-auto custom-scrollbar flex-1 pr-2">
@@ -744,14 +748,14 @@
           <div
             class="contact-item border border-indigo-500/20 rounded-lg p-4 hover:bg-gray-800/50 cursor-pointer transition"
             data-id="{{ admin.id }}"
-            onclick="loadChat({{ admin.id }}, '{{ admin.get_full_name|default:admin.username|escapejs }}')">
+            onclick="loadChat('{{ admin.id }}', '{{ admin.get_full_name|default:admin.username|escapejs }}')">
             <div class="flex items-center space-x-3">
               <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center">
                 <i class="fas fa-user text-indigo-400"></i>
               </div>
               <div>
                 <p class="font-medium text-white">{{ admin.get_full_name|default:admin.username }}</p>
-                <p class="text-xs text-gray-400">
+                <p style="color: var(--text-secondary);">
                   {% if admin.college %}{{ admin.college.name }}{% else %}TPC Admin{% endif %}
                 </p>
               </div>
@@ -766,13 +770,13 @@
       <div
         class="lg:col-span-2 glass-card p-0 rounded-2xl flex flex-col h-[600px] overflow-hidden border border-indigo-500/20">
 
-        <div class="p-4 border-b border-indigo-500/20 bg-[#0f172a]/50 flex items-center shadow-sm z-10 flex-shrink-0">
+        <div class="p-4 border-b flex items-center shadow-sm z-10 flex-shrink-0 bg-indigo-500/10 border-indigo-500/20">
           <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center mr-3">
             <i class="fas fa-comments text-indigo-400"></i>
           </div>
           <div>
-            <h3 id="chatHeaderName" class="text-lg font-bold text-white">Select a contact</h3>
-            <p class="text-xs text-gray-400">Start a conversation</p>
+            <h3 id="chatHeaderName" class="text-lg font-bold" style="color: var(--text-primary);">Select a contact</h3>
+            <p class="text-xs" style="color: var(--text-secondary);">Start a conversation</p>
           </div>
         </div>
 
@@ -782,27 +786,33 @@
           </div>
         </div>
 
-        <div id="filePreview" class="hidden px-4 py-2 bg-[#1e293b] border-t border-indigo-500/20 flex justify-between items-center text-sm">
+        <div id="filePreview"
+          class="hidden px-4 py-2 border-t flex justify-between items-center text-sm bg-indigo-500/20 border-indigo-500/20">
           <div class="flex items-center text-indigo-300">
             <i class="fas fa-file-alt mr-2 text-lg"></i>
             <span id="fileNameDisplay" class="font-medium truncate max-w-[200px]">filename.pdf</span>
           </div>
-          <button type="button" onclick="clearFile()" class="text-red-400 hover:text-red-300"><i class="fas fa-times"></i></button>
+          <button type="button" onclick="clearFile()" class="text-red-400 hover:text-red-300"><i
+              class="fas fa-times"></i></button>
         </div>
 
-        <div class="p-4 border-t border-indigo-500/20 bg-[#0f172a]/50 flex-shrink-0">
+        <div class="p-4 border-t flex-shrink-0 bg-indigo-500/10 border-indigo-500/20">
           <form id="chatForm" class="flex space-x-3 items-center" onsubmit="sendMessage(event)">
             <input type="hidden" id="activeChatUserId" value="">
-            
+
             <input type="file" id="chatFileInput" class="hidden" onchange="showFilePreview()">
-            
-            <button type="button" id="chatAttachBtn" disabled onclick="document.getElementById('chatFileInput').click()" class="p-3 rounded-lg text-gray-400 hover:text-indigo-400 hover:bg-indigo-500/10 transition disabled:opacity-50 disabled:cursor-not-allowed">
+
+            <button type="button" id="chatAttachBtn" disabled onclick="document.getElementById('chatFileInput').click()"
+              class="p-3 rounded-lg text-gray-400 hover:text-indigo-400 hover:bg-indigo-500/10 transition disabled:opacity-50 disabled:cursor-not-allowed">
               <i class="fas fa-paperclip text-xl"></i>
             </button>
 
-            <input type="text" id="chatInput" disabled class="flex-1 p-3 rounded-lg border border-indigo-500/30 bg-transparent focus:border-indigo-400 focus:outline-none transition disabled:opacity-50 text-white" placeholder="Type your message...">
-            
-            <button type="submit" id="chatSendBtn" disabled class="px-6 py-3 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition font-bold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center">
+            <input type="text" id="chatInput" disabled
+              class="flex-1 p-3 rounded-lg border border-indigo-500/30 bg-transparent focus:border-indigo-400 focus:outline-none transition disabled:opacity-50 text-white"
+              placeholder="Type your message...">
+
+            <button type="submit" id="chatSendBtn" disabled
+              class="px-6 py-3 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition font-bold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center">
               <i class="fas fa-paper-plane"></i>
             </button>
           </form>
@@ -816,14 +826,14 @@
     <h2 class="text-2xl font-bold mb-6">Recruitment Analytics</h2>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-      <div class="glass-card p-6 rounded-2xl">
+      <div class="glass-card p-6 rounded-2xl border border-indigo-500/20">
         <h3 class="text-xl font-semibold text-indigo-400 mb-4">Drive Performance</h3>
         <div class="h-64 flex items-center justify-center border border-indigo-500/20 rounded-lg">
           <p class="text-gray-400">Performance chart visualization</p>
         </div>
       </div>
 
-      <div class="glass-card p-6 rounded-2xl">
+      <div class="glass-card p-6 rounded-2xl border border-indigo-500/20">
         <h3 class="text-xl font-semibold text-indigo-400 mb-4">Offer Acceptance Rate</h3>
         <div class="h-64 flex items-center justify-center border border-indigo-500/20 rounded-lg">
           <p class="text-gray-400">Acceptance rate chart visualization</p>
@@ -831,7 +841,7 @@
       </div>
     </div>
 
-    <div class="glass-card p-6 rounded-2xl">
+    <div class="glass-card p-6 rounded-2xl border border-indigo-500/20">
       <h3 class="text-xl font-semibold text-indigo-400 mb-4">College-wise Statistics</h3>
       <div class="overflow-x-auto">
         <table class="w-full">
@@ -944,7 +954,7 @@
 
       colleges.forEach(college => {
         const collegeItem = document.createElement('div');
-        collegeItem.className = 'flex items-center p-3 border border-gray-700 rounded-lg';
+        collegeItem.className = 'flex items-center p-3 border border-indigo-500/20 rounded-lg bg-indigo-500/5';
         collegeItem.innerHTML = `
             <input type="checkbox" class="mr-3 college-checkbox" data-id="${college.id}" 
                    ${selectedColleges.has(college.id) ? 'checked' : ''}>
@@ -1246,8 +1256,8 @@
   const chatSendBtn = document.getElementById('chatSendBtn');
   const chatAttachBtn = document.getElementById('chatAttachBtn');
   const chatFileInput = document.getElementById('chatFileInput');
-  
-  let chatPollInterval = null; 
+
+  let chatPollInterval = null;
   let lastMessageId = 0;
 
   function getCookie(name) {
@@ -1286,7 +1296,7 @@
     chatSendBtn.disabled = false;
     chatAttachBtn.disabled = false;
     clearFile();
-    
+
     chatMessagesArea.innerHTML = '<div class="text-center text-gray-500 my-4"><i class="fas fa-spinner fa-spin text-2xl"></i></div>';
 
     document.querySelectorAll('.contact-item').forEach(el => {
@@ -1294,9 +1304,9 @@
       el.style.borderColor = 'rgba(99, 102, 241, 0.2)';
     });
     const selectedItem = document.querySelector(`.contact-item[data-id="${userId}"]`);
-    if(selectedItem) {
-        selectedItem.style.background = 'rgba(99, 102, 241, 0.1)';
-        selectedItem.style.borderColor = 'rgba(99, 102, 241, 0.5)';
+    if (selectedItem) {
+      selectedItem.style.background = 'rgba(99, 102, 241, 0.1)';
+      selectedItem.style.borderColor = 'rgba(99, 102, 241, 0.5)';
     }
 
     if (chatPollInterval) clearInterval(chatPollInterval);
@@ -1304,7 +1314,7 @@
     fetch(`/api/chat/messages/${userId}/`)
       .then(response => response.json())
       .then(data => {
-        chatMessagesArea.innerHTML = ''; 
+        chatMessagesArea.innerHTML = '';
         if (data.messages.length === 0) {
           chatMessagesArea.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-gray-500"><i class="fas fa-comments text-3xl mb-2 opacity-50"></i><p>No previous messages.</p></div>`;
           lastMessageId = 0;
@@ -1329,7 +1339,7 @@
       .then(data => {
         const newMessages = data.messages.filter(msg => msg.id > lastMessageId);
         if (newMessages.length > 0) {
-          if(chatMessagesArea.innerHTML.includes("No previous messages")) chatMessagesArea.innerHTML = '';
+          if (chatMessagesArea.innerHTML.includes("No previous messages")) chatMessagesArea.innerHTML = '';
           newMessages.forEach(msg => {
             appendMessageToUI(msg.content, msg.timestamp, msg.is_me, msg.file_url, msg.file_name);
           });
@@ -1365,44 +1375,44 @@
       },
       body: formData
     })
-    .then(response => response.json())
-    .then(data => {
-      if (data.status === 'success') {
-        if(chatMessagesArea.innerHTML.includes("No previous messages")) chatMessagesArea.innerHTML = '';
-        appendMessageToUI(data.message.content, data.message.timestamp, data.message.is_me, data.message.file_url, data.message.file_name);
-        lastMessageId = data.message.id; 
-        chatMessagesArea.scrollTop = chatMessagesArea.scrollHeight;
-      }
-    });
+      .then(response => response.json())
+      .then(data => {
+        if (data.status === 'success') {
+          if (chatMessagesArea.innerHTML.includes("No previous messages")) chatMessagesArea.innerHTML = '';
+          appendMessageToUI(data.message.content, data.message.timestamp, data.message.is_me, data.message.file_url, data.message.file_name);
+          lastMessageId = data.message.id;
+          chatMessagesArea.scrollTop = chatMessagesArea.scrollHeight;
+        }
+      });
   }
 
   // --- Append UI (UPDATED TO SHOW FILE BOX) ---
   function appendMessageToUI(content, time, isMe, fileUrl, fileName) {
     const msgWrapper = document.createElement('div');
     msgWrapper.className = isMe ? "flex justify-end" : "flex justify-start";
-    
-    const bubbleStyle = isMe 
-      ? "background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.3); color: white; border-radius: 1rem 1rem 0.125rem 1rem; padding: 0.75rem; max-width: 75%; box-shadow: var(--shadow-soft);" 
+
+    const bubbleStyle = isMe
+      ? "background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.3); color: white; border-radius: 1rem 1rem 0.125rem 1rem; padding: 0.75rem; max-width: 75%; box-shadow: var(--shadow-soft);"
       : "background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-color); color: white; border-radius: 1rem 1rem 1rem 0.125rem; padding: 0.75rem; max-width: 75%; box-shadow: var(--shadow-soft);";
-    
+
     let htmlContent = `<div style="${bubbleStyle}">`;
-    
+
     if (content) {
-        htmlContent += `<p class="text-sm leading-relaxed whitespace-pre-wrap">${content}</p>`;
+      htmlContent += `<p class="text-sm leading-relaxed whitespace-pre-wrap">${content}</p>`;
     }
 
     // 👉 RENDER FILE ATTACHMENT BOX IF EXISTS
     if (fileUrl) {
-        const fileIcon = fileName.endsWith('.pdf') ? 'fa-file-pdf text-red-400' : (fileName.endsWith('.xls') || fileName.endsWith('.xlsx') ? 'fa-file-excel text-emerald-400' : 'fa-file-alt text-indigo-400');
-        
-        htmlContent += `
-        <a href="${fileUrl}" target="_blank" download class="mt-2 flex items-center p-3 rounded-lg bg-black/30 border border-gray-600/50 hover:bg-black/50 transition decoration-none group block w-max">
-            <div class="w-10 h-10 rounded bg-gray-800 flex items-center justify-center mr-3 shrink-0">
+      const fileIcon = fileName.endsWith('.pdf') ? 'fa-file-pdf text-red-400' : (fileName.endsWith('.xls') || fileName.endsWith('.xlsx') ? 'fa-file-excel text-emerald-400' : 'fa-file-alt text-indigo-400');
+
+      htmlContent += `
+        <a href="${fileUrl}" target="_blank" download class="mt-2 flex items-center p-3 rounded-lg bg-black/20 border border-indigo-500/20 hover:bg-black/40 transition decoration-none group block w-max">
+            <div class="w-10 h-10 rounded bg-indigo-500/10 flex items-center justify-center mr-3 shrink-0">
                 <i class="fas ${fileIcon} text-xl"></i>
             </div>
             <div class="overflow-hidden">
                 <p class="text-sm font-medium text-white truncate max-w-[150px] md:max-w-[250px] group-hover:text-indigo-300 transition">${fileName}</p>
-                <p class="text-xs text-gray-400 mt-0.5"><i class="fas fa-download mr-1"></i> Click to download</p>
+                <p class="text-xs text-indigo-300/70 mt-0.5"><i class="fas fa-download mr-1"></i> Click to download</p>
             </div>
         </a>`;
     }
@@ -1413,7 +1423,7 @@
         </p>
       </div>
     `;
-    
+
     msgWrapper.innerHTML = htmlContent;
     chatMessagesArea.appendChild(msgWrapper);
   }

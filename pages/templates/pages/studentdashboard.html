@@ -6,328 +6,336 @@
 
 {% block content %}
 <!-- Welcome Section -->
-      <div class="hero-gradient rounded-2xl p-6 mb-8">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+<div class="hero-gradient rounded-2xl p-6 mb-8">
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+    <div>
+      <h1 class="text-2xl md:text-3xl font-bold mb-2" style="color: var(--text-primary);">Welcome back, Student!
+      </h1>
+      <p class="mb-4" style="color: var(--text-secondary);">Track your placement journey and access all resources
+        in one place.</p>
+      <a href="{% url 'student-profile' %}"
+        class="btn-primary px-4 py-2 rounded-lg text-white font-medium inline-block text-center">
+        View Profile
+      </a>
+    </div>
+  </div>
+</div>
+{% if my_offers %}
+<div class="mb-8">
+  <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+    <i class="fas fa-envelope-open-text text-emerald-400 mr-2"></i> My Job Offers
+  </h3>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {% for offer in my_offers %}
+    <div class="glass-card border border-indigo-500/20 rounded-2xl p-5 shadow-lg relative overflow-hidden">
+
+      <div class="absolute -right-4 -top-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl"></div>
+
+      <div class="relative z-10">
+        <div class="flex justify-between items-start mb-2">
           <div>
-            <h1 class="text-2xl md:text-3xl font-bold mb-2" style="color: var(--text-primary);">Welcome back, Student!
-            </h1>
-            <p class="mb-4" style="color: var(--text-secondary);">Track your placement journey and access all resources
-              in one place.</p>
-            <a href="{% url 'student-profile' %}" class="btn-primary px-4 py-2 rounded-lg text-white font-medium inline-block text-center">
-              View Profile
+            <h4 class="text-xl font-bold text-emerald-400">{{ offer.drive.drive_name }}</h4>
+            <p class="font-medium" style="color: var(--text-primary);">{{ offer.position }}</p>
+          </div>
+          <div class="text-right">
+            <span class="block text-2xl font-black" style="color: var(--text-primary);">₹{{ offer.package }} <span
+                class="text-sm font-normal" style="color: var(--text-secondary);">LPA</span></span>
+          </div>
+        </div>
+
+        <p class="text-sm mb-5" style="color: var(--text-secondary);">Received on: {{ offer.sent_on|date:"M d, Y" }}</p>
+
+        {% if offer.status == 'Sent' %}
+        <div class="flex space-x-3">
+          <form action="{% url 'student_offer_action' offer.id 'accept' %}" method="POST" class="flex-1">
+            {% csrf_token %}
+            <button type="submit"
+              class="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg transition shadow-md shadow-emerald-500/20">
+              <i class="fas fa-check-circle mr-1"></i> Accept Offer
+            </button>
+          </form>
+          <form action="{% url 'student_offer_action' offer.id 'reject' %}" method="POST" class="flex-1">
+            {% csrf_token %}
+            <button type="submit"
+              onclick="return confirm('Are you sure you want to decline this offer? This cannot be undone.');"
+              class="w-full py-2 border border-red-500/50 text-red-400 hover:bg-red-500 hover:text-white font-bold rounded-lg transition">
+              Decline
+            </button>
+          </form>
+        </div>
+        {% elif offer.status == 'Accepted' %}
+        <div
+          class="w-full py-2 bg-green-500/20 border border-green-500/30 text-green-400 font-bold rounded-lg text-center">
+          <i class="fas fa-check-circle mr-1"></i> Offer Accepted
+        </div>
+        {% elif offer.status == 'Rejected' %}
+        <div class="w-full py-2 bg-gray-700 border border-gray-600 text-gray-400 font-bold rounded-lg text-center">
+          <i class="fas fa-times-circle mr-1"></i> Offer Declined
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Main Dashboard Boxes -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <!-- Resume Box -->
+  <div class="glass-card hover-lift p-6 rounded-2xl hover:scale-105 transition transform">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-xl font-semibold" style="color: var(--accent-color);">Resume</h3>
+      <div class="w-12 h-12 rounded-full flex items-center justify-center glow-effect"
+        style="background-color: var(--bg-card);">
+        <i class="fas fa-file-alt text-xl" style="color: var(--accent-color);"></i>
+      </div>
+    </div>
+    <p class="mb-4" style="color: var(--text-secondary);">Upload, manage and track your resume submissions.</p>
+    <div class="flex space-x-2">
+      <button id="uploadResumeBtn" class="btn-primary px-3 py-1 rounded-lg text-sm">Upload</button>
+      <a href="{% url 'manage-resumes' %}" class="px-3 py-1 rounded-lg border border-indigo-400 text-indigo-400 text-sm 
+                          hover:bg-indigo-400 hover:text-white transition inline-block text-center">
+        Manage
+      </a>
+    </div>
+  </div>
+
+  <!-- Document Management Box -->
+  <div class="glass-card hover-lift p-6 rounded-2xl hover:scale-105 transition transform">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-xl font-semibold" style="color: var(--accent-color);">Document Management</h3>
+      <div class="w-12 h-12 rounded-full flex items-center justify-center glow-effect"
+        style="background-color: var(--bg-card);">
+        <i class="fas fa-folder text-xl" style="color: var(--accent-color);"></i>
+      </div>
+    </div>
+    <p class="mb-4" style="color: var(--text-secondary);">Manage all your placement-related documents.</p>
+    <div class="flex space-x-2">
+      <a href="{% url 'manage-documents' %}"
+        class="btn-primary px-3 py-1 rounded-lg text-sm inline-block text-center">Upload</a>
+      <a href="{% url 'manage-documents' %}"
+        class="px-3 py-1 rounded-lg border border-indigo-400 text-indigo-400 text-sm hover:bg-indigo-400 hover:text-white transition inline-block text-center">Manage</a>
+    </div>
+  </div>
+
+  <!-- Grade Cards Box -->
+  <div class="glass-card hover-lift p-6 rounded-2xl hover:scale-105 transition transform">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-xl font-semibold" style="color: var(--accent-color);">Grade Cards</h3>
+      <div class="w-12 h-12 rounded-full flex items-center justify-center glow-effect"
+        style="background-color: var(--bg-card);">
+        <i class="fas fa-id-card text-xl" style="color: var(--accent-color);"></i>
+      </div>
+    </div>
+    <p class="mb-4" style="color: var(--text-secondary);">Upload and manage your academic grade cards.</p>
+    <div class="flex space-x-2">
+      <a href="{% url 'manage-gradecards' %}"
+        class="btn-primary px-3 py-1 rounded-lg text-sm inline-block text-center">Upload</a>
+      <a href="{% url 'manage-gradecards' %}"
+        class="px-3 py-1 rounded-lg border border-indigo-400 text-indigo-400 text-sm hover:bg-indigo-400 hover:text-white transition inline-block text-center">Manage</a>
+    </div>
+  </div>
+
+  <!-- Certifications Box -->
+  <div class="glass-card hover-lift p-6 rounded-2xl hover:scale-105 transition transform">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-xl font-semibold text-indigo-400">Certifications</h3>
+      <div class="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center">
+        <i class="fas fa-certificate text-indigo-400 text-xl"></i>
+      </div>
+    </div>
+    <p class="mb-4" style="color: var(--text-secondary);">Upload and manage your professional certifications.</p>
+    <div class="flex space-x-2">
+      <a href="{% url 'manage-certifications' %}"
+        class="btn-primary px-3 py-1 rounded-lg text-sm inline-block text-center">Upload</a>
+      <a href="{% url 'manage-certifications' %}"
+        class="px-3 py-1 rounded-lg border border-indigo-400 text-indigo-400 text-sm hover:bg-indigo-400 hover:text-white transition inline-block text-center">Manage</a>
+    </div>
+  </div>
+</div>
+
+<!-- Upcoming Tasks Section -->
+<div class="mt-12">
+  <h3 class="text-2xl font-bold mb-6">Upcoming Tasks</h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="glass-card hover-lift p-6 rounded-2xl">
+      <h4 class="text-lg font-semibold text-indigo-400 mb-4">Placement Tasks</h4>
+      <div class="space-y-4">
+        <div class="flex items-center justify-between p-3 border border-gray-700 rounded-lg">
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center">
+              <i class="fas fa-file-alt text-indigo-400"></i>
+            </div>
+            <div>
+              <p class="font-medium">Update Resume</p>
+              <p class="text-sm text-gray-400">Due: Tomorrow</p>
+            </div>
+          </div>
+          <span class="px-2 py-1 bg-amber-500/20 text-amber-400 rounded-full text-xs">Pending</span>
+        </div>
+
+        <div class="flex items-center justify-between p-3 border border-gray-700 rounded-lg">
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center">
+              <i class="fas fa-briefcase text-indigo-400"></i>
+            </div>
+            <div>
+              <p class="font-medium">Apply to TechCorp</p>
+              <p class="text-sm text-gray-400">Due: Nov 30</p>
+            </div>
+          </div>
+          <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs">Upcoming</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card hover-lift p-6 rounded-2xl">
+      <h4 class="text-lg font-semibold text-indigo-400 mb-4">Placement Drives</h4>
+      <div class="space-y-4">
+
+        {% if drives %}
+        {% for drive in drives %}
+        <div
+          class="flex items-center justify-between p-3 border border-gray-700 rounded-lg hover:bg-gray-800/50 transition cursor-pointer"
+          onclick="openDriveModal(this)" data-name="{{ drive.drive_name }}" data-position="{{ drive.position }}"
+          data-cgpa="{{ drive.minimum_cgpa }}" data-date="{{ drive.drive_date }}"
+          data-desc="{{ drive.job_description }}">
+
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center">
+              <i class="fas fa-briefcase text-indigo-400"></i>
+            </div>
+            <div>
+              <p class="font-medium">{{ drive.drive_name }}</p>
+              <p class="text-sm" style="color: var(--text-secondary);">{{ drive.position }} • Min CGPA:
+                {{ drive.minimum_cgpa }}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-end">
+            <span class="text-xs text-gray-500 mb-1">{{ drive.drive_date }}</span>
+            <a href="{% url 'apply_to_drive' drive.id %}" onclick="event.stopPropagation()"
+              class="px-3 py-1 bg-indigo-500/20 text-indigo-400 rounded-full text-xs hover:bg-indigo-500 hover:text-white transition">
+              Apply
             </a>
           </div>
         </div>
-      </div>
-      {% if my_offers %}
-        <div class="mb-8">
-            <h3 class="text-xl font-bold text-white mb-4 flex items-center">
-                <i class="fas fa-envelope-open-text text-emerald-400 mr-2"></i> My Job Offers
-            </h3>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {% for offer in my_offers %}
-                <div class="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-2xl p-5 shadow-lg relative overflow-hidden">
-                    
-                    <div class="absolute -right-4 -top-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl"></div>
-
-                    <div class="relative z-10">
-                        <div class="flex justify-between items-start mb-2">
-                            <div>
-                                <h4 class="text-xl font-bold text-emerald-400">{{ offer.drive.drive_name }}</h4>
-                                <p class="text-white font-medium">{{ offer.position }}</p>
-                            </div>
-                            <div class="text-right">
-                                <span class="block text-2xl font-black text-white">₹{{ offer.package }} <span class="text-sm text-gray-400 font-normal">LPA</span></span>
-                            </div>
-                        </div>
-                        
-                        <p class="text-sm text-gray-400 mb-5">Received on: {{ offer.sent_on|date:"M d, Y" }}</p>
-
-                        {% if offer.status == 'Sent' %}
-                            <div class="flex space-x-3">
-                                <form action="{% url 'student_offer_action' offer.id 'accept' %}" method="POST" class="flex-1">
-                                    {% csrf_token %}
-                                    <button type="submit" class="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg transition shadow-md shadow-emerald-500/20">
-                                        <i class="fas fa-check-circle mr-1"></i> Accept Offer
-                                    </button>
-                                </form>
-                                <form action="{% url 'student_offer_action' offer.id 'reject' %}" method="POST" class="flex-1">
-                                    {% csrf_token %}
-                                    <button type="submit" onclick="return confirm('Are you sure you want to decline this offer? This cannot be undone.');" class="w-full py-2 border border-red-500/50 text-red-400 hover:bg-red-500 hover:text-white font-bold rounded-lg transition">
-                                        Decline
-                                    </button>
-                                </form>
-                            </div>
-                        {% elif offer.status == 'Accepted' %}
-                            <div class="w-full py-2 bg-green-500/20 border border-green-500/30 text-green-400 font-bold rounded-lg text-center">
-                                <i class="fas fa-check-circle mr-1"></i> Offer Accepted
-                            </div>
-                        {% elif offer.status == 'Rejected' %}
-                            <div class="w-full py-2 bg-gray-700 border border-gray-600 text-gray-400 font-bold rounded-lg text-center">
-                                <i class="fas fa-times-circle mr-1"></i> Offer Declined
-                            </div>
-                        {% endif %}
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-center py-6 text-gray-500">
+          <i class="fas fa-search mb-2 text-2xl"></i>
+          <p>No active placement drives found.</p>
         </div>
         {% endif %}
 
-      <!-- Main Dashboard Boxes -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Resume Box -->
-        <div class="glass-card hover-lift p-6 rounded-2xl hover:scale-105 transition transform">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-semibold" style="color: var(--accent-color);">Resume</h3>
-            <div class="w-12 h-12 rounded-full flex items-center justify-center glow-effect"
-              style="background-color: var(--bg-card);">
-              <i class="fas fa-file-alt text-xl" style="color: var(--accent-color);"></i>
+      </div>
+    </div>
+
+    <div id="driveModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+      <div
+        class="bg-[var(--bg-primary)] rounded-2xl max-w-2xl w-full border border-indigo-500/20 shadow-2xl transform transition-all">
+
+        <div class="p-6 border-b border-indigo-500/20 flex justify-between items-start">
+          <div>
+            <h3 id="modalTitle" class="text-2xl font-bold mb-1" style="color: var(--text-primary);">Drive Name</h3>
+            <p id="modalPosition" class="text-indigo-400 font-medium">Position</p>
+          </div>
+          <button onclick="closeDriveModal()" class="text-gray-400 hover:text-white transition">
+            <i class="fas fa-times text-xl"></i>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="p-3 bg-indigo-500/10 rounded-lg">
+              <p class="text-xs text-gray-400">Date</p>
+              <p id="modalDate" class="font-medium text-white">--</p>
+            </div>
+            <div class="p-3 bg-indigo-500/10 rounded-lg">
+              <p class="text-xs text-gray-400">Minimum CGPA</p>
+              <p id="modalCgpa" class="font-medium text-white">--</p>
             </div>
           </div>
-          <p class="mb-4" style="color: var(--text-secondary);">Upload, manage and track your resume submissions.</p>
-          <div class="flex space-x-2">
-            <button id="uploadResumeBtn" class="btn-primary px-3 py-1 rounded-lg text-sm">Upload</button>
-            <a href="{% url 'manage-resumes' %}" class="px-3 py-1 rounded-lg border border-indigo-400 text-indigo-400 text-sm 
-                          hover:bg-indigo-400 hover:text-white transition inline-block text-center">
-              Manage
-            </a>
+
+          <div>
+            <h4 class="text-sm font-semibold text-gray-300 mb-2">Job Description</h4>
+            <div id="modalDesc"
+              class="text-sm leading-relaxed whitespace-pre-line p-4 bg-indigo-500/5 rounded-lg border border-indigo-500/20"
+              style="color: var(--text-secondary);">
+              --
+            </div>
           </div>
         </div>
 
-        <!-- Document Management Box -->
-        <div class="glass-card hover-lift p-6 rounded-2xl hover:scale-105 transition transform">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-semibold" style="color: var(--accent-color);">Document Management</h3>
-            <div class="w-12 h-12 rounded-full flex items-center justify-center glow-effect"
-              style="background-color: var(--bg-card);">
-              <i class="fas fa-folder text-xl" style="color: var(--accent-color);"></i>
-            </div>
-          </div>
-          <p class="mb-4" style="color: var(--text-secondary);">Manage all your placement-related documents.</p>
-          <div class="flex space-x-2">
-            <a href="{% url 'manage-documents' %}"
-              class="btn-primary px-3 py-1 rounded-lg text-sm inline-block text-center">Upload</a>
-            <a href="{% url 'manage-documents' %}"
-              class="px-3 py-1 rounded-lg border border-indigo-400 text-indigo-400 text-sm hover:bg-indigo-400 hover:text-white transition inline-block text-center">Manage</a>
-          </div>
-        </div>
-
-        <!-- Grade Cards Box -->
-        <div class="glass-card hover-lift p-6 rounded-2xl hover:scale-105 transition transform">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-semibold" style="color: var(--accent-color);">Grade Cards</h3>
-            <div class="w-12 h-12 rounded-full flex items-center justify-center glow-effect"
-              style="background-color: var(--bg-card);">
-              <i class="fas fa-id-card text-xl" style="color: var(--accent-color);"></i>
-            </div>
-          </div>
-          <p class="mb-4" style="color: var(--text-secondary);">Upload and manage your academic grade cards.</p>
-          <div class="flex space-x-2">
-            <a href="{% url 'manage-gradecards' %}"
-              class="btn-primary px-3 py-1 rounded-lg text-sm inline-block text-center">Upload</a>
-            <a href="{% url 'manage-gradecards' %}"
-              class="px-3 py-1 rounded-lg border border-indigo-400 text-indigo-400 text-sm hover:bg-indigo-400 hover:text-white transition inline-block text-center">Manage</a>
-          </div>
-        </div>
-
-        <!-- Certifications Box -->
-        <div class="glass-card hover-lift p-6 rounded-2xl hover:scale-105 transition transform">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-semibold text-indigo-400">Certifications</h3>
-            <div class="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center">
-              <i class="fas fa-certificate text-indigo-400 text-xl"></i>
-            </div>
-          </div>
-          <p class="text-gray-400 mb-4">Upload and manage your professional certifications.</p>
-          <div class="flex space-x-2">
-            <a href="{% url 'manage-certifications' %}"
-              class="btn-primary px-3 py-1 rounded-lg text-sm inline-block text-center">Upload</a>
-            <a href="{% url 'manage-certifications' %}"
-              class="px-3 py-1 rounded-lg border border-indigo-400 text-indigo-400 text-sm hover:bg-indigo-400 hover:text-white transition inline-block text-center">Manage</a>
-          </div>
+        <div class="p-6 border-t border-indigo-500/20 flex justify-end">
+          <button onclick="closeDriveModal()" class="px-4 py-2 hover:text-white mr-2"
+            style="color: var(--text-secondary);">Close</button>
         </div>
       </div>
-
-      <!-- Upcoming Tasks Section -->
-      <div class="mt-12">
-        <h3 class="text-2xl font-bold mb-6">Upcoming Tasks</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="glass-card hover-lift p-6 rounded-2xl">
-            <h4 class="text-lg font-semibold text-indigo-400 mb-4">Placement Tasks</h4>
-            <div class="space-y-4">
-              <div class="flex items-center justify-between p-3 border border-gray-700 rounded-lg">
-                <div class="flex items-center space-x-3">
-                  <div class="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center">
-                    <i class="fas fa-file-alt text-indigo-400"></i>
-                  </div>
-                  <div>
-                    <p class="font-medium">Update Resume</p>
-                    <p class="text-sm text-gray-400">Due: Tomorrow</p>
-                  </div>
-                </div>
-                <span class="px-2 py-1 bg-amber-500/20 text-amber-400 rounded-full text-xs">Pending</span>
-              </div>
-
-              <div class="flex items-center justify-between p-3 border border-gray-700 rounded-lg">
-                <div class="flex items-center space-x-3">
-                  <div class="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center">
-                    <i class="fas fa-briefcase text-indigo-400"></i>
-                  </div>
-                  <div>
-                    <p class="font-medium">Apply to TechCorp</p>
-                    <p class="text-sm text-gray-400">Due: Nov 30</p>
-                  </div>
-                </div>
-                <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs">Upcoming</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="glass-card hover-lift p-6 rounded-2xl">
-            <h4 class="text-lg font-semibold text-indigo-400 mb-4">Placement Drives</h4>
-            <div class="space-y-4">
-
-              {% if drives %}
-              {% for drive in drives %}
-              <div
-                class="flex items-center justify-between p-3 border border-gray-700 rounded-lg hover:bg-gray-800/50 transition cursor-pointer"
-                onclick="openDriveModal(this)" data-name="{{ drive.drive_name }}" data-position="{{ drive.position }}"
-                data-cgpa="{{ drive.minimum_cgpa }}" data-date="{{ drive.drive_date }}"
-                data-desc="{{ drive.job_description }}">
-
-                <div class="flex items-center space-x-3">
-                  <div class="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center">
-                    <i class="fas fa-briefcase text-indigo-400"></i>
-                  </div>
-                  <div>
-                    <p class="font-medium">{{ drive.drive_name }}</p>
-                    <p class="text-sm text-gray-400">{{ drive.position }} • Min CGPA: {{ drive.minimum_cgpa }}</p>
-                  </div>
-                </div>
-
-                <div class="flex flex-col items-end">
-                  <span class="text-xs text-gray-500 mb-1">{{ drive.drive_date }}</span>
-                  <a href="{% url 'apply_to_drive' drive.id %}" onclick="event.stopPropagation()"
-                    class="px-3 py-1 bg-indigo-500/20 text-indigo-400 rounded-full text-xs hover:bg-indigo-500 hover:text-white transition">
-                    Apply
-                  </a>
-                </div>
-              </div>
-              {% endfor %}
-              {% else %}
-              <div class="text-center py-6 text-gray-500">
-                <i class="fas fa-search mb-2 text-2xl"></i>
-                <p>No active placement drives found.</p>
-              </div>
-              {% endif %}
-
-            </div>
-          </div>
-
-          <div id="driveModal"
-            class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
-            <div
-              class="bg-[#1e293b] rounded-2xl max-w-2xl w-full border border-gray-700 shadow-2xl transform transition-all">
-
-              <div class="p-6 border-b border-gray-700 flex justify-between items-start">
-                <div>
-                  <h3 id="modalTitle" class="text-2xl font-bold text-white mb-1">Drive Name</h3>
-                  <p id="modalPosition" class="text-indigo-400 font-medium">Position</p>
-                </div>
-                <button onclick="closeDriveModal()" class="text-gray-400 hover:text-white transition">
-                  <i class="fas fa-times text-xl"></i>
-                </button>
-              </div>
-
-              <div class="p-6 space-y-4">
-                <div class="grid grid-cols-2 gap-4">
-                  <div class="p-3 bg-gray-800/50 rounded-lg">
-                    <p class="text-xs text-gray-400">Date</p>
-                    <p id="modalDate" class="font-medium text-white">--</p>
-                  </div>
-                  <div class="p-3 bg-gray-800/50 rounded-lg">
-                    <p class="text-xs text-gray-400">Minimum CGPA</p>
-                    <p id="modalCgpa" class="font-medium text-white">--</p>
-                  </div>
-                </div>
-
-                <div>
-                  <h4 class="text-sm font-semibold text-gray-300 mb-2">Job Description</h4>
-                  <div id="modalDesc"
-                    class="text-gray-400 text-sm leading-relaxed whitespace-pre-line p-4 bg-gray-800/30 rounded-lg border border-gray-700">
-                    --
-                  </div>
-                </div>
-              </div>
-
-              <div class="p-6 border-t border-gray-700 flex justify-end">
-                <button onclick="closeDriveModal()" class="px-4 py-2 text-gray-300 hover:text-white mr-2">Close</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-document.getElementById("uploadResumeBtn").addEventListener("click", function () {
-      document.getElementById("resumeUpload").click();
-    });
+  document.getElementById("uploadResumeBtn").addEventListener("click", function () {
+    document.getElementById("resumeUpload").click();
+  });
 
-    document.getElementById("resumeUpload").addEventListener("change", function () {
-      if (this.files.length > 0) {
-        alert("File selected: " + this.files[0].name);
-        // Here you can send file to backend using AJAX or Django form
-      }
-    });
-
-
-    function openResume() {
-      const link = document.getElementById("resumeLink");
-      if (link && link.href) {
-        window.open(link.href, "_blank");   // ← Opens in a new tab
-      } else {
-        alert("No resume uploaded yet.");
-      }
+  document.getElementById("resumeUpload").addEventListener("change", function () {
+    if (this.files.length > 0) {
+      alert("File selected: " + this.files[0].name);
+      // Here you can send file to backend using AJAX or Django form
     }
+  });
 
-    document.getElementById("viewResumeBtn").addEventListener("click", openResume);
 
-    function openDriveModal(element) {
-      // 1. Get data from the clicked element
-      const name = element.getAttribute('data-name');
-      const position = element.getAttribute('data-position');
-      const cgpa = element.getAttribute('data-cgpa');
-      const date = element.getAttribute('data-date');
-      const desc = element.getAttribute('data-desc');
-
-      // 2. Populate the modal
-      document.getElementById('modalTitle').innerText = name;
-      document.getElementById('modalPosition').innerText = position;
-      document.getElementById('modalCgpa').innerText = cgpa;
-      document.getElementById('modalDate').innerText = date;
-      document.getElementById('modalDesc').innerText = desc;
-
-      // 3. Show the modal
-      document.getElementById('driveModal').classList.remove('hidden');
+  function openResume() {
+    const link = document.getElementById("resumeLink");
+    if (link && link.href) {
+      window.open(link.href, "_blank");   // ← Opens in a new tab
+    } else {
+      alert("No resume uploaded yet.");
     }
+  }
 
-    function closeDriveModal() {
-      document.getElementById('driveModal').classList.add('hidden');
+  document.getElementById("viewResumeBtn").addEventListener("click", openResume);
+
+  function openDriveModal(element) {
+    // 1. Get data from the clicked element
+    const name = element.getAttribute('data-name');
+    const position = element.getAttribute('data-position');
+    const cgpa = element.getAttribute('data-cgpa');
+    const date = element.getAttribute('data-date');
+    const desc = element.getAttribute('data-desc');
+
+    // 2. Populate the modal
+    document.getElementById('modalTitle').innerText = name;
+    document.getElementById('modalPosition').innerText = position;
+    document.getElementById('modalCgpa').innerText = cgpa;
+    document.getElementById('modalDate').innerText = date;
+    document.getElementById('modalDesc').innerText = desc;
+
+    // 3. Show the modal
+    document.getElementById('driveModal').classList.remove('hidden');
+  }
+
+  function closeDriveModal() {
+    document.getElementById('driveModal').classList.add('hidden');
+  }
+
+  // Close modal if clicking outside content
+  document.getElementById('driveModal').addEventListener('click', function (e) {
+    if (e.target === this) {
+      closeDriveModal();
     }
-
-    // Close modal if clicking outside content
-    document.getElementById('driveModal').addEventListener('click', function (e) {
-      if (e.target === this) {
-        closeDriveModal();
-      }
-    });
+  });
 
 
-  
+
 </script>
 <input type="file" id="resumeUpload" style="display:none;" accept=".pdf,.doc,.docx">
 {% endblock %}
