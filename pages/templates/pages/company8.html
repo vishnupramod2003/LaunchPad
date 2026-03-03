@@ -782,14 +782,27 @@
           </div>
         </div>
 
+        <div id="filePreview" class="hidden px-4 py-2 bg-[#1e293b] border-t border-indigo-500/20 flex justify-between items-center text-sm">
+          <div class="flex items-center text-indigo-300">
+            <i class="fas fa-file-alt mr-2 text-lg"></i>
+            <span id="fileNameDisplay" class="font-medium truncate max-w-[200px]">filename.pdf</span>
+          </div>
+          <button type="button" onclick="clearFile()" class="text-red-400 hover:text-red-300"><i class="fas fa-times"></i></button>
+        </div>
+
         <div class="p-4 border-t border-indigo-500/20 bg-[#0f172a]/50 flex-shrink-0">
-          <form id="chatForm" class="flex space-x-3" onsubmit="sendMessage(event)">
+          <form id="chatForm" class="flex space-x-3 items-center" onsubmit="sendMessage(event)">
             <input type="hidden" id="activeChatUserId" value="">
-            <input type="text" id="chatInput" disabled
-              class="flex-1 p-3 rounded-lg border border-indigo-500/30 bg-transparent focus:border-indigo-400 focus:outline-none text-white transition disabled:opacity-50"
-              placeholder="Type your message...">
-            <button type="submit" id="chatSendBtn" disabled
-              class="px-6 py-2 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition font-bold disabled:opacity-50 disabled:cursor-not-allowed">
+            
+            <input type="file" id="chatFileInput" class="hidden" onchange="showFilePreview()">
+            
+            <button type="button" id="chatAttachBtn" disabled onclick="document.getElementById('chatFileInput').click()" class="p-3 rounded-lg text-gray-400 hover:text-indigo-400 hover:bg-indigo-500/10 transition disabled:opacity-50 disabled:cursor-not-allowed">
+              <i class="fas fa-paperclip text-xl"></i>
+            </button>
+
+            <input type="text" id="chatInput" disabled class="flex-1 p-3 rounded-lg border border-indigo-500/30 bg-transparent focus:border-indigo-400 focus:outline-none transition disabled:opacity-50 text-white" placeholder="Type your message...">
+            
+            <button type="submit" id="chatSendBtn" disabled class="px-6 py-3 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition font-bold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center">
               <i class="fas fa-paper-plane"></i>
             </button>
           </form>
@@ -1223,18 +1236,18 @@
     });
   }
 
-
   // ----------------------------------------------------
-  // REAL-TIME CHAT LOGIC (AJAX POLLING)
+  // REAL-TIME CHAT LOGIC (AJAX POLLING WITH FILES)
   // ----------------------------------------------------
   const chatMessagesArea = document.getElementById('chatMessages');
   const chatInput = document.getElementById('chatInput');
   const activeChatUserId = document.getElementById('activeChatUserId');
   const chatHeaderName = document.getElementById('chatHeaderName');
   const chatSendBtn = document.getElementById('chatSendBtn');
-
-  // 👉 NEW: Variables to track polling state
-  let chatPollInterval = null;
+  const chatAttachBtn = document.getElementById('chatAttachBtn');
+  const chatFileInput = document.getElementById('chatFileInput');
+  
+  let chatPollInterval = null; 
   let lastMessageId = 0;
 
   function getCookie(name) {
@@ -1252,51 +1265,61 @@
     return cookieValue;
   }
 
+  // --- File Preview Logic ---
+  function showFilePreview() {
+    if (chatFileInput.files.length > 0) {
+      document.getElementById('fileNameDisplay').textContent = chatFileInput.files[0].name;
+      document.getElementById('filePreview').classList.remove('hidden');
+    }
+  }
+
+  function clearFile() {
+    chatFileInput.value = '';
+    document.getElementById('filePreview').classList.add('hidden');
+  }
+
+  // --- Load Chat ---
   function loadChat(userId, userName) {
     activeChatUserId.value = userId;
     chatHeaderName.textContent = userName;
     chatInput.disabled = false;
     chatSendBtn.disabled = false;
+    chatAttachBtn.disabled = false;
+    clearFile();
+    
     chatMessagesArea.innerHTML = '<div class="text-center text-gray-500 my-4"><i class="fas fa-spinner fa-spin text-2xl"></i></div>';
 
-    // Clear any existing styling
     document.querySelectorAll('.contact-item').forEach(el => {
-      // Use your specific highlight reset styles here depending on which file you are in
-      el.classList.remove('bg-indigo-500/10', 'border-indigo-500/50');
+      el.style.background = 'rgba(255,255,255,0.02)';
+      el.style.borderColor = 'rgba(99, 102, 241, 0.2)';
     });
     const selectedItem = document.querySelector(`.contact-item[data-id="${userId}"]`);
-    if (selectedItem) {
-      selectedItem.classList.add('bg-indigo-500/10', 'border-indigo-500/50');
+    if(selectedItem) {
+        selectedItem.style.background = 'rgba(99, 102, 241, 0.1)';
+        selectedItem.style.borderColor = 'rgba(99, 102, 241, 0.5)';
     }
 
-    // 👉 NEW: Stop polling the previous chat when we switch to a new one
     if (chatPollInterval) clearInterval(chatPollInterval);
 
     fetch(`/api/chat/messages/${userId}/`)
       .then(response => response.json())
       .then(data => {
-        chatMessagesArea.innerHTML = '';
-
+        chatMessagesArea.innerHTML = ''; 
         if (data.messages.length === 0) {
           chatMessagesArea.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-gray-500"><i class="fas fa-comments text-3xl mb-2 opacity-50"></i><p>No previous messages.</p></div>`;
           lastMessageId = 0;
         } else {
           data.messages.forEach(msg => {
-            appendMessageToUI(msg.content, msg.timestamp, msg.is_me);
+            appendMessageToUI(msg.content, msg.timestamp, msg.is_me, msg.file_url, msg.file_name);
           });
-          // Track the very last message we loaded
           lastMessageId = data.messages[data.messages.length - 1].id;
         }
-
         chatMessagesArea.scrollTop = chatMessagesArea.scrollHeight;
-
-        // 👉 NEW: Start checking for new messages every 3 seconds (3000ms)
         chatPollInterval = setInterval(pollNewMessages, 3000);
-      })
-      .catch(error => console.error("Error loading chat:", error));
+      });
   }
 
-  // 👉 NEW: Function that runs every 3 seconds in the background
+  // --- Poll Messages ---
   function pollNewMessages() {
     const userId = activeChatUserId.value;
     if (!userId) return;
@@ -1304,79 +1327,94 @@
     fetch(`/api/chat/messages/${userId}/`)
       .then(response => response.json())
       .then(data => {
-        // Filter out messages we already have on the screen
         const newMessages = data.messages.filter(msg => msg.id > lastMessageId);
-
         if (newMessages.length > 0) {
-          if (chatMessagesArea.innerHTML.includes("No previous messages")) {
-            chatMessagesArea.innerHTML = '';
-          }
-          // Append only the newly received messages
+          if(chatMessagesArea.innerHTML.includes("No previous messages")) chatMessagesArea.innerHTML = '';
           newMessages.forEach(msg => {
-            appendMessageToUI(msg.content, msg.timestamp, msg.is_me);
+            appendMessageToUI(msg.content, msg.timestamp, msg.is_me, msg.file_url, msg.file_name);
           });
-          // Update the tracker
           lastMessageId = newMessages[newMessages.length - 1].id;
-          chatMessagesArea.scrollTop = chatMessagesArea.scrollHeight;
-        }
-      })
-      .catch(error => console.error("Error polling chat:", error));
-  }
-
-  function sendMessage(e) {
-    e.preventDefault();
-    const content = chatInput.value.trim();
-    const receiverId = activeChatUserId.value;
-
-    if (!content || !receiverId) return;
-
-    chatInput.value = '';
-
-    fetch('/api/chat/send/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCookie('csrftoken')
-      },
-      body: JSON.stringify({
-        receiver_id: receiverId,
-        content: content
-      })
-    })
-      .then(response => response.json())
-      .then(data => {
-        if (data.status === 'success') {
-          if (chatMessagesArea.innerHTML.includes("No previous messages")) {
-            chatMessagesArea.innerHTML = '';
-          }
-          appendMessageToUI(data.message.content, data.message.timestamp, data.message.is_me);
-
-          // 👉 NEW: Update the tracker so the polling function doesn't duplicate this!
-          lastMessageId = data.message.id;
-
           chatMessagesArea.scrollTop = chatMessagesArea.scrollHeight;
         }
       });
   }
 
-  function appendMessageToUI(content, time, isMe) {
+  // --- Send Message (UPDATED FOR FILES) ---
+  function sendMessage(e) {
+    e.preventDefault();
+    const content = chatInput.value.trim();
+    const receiverId = activeChatUserId.value;
+    const file = chatFileInput.files[0];
+
+    if ((!content && !file) || !receiverId) return;
+
+    // Use FormData instead of JSON stringify
+    const formData = new FormData();
+    formData.append('receiver_id', receiverId);
+    formData.append('content', content);
+    if (file) formData.append('attachment', file);
+
+    // Disable inputs while sending
+    chatInput.value = '';
+    clearFile();
+
+    fetch('/api/chat/send/', {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': getCookie('csrftoken')
+      },
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.status === 'success') {
+        if(chatMessagesArea.innerHTML.includes("No previous messages")) chatMessagesArea.innerHTML = '';
+        appendMessageToUI(data.message.content, data.message.timestamp, data.message.is_me, data.message.file_url, data.message.file_name);
+        lastMessageId = data.message.id; 
+        chatMessagesArea.scrollTop = chatMessagesArea.scrollHeight;
+      }
+    });
+  }
+
+  // --- Append UI (UPDATED TO SHOW FILE BOX) ---
+  function appendMessageToUI(content, time, isMe, fileUrl, fileName) {
     const msgWrapper = document.createElement('div');
     msgWrapper.className = isMe ? "flex justify-end" : "flex justify-start";
+    
+    const bubbleStyle = isMe 
+      ? "background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.3); color: white; border-radius: 1rem 1rem 0.125rem 1rem; padding: 0.75rem; max-width: 75%; box-shadow: var(--shadow-soft);" 
+      : "background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-color); color: white; border-radius: 1rem 1rem 1rem 0.125rem; padding: 0.75rem; max-width: 75%; box-shadow: var(--shadow-soft);";
+    
+    let htmlContent = `<div style="${bubbleStyle}">`;
+    
+    if (content) {
+        htmlContent += `<p class="text-sm leading-relaxed whitespace-pre-wrap">${content}</p>`;
+    }
 
-    // TPC Admin UI specific styles 
-    const bubbleStyle = isMe
-      ? "background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.3); color: var(--text-primary); border-radius: 1rem 1rem 0.125rem 1rem; padding: 0.75rem; max-width: 75%; box-shadow: var(--shadow-soft);"
-      : "background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 1rem 1rem 1rem 0.125rem; padding: 0.75rem; max-width: 75%; box-shadow: var(--shadow-soft);";
+    // 👉 RENDER FILE ATTACHMENT BOX IF EXISTS
+    if (fileUrl) {
+        const fileIcon = fileName.endsWith('.pdf') ? 'fa-file-pdf text-red-400' : (fileName.endsWith('.xls') || fileName.endsWith('.xlsx') ? 'fa-file-excel text-emerald-400' : 'fa-file-alt text-indigo-400');
+        
+        htmlContent += `
+        <a href="${fileUrl}" target="_blank" download class="mt-2 flex items-center p-3 rounded-lg bg-black/30 border border-gray-600/50 hover:bg-black/50 transition decoration-none group block w-max">
+            <div class="w-10 h-10 rounded bg-gray-800 flex items-center justify-center mr-3 shrink-0">
+                <i class="fas ${fileIcon} text-xl"></i>
+            </div>
+            <div class="overflow-hidden">
+                <p class="text-sm font-medium text-white truncate max-w-[150px] md:max-w-[250px] group-hover:text-indigo-300 transition">${fileName}</p>
+                <p class="text-xs text-gray-400 mt-0.5"><i class="fas fa-download mr-1"></i> Click to download</p>
+            </div>
+        </a>`;
+    }
 
-    msgWrapper.innerHTML = `
-      <div style="${bubbleStyle}">
-        <p class="text-sm leading-relaxed">${content}</p>
-        <p class="text-[10px] mt-1 text-right flex items-center justify-end" style="color: var(--text-secondary); opacity: 0.8;">
-          ${time} ${isMe ? '<i class="fas fa-check ml-1.5" style="color: var(--accent-color);"></i>' : ''}
+    htmlContent += `
+        <p class="text-[10px] mt-1.5 text-right flex items-center justify-end" style="color: rgba(255,255,255,0.5);">
+          ${time} ${isMe ? '<i class="fas fa-check ml-1.5 text-indigo-400"></i>' : ''}
         </p>
       </div>
     `;
-
+    
+    msgWrapper.innerHTML = htmlContent;
     chatMessagesArea.appendChild(msgWrapper);
   }
 

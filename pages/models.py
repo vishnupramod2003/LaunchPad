@@ -373,15 +373,18 @@ class Message(models.Model):
     """Model to store direct chat messages between Users (Recruiters and TPC Admins)"""
     sender = models.ForeignKey('CustomUser', on_delete=models.CASCADE, related_name='sent_messages')
     receiver = models.ForeignKey('CustomUser', on_delete=models.CASCADE, related_name='received_messages')
-    content = models.TextField()
+    content = models.TextField(blank=True, null=True) # 👉 Make this optional
+    attachment = models.FileField(upload_to='chat_attachments/', null=True, blank=True) # 👉 NEW FIELD
     timestamp = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ['timestamp'] # Displays oldest messages first, like a real chat app
+        ordering = ['timestamp'] 
 
     def __str__(self):
         return f"From {self.sender.username} to {self.receiver.username}"
+    
+    
 class Notification(models.Model):
     user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='notifications')
     title = models.CharField(max_length=255)

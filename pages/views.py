@@ -2136,40 +2136,48 @@ def send_bulk_offers(request):
 
 @login_required
 def get_chat_messages(request, user_id):
-    """Fetches chat history between the logged-in Recruiter and the selected TPC Admin"""
+    """Fetches chat history between the logged-in User and the selected User"""
     messages = Message.objects.filter(
         (Q(sender=request.user) & Q(receiver_id=user_id)) |
         (Q(sender_id=user_id) & Q(receiver=request.user))
     ).order_by('timestamp')
 
-    msg_list = [{
-        'id': m.id,
-        'content': m.content,
-        'timestamp': timezone.localtime(m.timestamp).strftime("%I:%M %p"),
-        'is_me': m.sender == request.user
-    } for m in messages]
+    msg_list = []
+    for m in messages:
+        msg_list.append({
+            'id': m.id,
+            'content': m.content if m.content else "",
+            'file_url': m.attachment.url if m.attachment else None,  # 👉 Return File URL
+            'file_name': m.attachment.name.split('/')[-1] if m.attachment else None, # 👉 Return File Name
+            'timestamp': timezone.localtime(m.timestamp).strftime("%I:%M %p"),
+            'is_me': m.sender == request.user
+        })
     
     return JsonResponse({'messages': msg_list})
 
 @login_required
 def send_chat_message(request):
-    """Saves a newly sent message to the database via AJAX"""
+    """Saves a newly sent message (and optional file) to the database via AJAX"""
     if request.method == 'POST':
-        data = json.loads(request.body)
-        receiver_id = data.get('receiver_id')
-        content = data.get('content')
-        
-        if receiver_id and content:
+        # We use request.POST and request.FILES because frontend sends FormData
+        receiver_id = request.POST.get('receiver_id')
+        content = request.POST.get('content', '').strip()
+        attachment = request.FILES.get('attachment')
+
+        if receiver_id and (content or attachment): # Require either text OR a file
             msg = Message.objects.create(
                 sender=request.user,
                 receiver_id=receiver_id,
-                content=content
+                content=content,
+                attachment=attachment
             )
             return JsonResponse({
                 'status': 'success',
                 'message': {
-                    'id': msg.id,  # 👉 NEW: Added the message ID here!
+                    'id': msg.id,
                     'content': msg.content,
+                    'file_url': msg.attachment.url if msg.attachment else None,
+                    'file_name': msg.attachment.name.split('/')[-1] if msg.attachment else None,
                     'timestamp': timezone.localtime(msg.timestamp).strftime("%I:%M %p"),
                     'is_me': True
                 }
