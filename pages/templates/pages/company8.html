@@ -453,15 +453,16 @@
               <label class="block text-sm text-gray-400 mb-1">Select Drive</label>
               <input type="hidden" id="driveFilter" value="all">
               <input type="text"
-                class="filter-search-input w-full p-2 rounded-lg border border-indigo-500/20 bg-[#1e293b] text-white focus:border-emerald-500 focus:outline-none transition"
+                class="filter-search-input w-full p-2 rounded-lg border border-indigo-500/20 bg-[var(--bg-dropdown)] text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none transition"
                 placeholder="Search drives..." autocomplete="off">
               <div
-                class="filter-dropdown-list absolute z-[100] left-0 right-0 top-full mt-1 bg-[#1e293b] border border-gray-600 rounded-lg shadow-2xl max-h-48 overflow-y-auto hidden custom-scrollbar">
+                class="filter-dropdown-list absolute z-[100] left-0 right-0 top-full mt-1 bg-[var(--bg-dropdown)] border border-[var(--border-color)] rounded-lg shadow-2xl max-h-48 overflow-y-auto hidden custom-scrollbar">
                 <div
-                  class="filter-option cursor-pointer px-4 py-2 hover:bg-gray-700 transition text-sm font-bold text-emerald-400"
+                  class="filter-option cursor-pointer px-4 py-2 hover:bg-indigo-500/10 transition text-sm font-bold text-emerald-400"
                   data-value="all">All Drives</div>
                 {% for drive in drives %}
-                <div class="filter-option cursor-pointer px-4 py-2 hover:bg-gray-700 transition text-sm text-gray-200"
+                <div
+                  class="filter-option cursor-pointer px-4 py-2 hover:bg-indigo-500/10 transition text-sm text-[var(--text-primary)]"
                   data-value="{{ drive.drive_name }}">{{ drive.drive_name }}</div>
                 {% endfor %}
               </div>
@@ -471,15 +472,16 @@
               <label class="block text-sm text-gray-400 mb-1">College</label>
               <input type="hidden" id="collegeFilter" value="all">
               <input type="text"
-                class="filter-search-input w-full p-2 rounded-lg border border-indigo-500/20 bg-[#1e293b] text-white focus:border-emerald-500 focus:outline-none transition"
+                class="filter-search-input w-full p-2 rounded-lg border border-indigo-500/20 bg-[var(--bg-dropdown)] text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none transition"
                 placeholder="Search colleges..." autocomplete="off">
               <div
-                class="filter-dropdown-list absolute z-[100] left-0 right-0 top-full mt-1 bg-[#1e293b] border border-gray-600 rounded-lg shadow-2xl max-h-48 overflow-y-auto hidden custom-scrollbar">
+                class="filter-dropdown-list absolute z-[100] left-0 right-0 top-full mt-1 bg-[var(--bg-dropdown)] border border-[var(--border-color)] rounded-lg shadow-2xl max-h-48 overflow-y-auto hidden custom-scrollbar">
                 <div
-                  class="filter-option cursor-pointer px-4 py-2 hover:bg-gray-700 transition text-sm font-bold text-emerald-400"
+                  class="filter-option cursor-pointer px-4 py-2 hover:bg-indigo-500/10 transition text-sm font-bold text-emerald-400"
                   data-value="all">All Colleges</div>
                 {% for cp in all_colleges %}
-                <div class="filter-option cursor-pointer px-4 py-2 hover:bg-gray-700 transition text-sm text-gray-200"
+                <div
+                  class="filter-option cursor-pointer px-4 py-2 hover:bg-indigo-500/10 transition text-sm text-[var(--text-primary)]"
                   data-value="{{ cp.college.college_name }}">{{ cp.college.college_name }}</div>
                 {% endfor %}
               </div>
@@ -488,7 +490,7 @@
             <div>
               <label class="block text-sm text-gray-400 mb-1">Minimum CGPA</label>
               <select id="cgpaFilter"
-                class="w-full p-2 rounded-lg border border-indigo-500/20 bg-[#1e293b] text-white focus:border-emerald-500 focus:outline-none transition">
+                class="w-full p-2 rounded-lg border border-indigo-500/20 bg-[var(--bg-dropdown)] text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none transition">
                 <option value="all">Any CGPA</option>
                 <option value="9">9.0 & Above</option>
                 <option value="8">8.0 & Above</option>
@@ -534,8 +536,8 @@
                     {% endif %}
                   </h5>
                   <p class="text-sm mt-1" style="color: var(--text-secondary);">
-                    <i class="fas fa-university text-blue-400 mr-1"></i> {{
-                    app.student.user.college.college.college_name }}<br>
+                    <i class="fas fa-university text-blue-400 mr-1"></i>
+                    {{ app.student.user.college.college.college_name }}<br>
                     <span class="inline-block mt-1">
                       <i class="fas fa-briefcase text-indigo-400 mr-1"></i> {{ app.drive.drive_name }} •
                       <i class="fas fa-id-badge text-amber-400 mx-1"></i> {{ app.student.roll_no }} •
