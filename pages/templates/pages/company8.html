@@ -448,42 +448,55 @@
         <div class="border border-indigo-500/20 rounded-lg p-4">
           <h4 class="font-medium mb-2">Filters</h4>
           <div class="space-y-3">
-            <div class="mb-4">
+
+            <div class="mb-4 relative filter-dropdown">
               <label class="block text-sm text-gray-400 mb-1">Select Drive</label>
-              <select id="driveFilter" class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent">
-                <option value="all">All Drives</option>
+              <input type="hidden" id="driveFilter" value="all">
+              <input type="text"
+                class="filter-search-input w-full p-2 rounded-lg border border-indigo-500/20 bg-[#1e293b] text-white focus:border-emerald-500 focus:outline-none transition"
+                placeholder="Search drives..." autocomplete="off">
+              <div
+                class="filter-dropdown-list absolute z-[100] left-0 right-0 top-full mt-1 bg-[#1e293b] border border-gray-600 rounded-lg shadow-2xl max-h-48 overflow-y-auto hidden custom-scrollbar">
+                <div
+                  class="filter-option cursor-pointer px-4 py-2 hover:bg-gray-700 transition text-sm font-bold text-emerald-400"
+                  data-value="all">All Drives</div>
                 {% for drive in drives %}
-                <option value="{{ drive.drive_name }}">{{ drive.drive_name }}</option>
+                <div class="filter-option cursor-pointer px-4 py-2 hover:bg-gray-700 transition text-sm text-gray-200"
+                  data-value="{{ drive.drive_name }}">{{ drive.drive_name }}</div>
                 {% endfor %}
-              </select>
+              </div>
             </div>
-            <div>
+
+            <div class="mb-4 relative filter-dropdown">
               <label class="block text-sm text-gray-400 mb-1">College</label>
-              <select class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent">
-                <option>All Colleges</option>
-                <option>IIT Delhi</option>
-                <option>IIT Bombay</option>
-                <option>NIT Trichy</option>
-              </select>
+              <input type="hidden" id="collegeFilter" value="all">
+              <input type="text"
+                class="filter-search-input w-full p-2 rounded-lg border border-indigo-500/20 bg-[#1e293b] text-white focus:border-emerald-500 focus:outline-none transition"
+                placeholder="Search colleges..." autocomplete="off">
+              <div
+                class="filter-dropdown-list absolute z-[100] left-0 right-0 top-full mt-1 bg-[#1e293b] border border-gray-600 rounded-lg shadow-2xl max-h-48 overflow-y-auto hidden custom-scrollbar">
+                <div
+                  class="filter-option cursor-pointer px-4 py-2 hover:bg-gray-700 transition text-sm font-bold text-emerald-400"
+                  data-value="all">All Colleges</div>
+                {% for cp in all_colleges %}
+                <div class="filter-option cursor-pointer px-4 py-2 hover:bg-gray-700 transition text-sm text-gray-200"
+                  data-value="{{ cp.college.college_name }}">{{ cp.college.college_name }}</div>
+                {% endfor %}
+              </div>
             </div>
+
             <div>
-              <label class="block text-sm text-gray-400 mb-1">CGPA</label>
-              <select class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent">
-                <option>Any</option>
-                <option>Above 9.0</option>
-                <option>8.0 - 9.0</option>
-                <option>7.0 - 8.0</option>
+              <label class="block text-sm text-gray-400 mb-1">Minimum CGPA</label>
+              <select id="cgpaFilter"
+                class="w-full p-2 rounded-lg border border-indigo-500/20 bg-[#1e293b] text-white focus:border-emerald-500 focus:outline-none transition">
+                <option value="all">Any CGPA</option>
+                <option value="9">9.0 & Above</option>
+                <option value="8">8.0 & Above</option>
+                <option value="7">7.0 & Above</option>
+                <option value="6">6.0 & Above</option>
               </select>
             </div>
-            <div>
-              <label class="block text-sm text-gray-400 mb-1">Status</label>
-              <select class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent">
-                <option>All</option>
-                <option>New</option>
-                <option>Shortlisted</option>
-                <option>Rejected</option>
-              </select>
-            </div>
+
           </div>
         </div>
 
@@ -507,7 +520,8 @@
             {% for app in candidates %}
             <div
               class="border rounded-xl p-5 candidate-card bg-indigo-500/5 transition-all hover:bg-indigo-500/10 border-indigo-500/20"
-              data-drive="{{ app.drive.drive_name }}"
+              data-drive="{{ app.drive.drive_name }}" data-college="{{ app.student.user.college.college.college_name }}"
+              data-cgpa="{{ app.student.cgpa|default:'0' }}"
               data-name="{% if app.student.user.first_name %}{{ app.student.user.first_name }} {{ app.student.user.last_name }}{% else %}{{ app.student.user.username }}{% endif %}">
 
               <div class="flex justify-between items-start mb-4">
@@ -520,16 +534,21 @@
                     {% endif %}
                   </h5>
                   <p class="text-sm mt-1" style="color: var(--text-secondary);">
-                    <i class="fas fa-briefcase text-indigo-400 mr-1"></i> {{ app.drive.drive_name }} •
-                    <i class="fas fa-id-badge text-amber-400 mx-1"></i> {{ app.student.roll_no }} •
-                    <i class="fas fa-graduation-cap text-emerald-400 mx-1"></i> CGPA: <span class="font-bold"
-                      style="color: var(--text-primary);">{{ app.student.cgpa }}</span>
+                    <i class="fas fa-university text-blue-400 mr-1"></i> {{
+                    app.student.user.college.college.college_name }}<br>
+                    <span class="inline-block mt-1">
+                      <i class="fas fa-briefcase text-indigo-400 mr-1"></i> {{ app.drive.drive_name }} •
+                      <i class="fas fa-id-badge text-amber-400 mx-1"></i> {{ app.student.roll_no }} •
+                      <i class="fas fa-code-branch text-purple-400 mx-1"></i> {{ app.student.branch|default:'N/A' }} •
+                      <i class="fas fa-graduation-cap text-emerald-400 mx-1"></i> CGPA: <span class="font-bold"
+                        style="color: var(--text-primary);">{{ app.student.cgpa|default:'N/A' }}</span>
+                    </span>
                   </p>
                 </div>
 
                 <span
                   class="px-3 py-1 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-full text-xs font-bold shadow-sm">
-                  Forwarded by Admin
+                  Forwarded
                 </span>
               </div>
 
@@ -1098,21 +1117,37 @@
     // CANDIDATE SEARCH & FILTER LOGIC
     // ----------------------------------------------------
     const driveFilter = document.getElementById('driveFilter');
+    const collegeFilter = document.getElementById('collegeFilter');
+    const cgpaFilter = document.getElementById('cgpaFilter');
     const candidateSearchInput = document.getElementById('candidateSearchInput');
 
     function filterCandidates() {
       const selectedDrive = driveFilter ? driveFilter.value : 'all';
+      const selectedCollege = collegeFilter ? collegeFilter.value : 'all';
+      const selectedCgpa = cgpaFilter ? cgpaFilter.value : 'all';
       const searchTerm = candidateSearchInput ? candidateSearchInput.value.toLowerCase() : '';
+
       const cards = document.querySelectorAll('.candidate-card');
 
       cards.forEach(card => {
+        // Read data attributes we injected via Django
         const cardDrive = card.getAttribute('data-drive');
+        const cardCollege = card.getAttribute('data-college');
         const cardName = card.getAttribute('data-name').toLowerCase();
+        const cardCgpa = parseFloat(card.getAttribute('data-cgpa')) || 0;
 
+        // Check if card matches criteria
         const matchesDrive = (selectedDrive === 'all' || cardDrive === selectedDrive);
+        const matchesCollege = (selectedCollege === 'all' || cardCollege === selectedCollege);
         const matchesName = cardName.includes(searchTerm);
 
-        if (matchesDrive && matchesName) {
+        let matchesCgpa = true;
+        if (selectedCgpa !== 'all') {
+          matchesCgpa = cardCgpa >= parseFloat(selectedCgpa);
+        }
+
+        // Apply visual display based on combined conditions
+        if (matchesDrive && matchesCollege && matchesName && matchesCgpa) {
           card.style.display = 'block';
         } else {
           card.style.display = 'none';
@@ -1120,8 +1155,74 @@
       });
     }
 
+    // Attach event listeners to all dropdowns and the search bar
     if (driveFilter) driveFilter.addEventListener('change', filterCandidates);
+    if (collegeFilter) collegeFilter.addEventListener('change', filterCandidates);
+    if (cgpaFilter) cgpaFilter.addEventListener('change', filterCandidates);
     if (candidateSearchInput) candidateSearchInput.addEventListener('input', filterCandidates);
+
+
+    // ----------------------------------------------------
+    // SEARCHABLE FILTER DROPDOWNS LOGIC
+    // ----------------------------------------------------
+    document.querySelectorAll('.filter-dropdown').forEach(container => {
+      const searchInput = container.querySelector('.filter-search-input');
+      const hiddenInput = container.querySelector('input[type="hidden"]');
+      const dropdownList = container.querySelector('.filter-dropdown-list');
+      const options = container.querySelectorAll('.filter-option');
+
+      // Show dropdown on click/focus
+      searchInput.addEventListener('focus', () => {
+        dropdownList.classList.remove('hidden');
+      });
+
+      // Filter options as the user types
+      searchInput.addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        dropdownList.classList.remove('hidden');
+        options.forEach(opt => {
+          const text = opt.textContent.toLowerCase();
+          opt.style.display = text.includes(term) ? 'block' : 'none';
+        });
+      });
+
+      // Handle selecting an option
+      options.forEach(opt => {
+        opt.addEventListener('mousedown', (e) => {
+          e.preventDefault(); // Prevents the input from losing focus prematurely
+          const val = opt.getAttribute('data-value');
+
+          // Update the hidden input
+          hiddenInput.value = val;
+
+          // Update visual input text
+          if (val === 'all') {
+            searchInput.value = '';
+            searchInput.placeholder = "Search... (All Selected)";
+          } else {
+            searchInput.value = opt.textContent;
+          }
+
+          dropdownList.classList.add('hidden');
+
+          // 👉 TRIGGER THE CANDIDATE FILTER FUNCTION
+          filterCandidates();
+        });
+      });
+
+      // Hide dropdown if clicked away, and reset invalid text
+      searchInput.addEventListener('blur', () => {
+        dropdownList.classList.add('hidden');
+
+        if (hiddenInput.value === 'all') {
+          searchInput.value = '';
+        } else {
+          // Restore correct text if they typed gibberish without selecting
+          const selectedOpt = Array.from(options).find(o => o.getAttribute('data-value') === hiddenInput.value);
+          if (selectedOpt) searchInput.value = selectedOpt.textContent;
+        }
+      });
+    });
 
     initializeCollegeSelection();
 
