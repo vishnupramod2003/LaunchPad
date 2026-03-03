@@ -420,7 +420,6 @@
               <th class="text-left py-3">Colleges</th>
               <th class="text-left py-3">Date</th>
               <th class="text-left py-3">Status</th>
-              <th class="text-left py-3">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -443,15 +442,10 @@
                   {{ drive.status }}
                 </span>
               </td>
-              <td class="py-3">
-                <button class="text-indigo-400 hover:text-indigo-300 mr-2"><i class="fas fa-edit"></i></button>
-                <button class="text-indigo-400 hover:text-blue-300 mr-2"><i class="fas fa-eye"></i></button>
-                <button class="text-red-400 hover:text-red-300"><i class="fas fa-trash"></i></button>
-              </td>
             </tr>
             {% empty %}
             <tr class="border-b border-indigo-500/20">
-              <td colspan="5" class="py-4 text-center text-gray-500">No recruitment drives created yet.</td>
+              <td colspan="4" class="py-4 text-center text-gray-500">No recruitment drives created yet.</td>
             </tr>
             {% endfor %}
 
