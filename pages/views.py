@@ -2128,6 +2128,17 @@ def send_single_offer(request):
                 link="/student-dashboard/" 
             )
 
+            # Notify the TPC Admins of the student's college
+            if student.user.college:
+                tpc_admins = CustomUser.objects.filter(role='TPC_ADMIN', college=student.user.college)
+                for admin in tpc_admins:
+                    Notification.objects.create(
+                        user=admin,
+                        title="New Student Placement!",
+                        message=f"{student.user.first_name} received a job offer from {drive.user.username} for the {position} position ({package} LPA).",
+                        link="/tpc-placed-students/"
+                    )
+
             send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [student.user.email], fail_silently=True)
             
             messages.success(request, f"Offer letter sent successfully to {student.user.first_name} ({student_email})!")
@@ -2173,6 +2184,17 @@ def send_bulk_offers(request):
                             message=f"You have received a job offer from {drive.user.username} for the {position} position (₹{package} LPA).",
                             link="/student-dashboard/" 
                         )
+
+                        # Notify the TPC Admins of the student's college
+                        if student.user.college:
+                            tpc_admins = CustomUser.objects.filter(role='TPC_ADMIN', college=student.user.college)
+                            for admin in tpc_admins:
+                                Notification.objects.create(
+                                    user=admin,
+                                    title="New Student Placement!",
+                                    message=f"{user.first_name} received a job offer from {drive.user.username} for the {position} position ({package} LPA).",
+                                    link="/tpc-placed-students/"
+                                )
 
                         send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email], fail_silently=True)
                         offers_sent += 1
