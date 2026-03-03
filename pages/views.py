@@ -197,6 +197,50 @@ def company8_view(request):
     # 👉 NEW: Fetch all TPC Admins for the Communication Tab
     tpc_admins = CustomUser.objects.filter(role='TPC_ADMIN')
 
+    # --- College-wise Statistics ---
+    # Group applications and offers by college for this company's drives
+    college_stats_map = {}
+
+    # All applications for this company's drives (any status = applied)
+    all_applications = JobApplication.objects.filter(
+        drive__user=request.user
+    ).select_related('student__user__college')
+
+    for app in all_applications:
+        try:
+            college_name = app.student.user.college.college.college_name
+        except Exception:
+            college_name = 'Unknown'
+        if college_name not in college_stats_map:
+            college_stats_map[college_name] = {'applications': 0, 'shortlisted': 0, 'offers': 0}
+        college_stats_map[college_name]['applications'] += 1
+        if app.status == 'Approved':
+            college_stats_map[college_name]['shortlisted'] += 1
+
+    # Offers per college
+    for offer in offers:
+        try:
+            college_name = offer.student.user.college.college.college_name
+        except Exception:
+            college_name = 'Unknown'
+        if college_name not in college_stats_map:
+            college_stats_map[college_name] = {'applications': 0, 'shortlisted': 0, 'offers': 0}
+        college_stats_map[college_name]['offers'] += 1
+
+    # Build final list with acceptance rate
+    college_stats = []
+    for college_name, stats in college_stats_map.items():
+        shortlisted = stats['shortlisted']
+        offers_count = stats['offers']
+        acceptance_rate = round((offers_count / shortlisted * 100), 1) if shortlisted > 0 else 0
+        college_stats.append({
+            'name': college_name,
+            'applications': stats['applications'],
+            'shortlisted': shortlisted,
+            'offers': offers_count,
+            'acceptance_rate': acceptance_rate,
+        })
+
     # --- 4. Render Template ---
     context = {
         'form': form,
@@ -204,8 +248,9 @@ def company8_view(request):
         'candidates': candidates,
         'all_colleges': all_colleges,
         'all_colleges_json': all_colleges_json,
-        'offers': offers, 
-        'tpc_admins': tpc_admins,  # 👉 NEW: Added to context
+        'offers': offers,
+        'tpc_admins': tpc_admins,
+        'college_stats': college_stats,
     }
     return render(request, 'pages/company8.html', context)
 
@@ -375,7 +420,29 @@ The LaunchPad Team"""
 
     # --- GET REQUEST LOGIC (Displaying the page) ---
     students = Student.objects.filter(user__college=request.user.college).select_related('user').prefetch_related('resume')
-    context = { 'students': students, 'upload_form': upload_form }
+
+    # --- Real Stats for the stat cards ---
+    from django.db.models import Avg, Count
+    from django.utils import timezone as tz
+
+    total_students = students.count()
+
+    avg_cgpa_result = students.aggregate(avg=Avg('cgpa'))
+    avg_cgpa = round(avg_cgpa_result['avg'], 1) if avg_cgpa_result['avg'] else 0
+
+    branch_count = students.exclude(branch__isnull=True).exclude(branch='').values('branch').distinct().count()
+
+    today = tz.localdate()
+    updated_today = students.filter(user__date_joined__date=today).count()
+
+    context = {
+        'students': students,
+        'upload_form': upload_form,
+        'total_students': total_students,
+        'avg_cgpa': avg_cgpa,
+        'branch_count': branch_count,
+        'updated_today': updated_today,
+    }
     return render(request, 'pages/manage-students.html', context)
 
 @tpc_admin_required
@@ -410,11 +477,19 @@ def student_dashboard_view(request):
         
     print(f"{'='*50}\n")
 
+    # Drives the student has not yet applied to (upcoming tasks)
+    try:
+        applied_drive_ids = student_profile.applications.values_list('drive_id', flat=True)
+        unapplied_drives = approved_drives.exclude(id__in=applied_drive_ids).order_by('drive_date')[:5]
+    except Exception:
+        unapplied_drives = []
+
     context = {
         'drives': approved_drives,
         'announcements': recent_announcements,
         'announcement_count': recent_announcements.count(),
-        'my_offers': my_offers, 
+        'my_offers': my_offers,
+        'unapplied_drives': unapplied_drives,
     }
     
     return render(request, 'pages/studentdashboard.html', context)
@@ -599,17 +674,7 @@ def landing_redirect_view(request):
         return render(request, 'pages/sample22.html')
     
 
-def register_view(request):
-    if request.method == 'POST':
-        form = UserCreationForm(request.POST)
-        if form.is_valid():
-            form.save()
-            # Redirect to login page after successful registration
-            return redirect('login') 
-    else:
-        form = UserCreationForm()
-    # Assuming you have a register.html template
-    return render(request, 'pages/register.html', {'form': form})
+
 
 
 def custom_login_view(request):
@@ -2544,6 +2609,76 @@ def tpc_placed_students_view(request):
         'drives': drives
     }
     return render(request, 'pages/tpc_placed_students.html', context)
+# --- STATISTICS VIEW ---
+@login_required
+@tpc_admin_required
+def statistics_view(request):
+    """
+    View for displaying placement statistics dashboard.
+    DB-driven using PlacementStatistic model.
+    """
+    latest_year_dict = PlacementStatistic.objects.aggregate(Max('passing_year'))
+    latest_year = latest_year_dict['passing_year__max']
+
+    context = {'latest_year': latest_year}
+
+    if latest_year:
+        # --- 1. Data for the Current Year (Bar & Doughnut Charts) ---
+        stats = PlacementStatistic.objects.filter(passing_year=latest_year).select_related('branch')
+
+        branches = []
+        placed_students_list = []
+        total_placed = 0
+        total_students = 0
+        max_package = 0.0
+        sum_avg_package = 0.0
+        count_branches = 0
+
+        for stat in stats:
+            branches.append(stat.branch.code)
+            placed_students_list.append(stat.placed_students)
+            total_placed += stat.placed_students
+            total_students += stat.total_students
+
+            if stat.highest_package and float(stat.highest_package) > max_package:
+                max_package = float(stat.highest_package)
+            if stat.average_package:
+                sum_avg_package += float(stat.average_package)
+                count_branches += 1
+
+        overall_avg = round(sum_avg_package / count_branches, 2) if count_branches > 0 else 0
+        unplaced_students = total_students - total_placed
+
+        # --- 2. Data for the Historical Trend (Line Chart) ---
+        yearly_stats = PlacementStatistic.objects.values('passing_year').annotate(
+            yearly_total_placed=Sum('placed_students')
+        ).order_by('passing_year')
+
+        trend_years = []
+        trend_placed = []
+
+        for yearly in yearly_stats:
+            trend_years.append(str(yearly['passing_year']))
+            trend_placed.append(yearly['yearly_total_placed'])
+
+        # --- 3. Pass everything to the template ---
+        context.update({
+            'has_data': True,
+            'total_placed': total_placed,
+            'max_package': max_package,
+            'overall_avg': overall_avg,
+            'unplaced_students': unplaced_students,
+
+            # JSON for Charts
+            'branches_json': branches,
+            'placed_students_json': placed_students_list,
+            'trend_years_json': trend_years,
+            'trend_placed_json': trend_placed,
+        })
+    else:
+        context['has_data'] = False
+
+    return render(request, 'pages/statistics.html', context)
 
 
 @login_required
@@ -2558,3 +2693,63 @@ def tpc_drive_placed_students_view(request, drive_id):
         'offers': offers
     }
     return render(request, 'pages/tpc_drive_placed_students.html', context)
+def upload_statistics(request):
+    if request.method == 'POST' and request.FILES.get('excel_file'):
+        import openpyxl
+        excel_file = request.FILES['excel_file']
+        try:
+            wb = openpyxl.load_workbook(excel_file)
+            ws = wb.active
+            headers = [str(cell.value).strip() if cell.value else '' for cell in ws[1]]
+
+            required = ['Year', 'Branch Code', 'Branch Name', 'Total Students', 'Placed Students', 'Highest Package', 'Average Package']
+            missing = [h for h in required if h not in headers]
+            if missing:
+                messages.error(request, f"Missing columns: {', '.join(missing)}")
+                return redirect('upload-statistics')
+
+            idx = {h: headers.index(h) for h in required}
+            created, updated = 0, 0
+
+            for row in ws.iter_rows(min_row=2, values_only=True):
+                if not any(row):
+                    continue
+                try:
+                    year        = int(row[idx['Year']])
+                    branch_code = str(row[idx['Branch Code']]).strip()
+                    branch_name = str(row[idx['Branch Name']]).strip()
+                    total       = int(row[idx['Total Students']] or 0)
+                    placed      = int(row[idx['Placed Students']] or 0)
+                    highest     = float(row[idx['Highest Package']] or 0)
+                    average     = float(row[idx['Average Package']] or 0)
+
+                    branch, _ = Branch.objects.get_or_create(
+                        code=branch_code,
+                        defaults={'name': branch_name}
+                    )
+
+                    stat, was_created = PlacementStatistic.objects.update_or_create(
+                        branch=branch,
+                        passing_year=year,
+                        defaults={
+                            'total_students': total,
+                            'placed_students': placed,
+                            'highest_package': highest,
+                            'average_package': average,
+                        }
+                    )
+                    if was_created:
+                        created += 1
+                    else:
+                        updated += 1
+
+                except Exception as row_err:
+                    messages.warning(request, f"Skipped a row due to error: {row_err}")
+
+            messages.success(request, f"Upload complete! {created} records created, {updated} records updated.")
+        except Exception as e:
+            messages.error(request, f"Failed to process file: {e}")
+
+        return redirect('upload-statistics')
+
+    return render(request, 'pages/upload_statistics.html')

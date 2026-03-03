@@ -176,49 +176,7 @@
 {% block content %}
 <div class="p-4 md:p-6 lg:p-8 animate-fade-in dashboard-content w-full">
 
-    <div class="page-header mb-8">
-        <div class="text-xs font-bold tracking-widest uppercase mb-1" style="color:var(--text-secondary);">Class of
-            {{ latest_year|default:"N/A" }}</div>
-        <h2 class="text-3xl font-bold mb-1" style="color:var(--text-primary);">Placement Statistics</h2>
-        <p style="color:var(--text-secondary);">Overview of placement performance for the recent
-            academic year</p>
-    </div>
-
     {% if has_data %}
-    <div class="metrics-grid">
-        <div class="metric-card blue">
-            <div class="metric-accent-bar"></div>
-            <div class="metric-label" style="padding-left:8px;">Students Placed</div>
-            <div class="metric-value" style="padding-left:8px;">{{ total_placed }}</div>
-            <div class="metric-trend up" style="padding-left:8px;">
-                <i class="fas fa-check-circle" style="font-size:10px;"></i> Successfully placed
-            </div>
-        </div>
-        <div class="metric-card green">
-            <div class="metric-accent-bar"></div>
-            <div class="metric-label" style="padding-left:8px;">Average Package</div>
-            <div class="metric-value" style="padding-left:8px;">{{ overall_avg }} LPA</div>
-            <div class="metric-trend up" style="padding-left:8px;">
-                <i class="fas fa-chart-line" style="font-size:10px;"></i> Across all branches
-            </div>
-        </div>
-        <div class="metric-card purple">
-            <div class="metric-accent-bar"></div>
-            <div class="metric-label" style="padding-left:8px;">Highest Package</div>
-            <div class="metric-value" style="padding-left:8px;">{{ max_package }} LPA</div>
-            <div class="metric-trend neutral" style="padding-left:8px;">
-                Top offer this year
-            </div>
-        </div>
-        <div class="metric-card orange">
-            <div class="metric-accent-bar"></div>
-            <div class="metric-label" style="padding-left:8px;">Total Unplaced</div>
-            <div class="metric-value" style="padding-left:8px;">{{ unplaced_students }}</div>
-            <div class="metric-trend neutral" style="padding-left:8px;">
-                Still seeking opportunities
-            </div>
-        </div>
-    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
         <div class="chart-card">

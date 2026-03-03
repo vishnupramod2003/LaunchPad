@@ -40,7 +40,7 @@ urlpatterns = [
     
     # Custom login view with role-based redirection
     path('login/', views.custom_login_view, name='login'),
-    path('register/', views.register_view, name='register'),
+
     
     # Recruitment Drive Approval
     path('approve-drive/<int:drive_id>/', views.approve_drive_view, name='approve-drive'),

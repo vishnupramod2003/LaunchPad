@@ -237,29 +237,60 @@
       <div class="glass-card p-6 rounded-2xl border border-indigo-500/20">
         <h3 class="text-xl font-semibold text-indigo-400 mb-4">Recent Activities</h3>
         <div class="space-y-4">
+
+          {% for offer in offers|slice:":3" %}
           <div class="flex items-center justify-between p-3 border border-indigo-500/20 rounded-lg">
             <div class="flex items-center space-x-3">
               <div class="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center">
                 <i class="fas fa-file-alt text-amber-400"></i>
               </div>
               <div>
-                <p class="font-medium">Offer sent to Rohan Sharma</p>
-                <p class="text-sm" style="color: var(--text-secondary);">2 hours ago</p>
+                <p class="font-medium">
+                  Offer sent to
+                  {% if offer.student.user.first_name %}
+                  {{ offer.student.user.first_name }} {{ offer.student.user.last_name }}
+                  {% else %}
+                  {{ offer.student.user.username }}
+                  {% endif %}
+                </p>
+                <p class="text-sm" style="color: var(--text-secondary);">{{ offer.sent_on|timesince }} ago &bull;
+                  {{ offer.position }}</p>
               </div>
             </div>
+            <span class="px-2 py-1 rounded-full text-xs
+              {% if offer.status == 'Accepted' %}bg-green-500/20 text-green-400
+              {% elif offer.status == 'Rejected' %}bg-red-500/20 text-red-400
+              {% else %}bg-amber-500/20 text-amber-400{% endif %}">
+              {{ offer.get_status_display }}
+            </span>
           </div>
+          {% endfor %}
 
+          {% for drive in drives|slice:":2" %}
           <div class="flex items-center justify-between p-3 border border-indigo-500/20 rounded-lg">
             <div class="flex items-center space-x-3">
-              <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
-                <i class="fas fa-check-circle text-green-400"></i>
+              <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center">
+                <i class="fas fa-bullhorn text-indigo-400"></i>
               </div>
               <div>
-                <p class="font-medium">Drive completed at IIT Bombay</p>
-                <p class="text-sm" style="color: var(--text-secondary);">1 day ago</p>
+                <p class="font-medium">Drive: {{ drive.drive_name }}</p>
+                <p class="text-sm" style="color: var(--text-secondary);">{{ drive.created_at|timesince }} ago &bull;
+                  {{ drive.position }}</p>
               </div>
             </div>
+            <span class="px-2 py-1 rounded-full text-xs
+              {% if drive.status == 'Approved' %}bg-emerald-500/20 text-emerald-400
+              {% elif drive.status == 'Rejected' %}bg-red-500/20 text-red-400
+              {% else %}bg-yellow-500/20 text-yellow-400{% endif %}">
+              {{ drive.status }}
+            </span>
           </div>
+          {% endfor %}
+
+          {% if not offers and not drives %}
+          <p style="color: var(--text-secondary);" class="text-center py-4">No recent activity yet.</p>
+          {% endif %}
+
         </div>
       </div>
     </div>
@@ -389,7 +420,6 @@
               <th class="text-left py-3">Colleges</th>
               <th class="text-left py-3">Date</th>
               <th class="text-left py-3">Status</th>
-              <th class="text-left py-3">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -412,15 +442,10 @@
                   {{ drive.status }}
                 </span>
               </td>
-              <td class="py-3">
-                <button class="text-indigo-400 hover:text-indigo-300 mr-2"><i class="fas fa-edit"></i></button>
-                <button class="text-indigo-400 hover:text-blue-300 mr-2"><i class="fas fa-eye"></i></button>
-                <button class="text-red-400 hover:text-red-300"><i class="fas fa-trash"></i></button>
-              </td>
             </tr>
             {% empty %}
             <tr class="border-b border-indigo-500/20">
-              <td colspan="5" class="py-4 text-center text-gray-500">No recruitment drives created yet.</td>
+              <td colspan="4" class="py-4 text-center text-gray-500">No recruitment drives created yet.</td>
             </tr>
             {% endfor %}
 
@@ -433,12 +458,6 @@
   <div id="candidates" class="tab-content">
     <div class="flex justify-between items-center mb-6">
       <h2 class="text-2xl font-bold">Candidate Management</h2>
-      <div class="flex space-x-2">
-        <button class="px-4 py-2 rounded-lg border border-indigo-500/20 text-gray-400 hover:bg-gray-800/50">Export
-          Data</button>
-        <button
-          class="px-4 py-2 rounded-lg border border-indigo-500/20 text-gray-400 hover:bg-gray-800/50">Filter</button>
-      </div>
     </div>
 
     <div class="glass-card p-6 rounded-2xl border border-indigo-500/20">
@@ -555,15 +574,7 @@
               </div>
 
               <div class="flex space-x-3 mt-4 pt-4 border-t border-indigo-500/10">
-                <button onclick="openStudentModal(this)"
-                  data-name="{% if app.student.user.first_name %}{{ app.student.user.first_name }} {{ app.student.user.last_name }}{% else %}{{ app.student.user.username }}{% endif %}"
-                  data-email="{{ app.student.user.email }}"
-                  data-summary="{{ app.student.resume.first.summary|default:'No summary added.' }}"
-                  data-skills="{{ app.student.resume.first.technical_skills|default:'--' }}"
-                  data-projects="{{ app.student.resume.first.projects|default:'--' }}"
-                  class="px-4 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-sm hover:bg-emerald-500 hover:text-white transition font-medium">
-                  <i class="fas fa-user-circle mr-1.5"></i> View Profile
-                </button>
+
                 <a href="{% url 'download-resume' app.student.user.id %}"
                   class="px-4 py-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-sm hover:bg-indigo-500 hover:text-white transition font-medium">
                   <i class="fas fa-file-pdf mr-1.5 text-red-500"></i> Resume
@@ -876,27 +887,21 @@
             </tr>
           </thead>
           <tbody>
+            {% for stat in college_stats %}
             <tr class="border-b border-indigo-500/20">
-              <td class="py-3">IIT Delhi</td>
-              <td class="py-3">45</td>
-              <td class="py-3">12</td>
-              <td class="py-3">8</td>
-              <td class="py-3">66.7%</td>
+              <td class="py-3">{{ stat.name }}</td>
+              <td class="py-3">{{ stat.applications }}</td>
+              <td class="py-3">{{ stat.shortlisted }}</td>
+              <td class="py-3">{{ stat.offers }}</td>
+              <td class="py-3">{{ stat.acceptance_rate }}%</td>
             </tr>
-            <tr class="border-b border-indigo-500/20">
-              <td class="py-3">IIT Bombay</td>
-              <td class="py-3">38</td>
-              <td class="py-3">10</td>
-              <td class="py-3">6</td>
-              <td class="py-3">60%</td>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="py-6 text-center text-gray-500">
+                No application data available yet.
+              </td>
             </tr>
-            <tr class="border-b border-indigo-500/20">
-              <td class="py-3">NIT Trichy</td>
-              <td class="py-3">52</td>
-              <td class="py-3">15</td>
-              <td class="py-3">9</td>
-              <td class="py-3">60%</td>
-            </tr>
+            {% endfor %}
           </tbody>
         </table>
       </div>

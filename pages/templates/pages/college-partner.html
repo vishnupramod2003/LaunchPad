@@ -1,4 +1,4 @@
-{% extends 'pages/tpc_sidebar.html' %}
+{% extends 'pages/base_layout.html' %}
 
 {% block title %}Partner as a College - LaunchPad{% endblock %}
 
@@ -92,6 +92,8 @@
 </style>
 {% endblock %}
 
+{% block top_bar %}{% endblock %}
+{% block sidebar %}{% endblock %}
 
 {% block header_title %}College Partner{% endblock %}
 
@@ -108,8 +110,7 @@
 
   <div class="registration-card">
     <div class="text-center mb-8">
-      <div
-        class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-500/10 text-indigo-500 mb-4">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-500/10 text-indigo-500 mb-4">
         <i class="fas fa-handshake text-2xl"></i>
       </div>
       <h1 class="text-3xl font-bold mb-2" style="color:var(--text-primary);">Partner as a College</h1>
@@ -213,4 +214,3 @@
   });
 </script>
 {% endblock %}
-
