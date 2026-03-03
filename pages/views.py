@@ -768,49 +768,61 @@ Launch Pad
     return redirect('tpc-admin')
 
 
-def poster_generation_view(request):
+from django.db.models import Count
+
+@login_required
+@tpc_admin_required
+def poster_drives_list_view(request):
     """
-    View for generating placement posters with database-driven student data.
-    Fetches placement records and prepares data for the poster template.
+    Shows a list of placement drives that have at least one placement (JobOffer).
     """
-    from .models import Placement
+    # Fetch drives for the TPC Admin's college that have > 0 offers
+    drives = PlacementDrive.objects.filter(colleges=request.user.college).annotate(offer_count=Count('offers')).filter(offer_count__gt=0).order_by('-drive_date')
+    
+    context = {
+        'drives': drives
+    }
+    return render(request, 'pages/tpc_poster_drives.html', context)
+
+
+@login_required
+@tpc_admin_required
+def poster_generation_view(request, drive_id):
+    """
+    View for generating placement posters based on a specific drive's JobOffers.
+    """
     from urllib.parse import quote_plus
     
-    # Fetch all placements from database
-    placement_records = Placement.objects.select_related('student__user').all()
+    # Ensure URL is valid and drive belongs to this college
+    drive = get_object_or_404(PlacementDrive, id=drive_id, colleges=request.user.college)
+    
+    # Fetch JobOffers mapping to this drive only!
+    offer_records = JobOffer.objects.filter(drive=drive).select_related('student__user').order_by('-package')
     
     placements = []
-    for i, p in enumerate(placement_records):
-        # Use student's actual data
-        name = f"{p.student.user.first_name} {p.student.user.last_name}"
+    for i, offer in enumerate(offer_records):
+        name = f"{offer.student.user.first_name} {offer.student.user.last_name}"
         
-        # Improved image URL handling
-        if p.profile_image:
-            # Build absolute URL for the image
-            if hasattr(p.profile_image, 'url'):
-                image = request.build_absolute_uri(p.profile_image.url)
+        # Determine image URL
+        if offer.student.profile_image:
+            if hasattr(offer.student.profile_image, 'url'):
+                image = request.build_absolute_uri(offer.student.profile_image.url)
             else:
-                image = str(p.profile_image)
+                image = str(offer.student.profile_image)
         else:
-            # More reliable fallback with proper encoding
             encoded_name = quote_plus(name)
             image = f"https://ui-avatars.com/api/?name={encoded_name}&background=0d9488&color=fff&size=200"
         
-        # Extract year from placement date
-        # Note: Student model doesn't have branch field, using 'CSE' as placeholder
         placements.append({
             'id': i,
             'name': name,
-            'company': p.company_name,
-            'role': p.role,
-            'package': float(p.package),
-            'branch': 'CSE',  # Placeholder - add branch field to Student model if needed
-            'year': p.placed_date.year,
+            'company': drive.user.username,  # Company name mapped to the drive's creator user
+            'role': offer.position,
+            'package': float(offer.package),
+            'branch': offer.student.branch, 
+            'year': drive.drive_date.year,
             'image': image
         })
-    
-    # Sort by package desc to ensure highest packages appear first
-    placements.sort(key=lambda x: x['package'], reverse=True)
     
     return render(request, 'pages/poster.html', {'placements': placements})
 
@@ -2486,3 +2498,41 @@ def tpc_student_profile_view(request, student_id):
 
     return render(request, 'pages/tpc_student_profile.html', {'student': student})
 
+
+
+# =================================================================
+# PLACED STUDENTS VIEWS (TPC ADMIN)
+# =================================================================
+
+from django.contrib.auth.decorators import login_required
+from .decorators import tpc_admin_required
+from .models import PlacementDrive, JobOffer
+from django.shortcuts import render, get_object_or_404
+
+@login_required
+@tpc_admin_required
+def tpc_placed_students_view(request):
+    """
+    Shows a list of all placement drives for the TPC Admin's college.
+    Clicking on a drive will show the students placed in that drive.
+    """
+    drives = PlacementDrive.objects.filter(colleges=request.user.college).order_by('-drive_date').prefetch_related('offers')
+    
+    context = {
+        'drives': drives
+    }
+    return render(request, 'pages/tpc_placed_students.html', context)
+
+
+@login_required
+@tpc_admin_required
+def tpc_drive_placed_students_view(request, drive_id):
+    """Shows the job offers (placed students) for a specific drive."""
+    drive = get_object_or_404(PlacementDrive, id=drive_id, colleges=request.user.college)
+    offers = JobOffer.objects.filter(drive=drive).select_related('student__user').order_by('-package', '-sent_on')
+    
+    context = {
+        'drive': drive,
+        'offers': offers
+    }
+    return render(request, 'pages/tpc_drive_placed_students.html', context)

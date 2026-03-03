@@ -150,6 +150,14 @@
             </a>
         </li>
         <li>
+            <a href="{% url 'tpc-placed-students' %}"
+                class="{% if request.resolver_match.url_name == 'tpc-placed-students' or request.resolver_match.url_name == 'tpc-drive-placed-students' %}active{% endif %}"
+                data-tooltip="Placed Students">
+                <i class="fas fa-user-graduate"></i>
+                <span class="menu-text">Placed Students</span>
+            </a>
+        </li>
+        <li>
             <a href="{% url 'lab-management' %}"
                 class="{% if request.resolver_match.url_name == 'lab-management' %}active{% endif %}"
                 data-tooltip="Lab Management">
@@ -158,8 +166,8 @@
             </a>
         </li>
         <li>
-            <a href="{% url 'poster_generation' %}"
-                class="{% if request.resolver_match.url_name == 'poster_generation' %}active{% endif %}"
+            <a href="{% url 'poster_generation_drives' %}"
+                class="{% if request.resolver_match.url_name == 'poster_generation_drives' or request.resolver_match.url_name == 'poster_generation' %}active{% endif %}"
                 data-tooltip="Poster Generation">
                 <i class="fas fa-image"></i>
                 <span class="menu-text">Poster Generation</span>

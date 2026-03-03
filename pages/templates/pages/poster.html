@@ -2,9 +2,7 @@
 
 {% block title %}TPC Poster Generator - LaunchPad{% endblock %}
 
-{% block extra_scripts_top %}
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-{% endblock %}
+
 
 {% block extra_css %}
 <style>
@@ -228,20 +226,43 @@
 
   /* === Single Achiever Template === */
   .poster.template-single {
+    background: linear-gradient(135deg, var(--poster-bg-color, #f8fafc) 0%, #ffffff 100%);
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 60px;
-    text-align: center;
   }
 
   .poster.template-single #poster-content {
-    justify-content: center;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
     align-items: center;
   }
 
   .poster.template-single .header {
+    width: 100%;
+    padding: 60px;
+    text-align: center;
+    background: var(--poster-accent-color, #0d9488);
+    color: white;
+    clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
     margin-bottom: 40px;
+    flex-shrink: 0;
+  }
+
+  .poster.template-single .poster-title {
+    font-size: 4rem;
+    font-weight: 800;
+    margin: 0;
+    line-height: 1.1;
+  }
+
+  .poster.template-single .poster-subtitle {
+    font-size: 2rem;
+    opacity: 0.9;
+    margin-top: 10px;
+    font-weight: 500;
   }
 
   .single-card {
@@ -476,10 +497,11 @@
           <label class="student-item" data-branch="{{ p.branch }}" data-year="{{ p.year }}"
             data-package="{{ p.package }}">
             <input type="checkbox" name="studentSelect" value="{{ p.id }}" data-name="{{ p.name }}"
-              data-company="{{ p.company }}" data-package="{{ p.package }}" data-image="{{ p.image }}">
+              data-company="{{ p.company }}" data-role="{{ p.role }}" data-package="{{ p.package }}"
+              data-image="{{ p.image }}">
             <div class="student-info">
               <div class="student-name">{{ p.name }}</div>
-              <div class="student-details">{{ p.company }} • {{ p.package }} LPA • {{ p.branch }}</div>
+              <div class="student-details">{{ p.company }} • {{ p.role }} • {{ p.package }} LPA • {{ p.branch }}</div>
             </div>
           </label>
           {% empty %}
@@ -524,6 +546,9 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<!-- Load the image generation library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+
 <script>
   // State
   let currentZoom = 0.45;
@@ -755,10 +780,11 @@
         card.className = 'single-card';
         card.innerHTML = `
           <img src="${data.image}" crossorigin="anonymous">
-          <div class="s-name">${data.name}</div>
-          <div class="s-role">has been selected as</div>
-          <div class="s-company">${data.company}</div>
-          <div class="s-package">${data.package} LPA</div>
+          <div class="s-name" style="font-size: 4rem; color: #1e293b; font-weight: 800; margin-bottom: 20px; line-height: 1.1;">${data.name}</div>
+          <div class="s-role" style="font-size: 2rem; color: #64748b; font-weight: 500; margin-bottom: 5px;">placed at</div>
+          <div class="s-company" style="font-size: 3rem; color: var(--poster-accent-color); font-weight: 800; margin-bottom: 10px;">${data.company}</div>
+          <div class="s-role" style="font-size: 1.8rem; color: #475569; font-weight: 600; margin-bottom: 30px;">as <span style="color: #1e293b;">${data.role}</span></div>
+          <div class="s-package" style="background: var(--poster-accent-color); color: white; padding: 20px 50px; border-radius: 60px; font-size: 2.5rem; font-weight: 700; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);">${data.package} LPA</div>
         `;
         pGrid.appendChild(card);
       } else {
@@ -857,55 +883,59 @@
   }
 
   function downloadPoster() {
-    // Show loading text
     const btn = document.querySelector('.btn-poster-primary');
     const originalText = btn.innerHTML;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
     btn.disabled = true;
 
-    const targetPoster = document.getElementById('poster');
+    // Temporarily un-zoom the actual canvas to render full resolution cleanly
+    const originalTransform = canvasContainer.style.transform;
+    canvasContainer.style.transform = 'none';
 
-    const container = document.createElement('div');
-    container.style.position = 'fixed';
-    container.style.left = '-9999px';
-    container.style.top = '0';
-    container.style.width = 'auto';
-    container.style.height = 'auto';
-    container.style.overflow = 'visible';
-    document.body.appendChild(container);
-
-    const clone = targetPoster.cloneNode(true);
-    clone.style.transform = 'none';
-    clone.style.margin = '0';
-
-    container.appendChild(clone);
-
+    // Wait for repaint
     setTimeout(() => {
-      html2canvas(clone, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: null,
-        logging: false
-      }).then(canvas => {
-        const link = document.createElement('a');
-        link.download = `placement-poster-${Date.now()}.png`;
-        link.href = canvas.toDataURL();
-        link.click();
+      if (typeof htmlToImage === 'undefined') {
+        alert("Image generation library failed to load. Please check your internet connection and refresh.");
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        canvasContainer.style.transform = originalTransform;
+        return;
+      }
 
-        btn.innerHTML = originalText;
-        btn.disabled = false;
-        document.body.removeChild(container);
-      }).catch(err => {
-        console.error(err);
-        alert("Error generating poster. See console for details.");
-        btn.innerHTML = originalText;
-        btn.disabled = false;
-        if (document.body.contains(container)) {
-          document.body.removeChild(container);
-        }
-      });
-    }, 100);
+      const node = document.getElementById('poster');
+
+      htmlToImage.toPng(node, {
+        pixelRatio: window.devicePixelRatio || 2,
+        backgroundColor: '#ffffff',
+        style: { transform: 'none' }, // ensure node scales properly
+        cacheBust: true
+      })
+        .then(function (dataUrl) {
+          // Restore UI state
+          canvasContainer.style.transform = originalTransform;
+
+          try {
+            const link = document.createElement('a');
+            link.download = `placement-poster-${Date.now()}.png`;
+            link.href = dataUrl;
+            link.click();
+          } catch (e) {
+            console.error("Download trigger failed:", e);
+            alert("Image generated, but the browser blocked the automatic download.");
+          }
+
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+        })
+        .catch(function (error) {
+          console.error("htmlToImage error:", error);
+          alert("Error generating poster. The images may be blocking export due to CORS restrictions. See console.");
+
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+          canvasContainer.style.transform = originalTransform;
+        });
+    }, 500);
   }
 
   // Run

@@ -1,4 +1,4 @@
-from django.urls import path, include
+﻿from django.urls import path, include
 from . import views
 from . import api_views # Import API views
 from django.contrib.auth import views as auth_views
@@ -30,9 +30,12 @@ urlpatterns = [
     path('manage-gradecards/', views.manage_gradecards_view, name='manage-gradecards'),
     
     path('tpc-admin/', views.tpc_admin_view, name='tpc-admin'),
+    path('tpc-admin/placed-students/', views.tpc_placed_students_view, name='tpc-placed-students'),
+    path('tpc-admin/placed-students/<int:drive_id>/', views.tpc_drive_placed_students_view, name='tpc-drive-placed-students'),
     
     # Statistics and Poster Generation
-    path('poster-generation/', views.poster_generation_view, name='poster_generation'),
+    path('tpc-admin/poster-generation/', views.poster_drives_list_view, name='poster_generation_drives'),
+    path('tpc-admin/poster-generation/<int:drive_id>/', views.poster_generation_view, name='poster_generation'),
     path('statistics/', views.statistics_view, name='statistics'),
     
     # Custom login view with role-based redirection

@@ -1,0 +1,93 @@
+﻿{% extends 'pages/tpc_sidebar.html' %}
+
+{% block title %}Poster Generation - LaunchPad{% endblock %}
+
+{% block extra_css %}
+<style>
+  .job-table {
+    width: 100%;
+    max-width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+  }
+  .job-table th, .job-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .job-table th {
+    background-color: var(--bg-secondary);
+    font-weight: 600;
+  }
+  .btn-generate {
+    padding: 6px 12px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.2s;
+    background-color: #0d9488; /* Teal color for poster generation */
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-generate:hover {
+    background-color: #0f766e;
+  }
+</style>
+{% endblock %}
+
+{% block header_title %}Generate Placement Posters{% endblock %}
+
+{% block content %}
+<div class="p-4 md:p-6 lg:p-8 animate-fade-in dashboard-content w-full">
+  <div class="mb-6 flex justify-between items-center">
+    <p class="text-[var(--text-secondary)]">Select a drive to generate a placement poster for its successful candidates.</p>
+  </div>
+
+  <section class="py-2">
+    <div class="card p-6 rounded-2xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+      <table class="job-table">
+        <thead>
+          <tr>
+            <th>Drive Name</th>
+            <th>Company</th>
+            <th>Date</th>
+            <th>Role</th>
+            <th>Successful Placements</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for drive in drives %}
+          <tr class="hover:bg-black/5 transition">
+            <td class="font-medium text-[var(--accent-color)]">{{ drive.drive_name }}</td>
+            <td>{{ drive.user.username }}</td>
+            <td>{{ drive.drive_date|date:"M d, Y" }}</td>
+            <td>{{ drive.position }}</td>
+            <td>
+              <span class="px-2 py-1 rounded-full text-xs font-semibold bg-green-500/10 text-green-600">
+                {{ drive.offer_count }} Placed
+              </span>
+            </td>
+            <td>
+              <a href="{% url 'poster_generation' drive.id %}" title="Generate Poster" class="btn-generate">
+                <i class="fas fa-magic"></i> Generate Poster
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-8 text-[var(--text-secondary)]">
+              <div class="flex flex-col items-center justify-center">
+                <i class="fas fa-image text-4xl mb-3 opacity-20"></i>
+                <p>No drives with successful placements found yet.</p>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

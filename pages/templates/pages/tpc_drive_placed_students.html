@@ -1,0 +1,83 @@
+﻿{% extends 'pages/tpc_sidebar.html' %}
+
+{% block title %}Drive Placements - LaunchPad{% endblock %}
+
+{% block extra_css %}
+<style>
+  .job-table {
+    width: 100%;
+    max-width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+  }
+  .job-table th, .job-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .job-table th {
+    background-color: var(--bg-secondary);
+    font-weight: 600;
+  }
+</style>
+{% endblock %}
+
+{% block header_title %}Placed Students - {{ drive.drive_name }}{% endblock %}
+
+{% block content %}
+<div class="p-4 md:p-6 lg:p-8 animate-fade-in dashboard-content w-full">
+  <div class="mb-6 flex justify-between items-center">
+    <p class="text-[var(--text-secondary)]">Showing job offers and placements for <strong>{{ drive.user.username }}</strong>.</p>
+    <a href="{% url 'tpc-placed-students' %}" class="px-4 py-2 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg hover:bg-black/5 transition flex items-center gap-2">
+      <i class="fas fa-arrow-left"></i> Back to Drives
+    </a>
+  </div>
+
+  <section class="py-2">
+    <div class="card p-6 rounded-2xl border" style="background-color: var(--bg-card); border-color: var(--border-color);">
+      <table class="job-table">
+        <thead>
+          <tr>
+            <th>Student Name</th>
+            <th>Email</th>
+            <th>Roll No</th>
+            <th>Position</th>
+            <th>Package (LPA)</th>
+            <th>Offer Status</th>
+            <th>Date Sent</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for offer in offers %}
+          <tr class="hover:bg-black/5 transition">
+            <td class="font-medium text-[var(--accent-color)]">{{ offer.student.user.first_name }} {{ offer.student.user.last_name }}</td>
+            <td>{{ offer.student.user.email }}</td>
+            <td>{{ offer.student.roll_no|default:"N/A" }}</td>
+            <td>{{ offer.position }}</td>
+            <td class="font-bold text-green-500">₹{{ offer.package }}</td>
+            <td>
+              <span class="px-2 py-1 rounded-full text-xs font-semibold
+                {% if offer.status == 'Accepted' %}bg-green-500/20 text-green-500
+                {% elif offer.status == 'Rejected' %}bg-red-500/20 text-red-500
+                {% else %}bg-yellow-500/20 text-yellow-500{% endif %}">
+                {{ offer.status }}
+              </span>
+            </td>
+            <td class="text-sm text-[var(--text-secondary)]">{{ offer.sent_on|date:"M d, Y" }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-8 text-[var(--text-secondary)]">
+              <div class="flex flex-col items-center justify-center">
+                <i class="fas fa-box-open text-4xl mb-3 opacity-20"></i>
+                <p>No job offers have been sent out for this drive yet.</p>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
