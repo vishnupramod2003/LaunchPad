@@ -204,6 +204,15 @@
                 <i class="fas fa-upload"></i>
                 <span class="menu-text">Upload Statistics</span>
             </a>
+        </li>
+        <li>
+            <a href="{% url 'upload-alumni' %}"
+                class="{% if request.resolver_match.url_name == 'upload-alumni' %}active{% endif %}"
+                data-tooltip="Upload Alumni">
+                <i class="fas fa-user-plus"></i>
+                <span class="menu-text">Upload Alumni</span>
+            </a>
+        </li>
     </ul>
 </aside>
 

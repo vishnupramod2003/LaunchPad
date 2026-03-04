@@ -258,8 +258,9 @@
       top: 0;
       left: 0;
       z-index: 999;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border-color) transparent;
+      /* Hide scrollbar for IE, Edge and Firefox */
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
     /* Expanded state (on hover or when pinned) */
@@ -268,18 +269,9 @@
       width: 280px;
     }
 
-    /* Webkit scrollbar styling */
+    /* Hide scrollbar for Chrome, Safari and Opera */
     .sidebar::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .sidebar::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .sidebar::-webkit-scrollbar-thumb {
-      background-color: var(--border-color);
-      border-radius: 3px;
+      display: none;
     }
 
     /* ---------- SIDEBAR MENU ---------- */
