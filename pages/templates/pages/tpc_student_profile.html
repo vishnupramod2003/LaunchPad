@@ -101,8 +101,18 @@
             <i class="fas fa-info-circle mr-2 text-indigo-400"></i> For security reasons, the student's email and password cannot be edited here. Students must change their own passwords via OTP.
           </div>
 
-          <button type="submit" class="px-6 py-3 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white font-bold transition">
-            <i class="fas fa-save mr-2"></i> Save Changes
+          <div class="flex items-center gap-4">
+            <button type="submit" class="px-6 py-3 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white font-bold transition">
+              <i class="fas fa-save mr-2"></i> Save Changes
+            </button>
+          </div>
+        </form>
+
+        <form method="POST" class="inline-block mt-0" style="margin-top: -3.5rem; float: right;" onsubmit="return confirm('⚠️ CRITICAL WARNING: This will PERMANENTLY DELETE this student and their user account from the database. All their applications, data, and records will be lost forever.\n\nThis action CANNOT be undone.\n\nAre you absolutely sure you want to proceed?');">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete_student">
+          <button type="submit" class="px-6 py-3 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold transition">
+            <i class="fas fa-trash-alt mr-2"></i> Delete Student
           </button>
         </form>
 
