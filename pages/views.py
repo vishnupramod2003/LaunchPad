@@ -612,7 +612,7 @@ def tpc_admin_view(request):
         upcoming_drives = 0
 
     # --- 3. Gather Chart Data grouped by Year ---
-    stats = PlacementStatistic.objects.select_related('branch').order_by('-passing_year')
+    stats = PlacementStatistic.objects.filter(college=request.user.college).select_related('branch').order_by('-passing_year')
     
     placement_data = {}
     available_years = []
@@ -899,14 +899,14 @@ def statistics_view(request):
     View for displaying placement statistics dashboard.
     DB-driven using PlacementStatistic model.
     """
-    latest_year_dict = PlacementStatistic.objects.aggregate(Max('passing_year'))
+    latest_year_dict = PlacementStatistic.objects.filter(college=request.user.college).aggregate(Max('passing_year'))
     latest_year = latest_year_dict['passing_year__max']
     
     context = {'latest_year': latest_year}
     
     if latest_year:
         # --- 1. Data for the Current Year (Bar & Doughnut Charts) ---
-        stats = PlacementStatistic.objects.filter(passing_year=latest_year).select_related('branch')
+        stats = PlacementStatistic.objects.filter(passing_year=latest_year, college=request.user.college).select_related('branch')
         
         branches = []
         placed_students_list = []
@@ -932,7 +932,7 @@ def statistics_view(request):
         unplaced_students = total_students - total_placed
 
         # --- 2. Data for the Historical Trend (Line Chart) ---
-        yearly_stats = PlacementStatistic.objects.values('passing_year').annotate(
+        yearly_stats = PlacementStatistic.objects.filter(college=request.user.college).values('passing_year').annotate(
             yearly_total_placed=Sum('placed_students')
         ).order_by('passing_year')
 
@@ -1840,43 +1840,7 @@ def manage_announcements(request):
     return render(request, 'pages/manage_announcements.html', {'form': form, 'announcements': announcements})
 
 
-@login_required
-@tpc_admin_required
-def upload_statistics(request):
-    if request.method == 'POST' and request.FILES.get('excel_file'):
-        excel_file = request.FILES['excel_file']
-        
-        try:
-            df = pd.read_excel(excel_file)
-            records_added = 0
-            
-            for index, row in df.iterrows():
-                branch, created = Branch.objects.get_or_create(
-                    code=str(row['Branch Code']).strip().upper(),
-                    defaults={'name': str(row['Branch Name']).strip()}
-                )
-                
-                stat, stat_created = PlacementStatistic.objects.update_or_create(
-                    branch=branch,
-                    passing_year=int(row['Year']),
-                    defaults={
-                        'total_students': int(row['Total Students']),
-                        'placed_students': int(row['Placed Students']),
-                        'highest_package': float(row['Highest Package']) if pd.notna(row['Highest Package']) else None,
-                        'average_package': float(row['Average Package']) if pd.notna(row['Average Package']) else None,
-                    }
-                )
-                records_added += 1
-                
-            messages.success(request, f"Successfully processed {records_added} records from the Excel file!")
-            
-        except Exception as e:
-            messages.error(request, f"Error processing file. Please ensure the columns match the template. Error: {str(e)}")
-            
-        return redirect('upload-statistics')
 
-    all_stats = PlacementStatistic.objects.all().select_related('branch').order_by('-passing_year', 'branch__code')
-    return render(request, 'pages/upload_statistics.html', {'stats': all_stats})
 
 
 
@@ -2617,14 +2581,14 @@ def statistics_view(request):
     View for displaying placement statistics dashboard.
     DB-driven using PlacementStatistic model.
     """
-    latest_year_dict = PlacementStatistic.objects.aggregate(Max('passing_year'))
+    latest_year_dict = PlacementStatistic.objects.filter(college=request.user.college).aggregate(Max('passing_year'))
     latest_year = latest_year_dict['passing_year__max']
 
     context = {'latest_year': latest_year}
 
     if latest_year:
         # --- 1. Data for the Current Year (Bar & Doughnut Charts) ---
-        stats = PlacementStatistic.objects.filter(passing_year=latest_year).select_related('branch')
+        stats = PlacementStatistic.objects.filter(passing_year=latest_year, college=request.user.college).select_related('branch')
 
         branches = []
         placed_students_list = []
@@ -2650,7 +2614,7 @@ def statistics_view(request):
         unplaced_students = total_students - total_placed
 
         # --- 2. Data for the Historical Trend (Line Chart) ---
-        yearly_stats = PlacementStatistic.objects.values('passing_year').annotate(
+        yearly_stats = PlacementStatistic.objects.filter(college=request.user.college).values('passing_year').annotate(
             yearly_total_placed=Sum('placed_students')
         ).order_by('passing_year')
 
@@ -2693,6 +2657,8 @@ def tpc_drive_placed_students_view(request, drive_id):
         'offers': offers
     }
     return render(request, 'pages/tpc_drive_placed_students.html', context)
+@login_required
+@tpc_admin_required
 def upload_statistics(request):
     if request.method == 'POST' and request.FILES.get('excel_file'):
         import openpyxl
@@ -2731,6 +2697,7 @@ def upload_statistics(request):
                     stat, was_created = PlacementStatistic.objects.update_or_create(
                         branch=branch,
                         passing_year=year,
+                        college=request.user.college,
                         defaults={
                             'total_students': total,
                             'placed_students': placed,
@@ -2752,4 +2719,5 @@ def upload_statistics(request):
 
         return redirect('upload-statistics')
 
-    return render(request, 'pages/upload_statistics.html')
+    all_stats = PlacementStatistic.objects.filter(college=request.user.college).select_related('branch').order_by('-passing_year', 'branch__code')
+    return render(request, 'pages/upload_statistics.html', {'stats': all_stats})

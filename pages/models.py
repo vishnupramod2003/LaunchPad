@@ -286,6 +286,7 @@ class Branch(models.Model):
 
 class PlacementStatistic(models.Model):
     branch = models.ForeignKey(Branch, on_delete=models.CASCADE, related_name='statistics')
+    college = models.ForeignKey('CollegePartner', on_delete=models.CASCADE, related_name='statistics', null=True)
     passing_year = models.IntegerField(help_text="e.g., 2024")
     total_students = models.IntegerField(default=0)
     placed_students = models.IntegerField(default=0)
@@ -293,7 +294,7 @@ class PlacementStatistic(models.Model):
     average_package = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True, help_text="In LPA (e.g., 4.50)")
 
     class Meta:
-        unique_together = ('branch', 'passing_year')
+        unique_together = ('branch', 'passing_year', 'college')
 
     def __str__(self):
         return f"{self.branch.code} - {self.passing_year}"

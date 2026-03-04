@@ -1,0 +1,16 @@
+=== TPC ADMINS AND THEIR COLLEGES ===
+User: tpc_admin | College: None (ID: 1)
+User: tpc_admin_b | College: None (ID: 2)
+User: admin | College: None (ID: None)
+User: tpc_tester | College: None (ID: 3)
+
+=== PLACEMENT STATS IN DB ===
+Year: 2024 | Branch: CSE | Placed: 80 | College: None (ID: 3)
+Year: 2024 | Branch: CSE | Placed: 105 | College: None (ID: 1)
+Year: 2024 | Branch: EEE | Placed: 40 | College: None (ID: 1)
+Year: 2024 | Branch: ECE | Placed: 70 | College: None (ID: 1)
+Year: 2024 | Branch: AIDS | Placed: 55 | College: None (ID: 1)
+Year: 2024 | Branch: MCA | Placed: 45 | College: None (ID: 1)
+Year: 2025 | Branch: CSE | Placed: 112 | College: None (ID: 1)
+Year: 2025 | Branch: AIDS | Placed: 58 | College: None (ID: 1)
+Year: 2025 | Branch: ECE | Placed: 85 | College: None (ID: 1)

@@ -2,11 +2,8 @@
 
 {% block title %}Placement Statistics - LaunchPad{% endblock %}
 
-{% block extra_scripts_top %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-{% endblock %}
-
 {% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
     /* ─── METRIC CARDS ─── */
     .metrics-grid {
@@ -228,10 +225,10 @@
     // Parse Django Data
     const branchDataEl = document.getElementById('branches-data');
     if (branchDataEl) {
-        const branchLabels = JSON.parse(document.getElementById('branches-data').textContent);
-        const placedData = JSON.parse(document.getElementById('placed-data').textContent);
-        const totalPlaced = JSON.parse(document.getElementById('total-placed-data').textContent);
-        const unplacedStudents = JSON.parse(document.getElementById('unplaced-students-data').textContent);
+        const branchLabels = JSON.parse(document.getElementById('branches-data')?.textContent || '[]');
+        const placedData = JSON.parse(document.getElementById('placed-data')?.textContent || '[]');
+        const totalPlaced = JSON.parse(document.getElementById('total-placed-data')?.textContent || '0');
+        const unplacedStudents = JSON.parse(document.getElementById('unplaced-students-data')?.textContent || '0');
 
         const chartDefaults = {
             responsive: true,
@@ -242,115 +239,123 @@
         const getGridColor = () => document.body.classList.contains('light-mode') ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
         const getTickColor = () => document.body.classList.contains('light-mode') ? '#64748b' : '#94a3b8';
 
-        // 1. Dynamic Branch Chart
-        let branchChart = new Chart(document.getElementById('branchChart').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: branchLabels,
-                datasets: [{
-                    label: 'Students Placed',
-                    data: placedData,
-                    backgroundColor: ['rgba(59,130,246,0.7)', 'rgba(16,185,129,0.7)', 'rgba(245,158,11,0.7)', 'rgba(139,92,246,0.7)', 'rgba(239,68,68,0.7)'],
-                    borderColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'],
-                    borderWidth: 1,
-                    borderRadius: 6,
-                }]
-            },
-            options: {
-                ...chartDefaults,
-                scales: {
-                    y: { beginAtZero: true, grid: { color: getGridColor(), drawBorder: false }, ticks: { color: getTickColor(), font: { family: 'Inter' } }, border: { display: false } },
-                    x: { grid: { display: false }, ticks: { color: getTickColor(), font: { family: 'Inter' } }, border: { display: false } }
-                }
-            }
-        });
+        document.addEventListener('DOMContentLoaded', function () {
+            const branchCanvas = document.getElementById('branchChart');
+            const statusCanvas = document.getElementById('statusChart');
+            const trendCanvas = document.getElementById('trendChart');
 
-        // 2. Dynamic Status Doughnut
-        let statusChart = new Chart(document.getElementById('statusChart').getContext('2d'), {
-            type: 'doughnut',
-            data: {
-                labels: ['Placed', 'Unplaced'],
-                datasets: [{
-                    data: [totalPlaced, unplacedStudents],
-                    backgroundColor: ['#10b981', 'rgba(148, 163, 184, 0.2)'],
-                    borderColor: ['rgba(16,185,129,0.5)', 'rgba(148, 163, 184, 0.1)'],
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '72%',
-                plugins: {
-                    legend: {
-                        display: true,
-                        position: 'bottom',
-                        labels: {
-                            usePointStyle: true,
-                            pointStyleWidth: 8,
-                            color: getTickColor(),
-                            font: { family: 'Inter', size: 12 },
-                            padding: 16
+            if (branchCanvas && statusCanvas && trendCanvas) {
+                // 1. Dynamic Branch Chart
+                let branchChart = new Chart(branchCanvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: branchLabels,
+                        datasets: [{
+                            label: 'Students Placed',
+                            data: placedData,
+                            backgroundColor: ['rgba(59,130,246,0.7)', 'rgba(16,185,129,0.7)', 'rgba(245,158,11,0.7)', 'rgba(139,92,246,0.7)', 'rgba(239,68,68,0.7)'],
+                            borderColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'],
+                            borderWidth: 1,
+                            borderRadius: 6,
+                        }]
+                    },
+                    options: {
+                        ...chartDefaults,
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: getGridColor(), drawBorder: false }, ticks: { color: getTickColor(), font: { family: 'Inter' } }, border: { display: false } },
+                            x: { grid: { display: false }, ticks: { color: getTickColor(), font: { family: 'Inter' } }, border: { display: false } }
                         }
                     }
-                }
-            }
-        });
+                });
 
-        // Parse the new Trend Data
-        const trendYears = JSON.parse(document.getElementById('trend-years-data').textContent);
-        const trendPlaced = JSON.parse(document.getElementById('trend-placed-data').textContent);
-
-        // 3. Dynamic Trend Chart (Line)
-        let trendChart = new Chart(document.getElementById('trendChart').getContext('2d'), {
-            type: 'line',
-            data: {
-                labels: trendYears, // DYNAMIC: [2024, 2025, etc.]
-                datasets: [{
-                    label: 'Total Placements',
-                    data: trendPlaced, // DYNAMIC: [480, 520, etc.]
-                    borderColor: '#6366f1',
-                    backgroundColor: 'rgba(99,102,241,0.08)',
-                    tension: 0.4,
-                    fill: true,
-                    pointBackgroundColor: '#6366f1',
-                    pointBorderColor: '#060810',
-                    pointBorderWidth: 2,
-                    pointRadius: 4,
-                    pointHoverRadius: 6
-                }]
-            },
-            options: {
-                ...chartDefaults,
-                scales: {
-                    y: { beginAtZero: true, grid: { color: getGridColor(), drawBorder: false }, ticks: { color: getTickColor(), font: { family: 'Inter' } }, border: { display: false } },
-                    x: { grid: { display: false }, ticks: { color: getTickColor(), font: { family: 'Inter' } }, border: { display: false } }
-                }
-            }
-        });
-
-        // Handle theme toggle to update chart colors dynamically
-        const themeToggleBtn = document.getElementById('themeToggle');
-        if (themeToggleBtn) {
-            themeToggleBtn.addEventListener('click', () => {
-                setTimeout(() => {
-                    const newGridColor = getGridColor();
-                    const newTickColor = getTickColor();
-
-                    [branchChart, trendChart].forEach(chart => {
-                        if (chart.options.scales.x) chart.options.scales.x.ticks.color = newTickColor;
-                        if (chart.options.scales.y) {
-                            chart.options.scales.y.ticks.color = newTickColor;
-                            chart.options.scales.y.grid.color = newGridColor;
+                // 2. Dynamic Status Doughnut
+                let statusChart = new Chart(statusCanvas.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Placed', 'Unplaced'],
+                        datasets: [{
+                            data: [totalPlaced, unplacedStudents],
+                            backgroundColor: ['#10b981', 'rgba(148, 163, 184, 0.2)'],
+                            borderColor: ['rgba(16,185,129,0.5)', 'rgba(148, 163, 184, 0.1)'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '72%',
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyleWidth: 8,
+                                    color: getTickColor(),
+                                    font: { family: 'Inter', size: 12 },
+                                    padding: 16
+                                }
+                            }
                         }
-                        chart.update();
-                    });
+                    }
+                });
 
-                    statusChart.options.plugins.legend.labels.color = newTickColor;
-                    statusChart.update();
-                }, 50);
-            });
-        }
+                // Parse the new Trend Data
+                const trendYears = JSON.parse(document.getElementById('trend-years-data')?.textContent || '[]');
+                const trendPlaced = JSON.parse(document.getElementById('trend-placed-data')?.textContent || '[]');
+
+                // 3. Dynamic Trend Chart (Line)
+                let trendChart = new Chart(trendCanvas.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: trendYears, // DYNAMIC: [2024, 2025, etc.]
+                        datasets: [{
+                            label: 'Total Placements',
+                            data: trendPlaced, // DYNAMIC: [480, 520, etc.]
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99,102,241,0.08)',
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: '#6366f1',
+                            pointBorderColor: '#060810',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }]
+                    },
+                    options: {
+                        ...chartDefaults,
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: getGridColor(), drawBorder: false }, ticks: { color: getTickColor(), font: { family: 'Inter' } }, border: { display: false } },
+                            x: { grid: { display: false }, ticks: { color: getTickColor(), font: { family: 'Inter' } }, border: { display: false } }
+                        }
+                    }
+                });
+
+                // Handle theme toggle to update chart colors dynamically
+                const themeToggleBtn = document.getElementById('themeToggle');
+                if (themeToggleBtn) {
+                    themeToggleBtn.addEventListener('click', () => {
+                        setTimeout(() => {
+                            const newGridColor = getGridColor();
+                            const newTickColor = getTickColor();
+
+                            [branchChart, trendChart].forEach(chart => {
+                                if (chart.options.scales.x) chart.options.scales.x.ticks.color = newTickColor;
+                                if (chart.options.scales.y) {
+                                    chart.options.scales.y.ticks.color = newTickColor;
+                                    chart.options.scales.y.grid.color = newGridColor;
+                                }
+                                chart.update();
+                            });
+
+                            statusChart.options.plugins.legend.labels.color = newTickColor;
+                            statusChart.update();
+                        }, 50);
+                    });
+                }
+            }
+        });
     }
 </script>
 {% endblock %}
