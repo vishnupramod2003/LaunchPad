@@ -2545,6 +2545,15 @@ def tpc_student_profile_view(request, student_id):
                 message = f"Dear {student.user.first_name},\n\nYour account has been unblacklisted by your TPC Admin. You may now resume applying for drives and training sessions."
                 
             send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [student.user.email], fail_silently=True)
+            return redirect('tpc-student-profile', student_id=student.user.id)
+
+        elif action == 'delete_student':
+            student_name = f"{student.user.first_name} {student.user.last_name}"
+            user_account = student.user  # grab reference before deleting
+            student.delete()  # delete Student profile first
+            user_account.delete()  # then delete the CustomUser account
+            messages.success(request, f"Student '{student_name}' has been permanently deleted.")
+            return redirect('manage-students')
 
         return redirect('tpc-student-profile', student_id=student.user.id)
 
