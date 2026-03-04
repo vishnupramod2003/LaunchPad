@@ -490,6 +490,7 @@ def student_dashboard_view(request):
         'announcement_count': recent_announcements.count(),
         'my_offers': my_offers,
         'unapplied_drives': unapplied_drives,
+        'applied_drive_ids': applied_drive_ids,
     }
     
     return render(request, 'pages/studentdashboard.html', context)
