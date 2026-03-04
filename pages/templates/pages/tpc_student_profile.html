@@ -47,7 +47,7 @@
       {% endif %}
 
       <div class="w-full pt-6 border-t border-gray-700/50 mt-auto">
-        <form method="POST" onsubmit="return confirmBlacklistToggle({{ student.is_blacklisted|yesno:'true,false' }});">
+        <form method="POST" data-blacklisted="{{ student.is_blacklisted|yesno:'true,false' }}" onsubmit="return confirmBlacklistToggle(this.dataset.blacklisted === 'true');">
           {% csrf_token %}
           <input type="hidden" name="action" value="toggle_blacklist">
           
