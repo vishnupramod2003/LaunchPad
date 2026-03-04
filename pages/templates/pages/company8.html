@@ -780,16 +780,15 @@
           <div
             class="contact-item border border-indigo-500/20 rounded-lg p-4 hover:bg-gray-800/50 cursor-pointer transition"
             data-id="{{ admin.id }}"
-            onclick="loadChat('{{ admin.id }}', '{{ admin.get_full_name|default:admin.username|escapejs }}')">
+            onclick="loadChat('{{ admin.id }}', '{% if admin.college %}{{ admin.college.college.college_name|escapejs }}{% else %}TPC Admin{% endif %}')">
             <div class="flex items-center space-x-3">
               <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center">
-                <i class="fas fa-user text-indigo-400"></i>
+                <i class="fas fa-university text-indigo-400"></i>
               </div>
               <div>
-                <p class="font-medium text-white">{{ admin.get_full_name|default:admin.username }}</p>
-                <p style="color: var(--text-secondary);">
-                  {% if admin.college %}{{ admin.college.name }}{% else %}TPC Admin{% endif %}
-                </p>
+                <p class="font-medium text-white">{% if admin.college %}{{ admin.college.college.college_name }}
+                  {% else %}TPC Admin{% endif %}</p>
+                <p class="text-xs" style="color: var(--text-secondary);">TPC Admin</p>
               </div>
             </div>
           </div>

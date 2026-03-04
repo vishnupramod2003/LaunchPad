@@ -195,7 +195,7 @@ def company8_view(request):
     ).select_related('student__user', 'drive').order_by('-sent_on')
 
     # 👉 NEW: Fetch all TPC Admins for the Communication Tab
-    tpc_admins = CustomUser.objects.filter(role='TPC_ADMIN')
+    tpc_admins = CustomUser.objects.filter(role='TPC_ADMIN').select_related('college__college')
 
     # --- College-wise Statistics ---
     # Group applications and offers by college for this company's drives
@@ -882,7 +882,7 @@ def poster_generation_view(request, drive_id):
         placements.append({
             'id': i,
             'name': name,
-            'company': drive.user.username,  # Company name mapped to the drive's creator user
+            'company': drive.user.last_name,  # Company name stored in last_name during registration approval
             'role': offer.position,
             'package': float(offer.package),
             'branch': offer.student.branch, 

@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
   // For Android Emulator, use 10.0.2.2. For valid physical device, use your IP.
-  static const String baseUrl = 'http://192.168.1.72:8000/api/v1';
+  static const String baseUrl = 'http://10.185.103.198:8000/api/v1';
 
   static Future<Map<String, dynamic>> login(String username, String password) async {
     final response = await http.post(
