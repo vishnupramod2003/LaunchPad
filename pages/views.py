@@ -1507,13 +1507,11 @@ def generate_resume_pdf(request, student_id):
     except:
         resume = None
 
-    # 2. Create Response Object (PDF)
-    response = HttpResponse(content_type='application/pdf')
-    filename = f"Resume_{student.user.first_name}_{student.user.last_name}.pdf"
-    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    # 2. Create an in-memory buffer for the PDF
+    buffer = io.BytesIO()
 
     # 3. Initialize Canvas
-    p = canvas.Canvas(response, pagesize=letter)
+    p = canvas.Canvas(buffer, pagesize=letter)
     width, height = letter
     y = height - 50  # Start position from top
 
@@ -1582,10 +1580,14 @@ def generate_resume_pdf(request, student_id):
     else:
         p.drawString(50, y, "No resume details added yet.")
 
-    # 4. Save and Return
+    # 4. Save PDF to the buffer
     p.showPage()
     p.save()
-    return response
+    buffer.seek(0)
+
+    # 5. Return as FileResponse with proper filename
+    filename = f"Resume_{student.user.first_name}_{student.user.last_name}.pdf"
+    return FileResponse(buffer, as_attachment=True, filename=filename, content_type='application/pdf')
 
 
 @login_required
