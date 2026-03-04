@@ -2,44 +2,25 @@
 
 {% block title %}System Administrator - LaunchPad{% endblock %}
 
+{% block extra_css %}
+<style>
+  /* 👉 FIX: This kills the invisible sidebar margin from the base layout */
+  main, .main-content, #main-content, .flex-1 {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+</style>
+{% endblock %}
+
 {% block header_title %}System Administration{% endblock %}
 
 {% block sidebar %}
-<aside id="sidebar" class="sidebar">
-  <div class="h-[73px] flex items-center w-full"
-    style="padding-left: 40px; border-bottom: 1px solid var(--border-color);">
-    <i class="fas fa-shield-alt text-2xl flex-shrink-0 flex items-center justify-center"
-      style="width: 24px; color: #ef4444;"></i>
-    <h3 class="menu-text text-lg font-bold tracking-wide"
-      style="margin-left: 16px; white-space: nowrap; color: #ef4444;">SuperAdmin</h3>
-  </div>
-
-  <ul class="sidebar-menu p-4">
-    <li>
-      <a href="{% url 'launchpad-admin' %}" class="active" data-tooltip="Dashboard">
-        <i class="fas fa-tachometer-alt"></i>
-        <span class="menu-text">Dashboard</span>
-      </a>
-    </li>
-    <li>
-      <a href="#" data-tooltip="Colleges">
-        <i class="fas fa-university"></i>
-        <span class="menu-text">All Colleges</span>
-      </a>
-    </li>
-    <li>
-      <a href="#" data-tooltip="Companies">
-        <i class="fas fa-building"></i>
-        <span class="menu-text">All Companies</span>
-      </a>
-  </ul>
-</aside>
-
-<div class="overlay" id="overlay"></div>
 {% endblock %}
 
 {% block content %}
-<div class="p-4 md:p-6 lg:p-8 animate-fade-in dashboard-content w-full">
+<div class="p-4 md:p-6 lg:p-8 animate-fade-in max-w-[1400px] mx-auto w-full">
 
   {% if messages %}
   <div class="mb-6 space-y-3">
@@ -100,14 +81,13 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
     <div class="glass-card rounded-2xl border border-gray-700 flex flex-col h-[500px]">
       <div class="p-5 border-b border-gray-700 bg-gray-800/30 flex justify-between items-center rounded-t-2xl">
         <h3 class="font-bold text-lg text-white"><i class="fas fa-graduation-cap text-blue-400 mr-2"></i>Pending College
           Requests</h3>
-        <span class="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs font-bold">{{ pending_colleges.count
-          }}</span>
+        <span class="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs font-bold">{{ pending_colleges.count}}</span>
       </div>
 
       <div class="p-5 overflow-y-auto custom-scrollbar flex-1 space-y-4">
@@ -148,8 +128,8 @@
       <div class="p-5 border-b border-gray-700 bg-gray-800/30 flex justify-between items-center rounded-t-2xl">
         <h3 class="font-bold text-lg text-white"><i class="fas fa-briefcase text-emerald-400 mr-2"></i>Pending Company
           Requests</h3>
-        <span class="px-3 py-1 bg-emerald-500/20 text-emerald-400 rounded-full text-xs font-bold">{{
-          pending_companies.count }}</span>
+        <span class="px-3 py-1 bg-emerald-500/20 text-emerald-400 rounded-full text-xs font-bold">
+          {{ pending_companies.count }}</span>
       </div>
 
       <div class="p-5 overflow-y-auto custom-scrollbar flex-1 space-y-4">
