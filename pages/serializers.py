@@ -65,18 +65,44 @@ class TrainingSessionSerializer(serializers.ModelSerializer):
 
 class AlumniReplySerializer(serializers.ModelSerializer):
     author_name = serializers.CharField(source='author.username', read_only=True)
+    author_profile_image = serializers.SerializerMethodField()
 
     class Meta:
         model = AlumniReply
-        fields = ['id', 'content', 'author_name', 'created_at']
+        fields = ['id', 'content', 'author_name', 'author_profile_image', 'created_at']
+
+    def get_author_profile_image(self, obj):
+        try:
+            student = Student.objects.get(user=obj.author)
+            if student.profile_image and hasattr(student.profile_image, 'url'):
+                request = self.context.get('request')
+                if request:
+                    return request.build_absolute_uri(student.profile_image.url)
+                return student.profile_image.url
+        except Student.DoesNotExist:
+            pass
+        return None
 
 class AlumniPostSerializer(serializers.ModelSerializer):
     author_name = serializers.CharField(source='author.username', read_only=True)
+    author_profile_image = serializers.SerializerMethodField()
     replies = AlumniReplySerializer(many=True, read_only=True)
 
     class Meta:
         model = AlumniPost
-        fields = ['id', 'content', 'author_name', 'created_at', 'replies']
+        fields = ['id', 'content', 'author_name', 'author_profile_image', 'created_at', 'replies']
+
+    def get_author_profile_image(self, obj):
+        try:
+            student = Student.objects.get(user=obj.author)
+            if student.profile_image and hasattr(student.profile_image, 'url'):
+                request = self.context.get('request')
+                if request:
+                    return request.build_absolute_uri(student.profile_image.url)
+                return student.profile_image.url
+        except Student.DoesNotExist:
+            pass
+        return None
 
 class NotificationSerializer(serializers.ModelSerializer):
     class Meta:

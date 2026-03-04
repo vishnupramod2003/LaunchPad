@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -275,6 +276,103 @@ class ApiService {
       throw Exception('Unauthorized: Please log in again');
     } else if (response.statusCode != 200) {
       throw Exception('Failed to mark notifications as read: ${response.body}');
+    }
+  }
+
+  static Future<Map<String, dynamic>> getProfilePhoto() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+
+    final response = await http.get(
+      Uri.parse('$baseUrl/profile-photo/'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Token $token',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else if (response.statusCode == 401) {
+      throw Exception('Unauthorized: Please log in again');
+    } else {
+      throw Exception('Failed to load profile photo: ${response.body}');
+    }
+  }
+
+  static Future<Map<String, dynamic>> uploadProfilePhoto(String fileName, Uint8List bytes) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse('$baseUrl/profile-photo/'),
+    );
+    request.headers['Authorization'] = 'Token $token';
+    request.files.add(http.MultipartFile.fromBytes(
+      'profile_pic',
+      bytes,
+      filename: fileName,
+    ));
+
+    final streamedResponse = await request.send();
+    final response = await http.Response.fromStream(streamedResponse);
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else if (response.statusCode == 401) {
+      throw Exception('Unauthorized: Please log in again');
+    } else {
+      throw Exception('Failed to upload photo: ${response.body}');
+    }
+  }
+
+  static Future<Map<String, dynamic>> requestOTP() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+
+    final response = await http.post(
+      Uri.parse('$baseUrl/request-otp/'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Token $token',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else if (response.statusCode == 401) {
+      throw Exception('Unauthorized: Please log in again');
+    } else {
+      throw Exception(jsonDecode(response.body)['message'] ?? 'Failed to request OTP');
+    }
+  }
+
+  static Future<Map<String, dynamic>> changePassword(String otp, String newPassword) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+
+    final response = await http.post(
+      Uri.parse('$baseUrl/change-password/'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode({'otp': otp, 'new_password': newPassword}),
+    );
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode == 200 && data['status'] == 'success') {
+      // Save the new token
+      if (data['new_token'] != null) {
+        await prefs.setString('token', data['new_token']);
+      }
+      return data;
+    } else if (response.statusCode == 401) {
+      throw Exception('Unauthorized: Please log in again');
+    } else {
+      throw Exception(data['message'] ?? 'Failed to change password');
     }
   }
 }

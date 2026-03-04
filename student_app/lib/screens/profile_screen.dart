@@ -3,11 +3,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:ui';
 import '../widgets/student_app_bar.dart';
+import '../services/api_service.dart';
 import 'resume_screen.dart';
 import 'login_screen.dart';
-import 'dashboard_screen.dart';
-import 'training_screen.dart';
-import 'alumni_connect_screen.dart';
+import 'change_photo_screen.dart';
+import 'change_password_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -18,6 +18,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   String _username = 'Student';
+  String? _profilePhotoUrl;
 
   @override
   void initState() {
@@ -32,6 +33,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _username = prefs.getString('username') ?? 'Student';
       });
     }
+    // Fetch profile photo
+    try {
+      final data = await ApiService.getProfilePhoto();
+      if (mounted) {
+        setState(() {
+          _profilePhotoUrl = data['profile_image_url'];
+        });
+      }
+    } catch (_) {}
   }
 
   Future<void> _logout() async {
@@ -45,8 +55,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _navigateTo(Widget screen) {
-    Navigator.push(context, MaterialPageRoute(builder: (context) => screen));
+  Future<void> _navigateTo(Widget screen) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (context) => screen));
+    // Refresh photo in case it was changed
+    _loadUserData();
   }
 
   @override
@@ -68,7 +80,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     color: Colors.white.withOpacity(0.8),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.person, size: 50, color: Colors.indigo.shade400),
+                  child: ClipOval(
+                    child: _profilePhotoUrl != null
+                        ? Image.network(
+                            _profilePhotoUrl!,
+                            width: 80,
+                            height: 80,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                Icon(Icons.person, size: 50, color: Colors.indigo.shade400),
+                          )
+                        : Icon(Icons.person, size: 50, color: Colors.indigo.shade400),
+                  ),
                 ),
                 const SizedBox(width: 20),
                 Expanded(
@@ -120,19 +143,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     padding: const EdgeInsets.only(top: 20, bottom: 80), // space for bottom nav
                     children: [
                       _buildMenuItem(
-                        icon: Icons.business_center,
-                        title: 'Placement Drives',
-                        onTap: () => _navigateTo(const DashboardScreen()), // Push over for simplicity, though it duplicates nav
+                        icon: Icons.camera_alt,
+                        title: 'Change Photo',
+                        onTap: () => _navigateTo(const ChangePhotoScreen()),
                       ),
                       _buildMenuItem(
-                        icon: Icons.school,
-                        title: 'Placement Training',
-                        onTap: () => _navigateTo(const TrainingScreen()),
-                      ),
-                      _buildMenuItem(
-                        icon: Icons.people,
-                        title: 'Alumni Connect',
-                        onTap: () => _navigateTo(const AlumniConnectScreen()),
+                        icon: Icons.lock,
+                        title: 'Change Password',
+                        onTap: () => _navigateTo(const ChangePasswordScreen()),
                       ),
                       _buildMenuItem(
                         icon: Icons.contact_page,

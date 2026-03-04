@@ -78,8 +78,13 @@
 
             <div class="p-5 flex gap-3" style="border-bottom: 1px solid var(--border-color);">
                 <div
-                    class="w-10 h-10 rounded-full bg-gradient-to-tr from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400 font-bold uppercase shrink-0">
+                    class="w-10 h-10 rounded-full bg-gradient-to-tr from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400 font-bold uppercase shrink-0 overflow-hidden">
+                    {% if post.author.student.profile_image %}
+                    <img src="{{ post.author.student.profile_image.url }}" alt="{{ post.author.username }}"
+                        class="w-10 h-10 object-cover">
+                    {% else %}
                     {{ post.author.username|make_list|first }}
+                    {% endif %}
                 </div>
 
                 <div class="flex-1">
@@ -116,14 +121,19 @@
                     {% for reply in post.replies.all %}
                     <div class="flex gap-3">
                         <div
-                            class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-800 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 font-bold uppercase shrink-0">
+                            class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-800 flex items-center justify-center text-xs text-gray-500 dark:text-gray-400 font-bold uppercase shrink-0 overflow-hidden">
+                            {% if reply.author.student.profile_image %}
+                            <img src="{{ reply.author.student.profile_image.url }}" alt="{{ reply.author.username }}"
+                                class="w-8 h-8 object-cover">
+                            {% else %}
                             {{ reply.author.username|make_list|first }}
+                            {% endif %}
                         </div>
                         <div class="flex-1 rounded-2xl rounded-tl-none p-3 shadow-sm"
                             style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
                             <div class="flex items-center gap-2 mb-1">
-                                <span class="text-sm font-bold" style="color: var(--text-primary);">{{
-                                    reply.author.username }}</span>
+                                <span class="text-sm font-bold" style="color: var(--text-primary);">
+                                    {{ reply.author.username }}</span>
                                 {% if reply.author.role == 'ALUMNI' %}
                                 <i class="fas fa-check-circle text-indigo-500 text-xs" title="Verified Alumni"></i>
                                 {% endif %}

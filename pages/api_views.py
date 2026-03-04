@@ -3,7 +3,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.authtoken.models import Token
 from django.shortcuts import get_object_or_404
-from .models import PlacementDrive, JobApplication, Student, StudentResume, CustomUser, TrainingSession, AlumniPost, AlumniReply, Notification
+from .models import PlacementDrive, JobApplication, Student, StudentResume, CustomUser, TrainingSession, AlumniPost, AlumniReply, Notification, OTPVerification
+import random
+from django.core.mail import send_mail
+from django.conf import settings as django_settings
 from .serializers import (
     LoginSerializer, PlacementDriveSerializer, JobApplicationSerializer, 
     ResumeSerializer, StudentSerializer, TrainingSessionSerializer,
@@ -170,7 +173,7 @@ class AlumniPostAPI(APIView):
         else:
             posts = AlumniPost.objects.none()
             
-        serializer = AlumniPostSerializer(posts, many=True)
+        serializer = AlumniPostSerializer(posts, many=True, context={'request': request})
         return Response(serializer.data)
 
     def post(self, request):
@@ -215,3 +218,117 @@ class MarkNotificationReadAPI(APIView):
     def post(self, request):
         Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
         return Response({"status": "success"})
+
+
+class ProfilePhotoAPI(APIView):
+    """
+    GET: Returns the current profile photo URL.
+    POST: Accepts a multipart file upload ('profile_pic') and saves it.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+    # Allow multipart file uploads
+    from rest_framework.parsers import MultiPartParser, FormParser
+    parser_classes = [MultiPartParser, FormParser]
+
+    def get(self, request):
+        student = get_object_or_404(Student, user=request.user)
+        profile_image_url = None
+        if student.profile_image:
+            if hasattr(student.profile_image, 'url'):
+                profile_image_url = request.build_absolute_uri(student.profile_image.url)
+            else:
+                profile_image_url = str(student.profile_image)
+        return Response({"profile_image_url": profile_image_url})
+
+    def post(self, request):
+        student = get_object_or_404(Student, user=request.user)
+        if 'profile_pic' not in request.FILES:
+            return Response(
+                {"error": "No file provided. Send 'profile_pic' as a file field."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        student.profile_image = request.FILES['profile_pic']
+        student.save()
+        profile_image_url = request.build_absolute_uri(student.profile_image.url)
+        return Response({
+            "message": "Profile picture updated successfully!",
+            "profile_image_url": profile_image_url
+        })
+
+
+class RequestOTPAPI(APIView):
+    """Generates a 6-digit OTP and emails it to the authenticated user."""
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+        otp_code = str(random.randint(100000, 999999))
+
+        # Create or update OTP record
+        otp_record, created = OTPVerification.objects.get_or_create(user=user)
+        otp_record.otp = otp_code
+        otp_record.save()
+
+        # Send Email
+        subject = "LaunchPad - Your Password Reset OTP"
+        message = (
+            f"Hello {user.first_name},\n\n"
+            f"Your OTP to change your password is: {otp_code}\n\n"
+            "This OTP is valid for 10 minutes. If you did not request this, please ignore this email."
+        )
+
+        try:
+            send_mail(subject, message, django_settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
+            return Response({"status": "success", "message": "OTP sent successfully to your email."})
+        except Exception:
+            return Response(
+                {"status": "error", "message": "Failed to send email. Please try again."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+
+class ChangePasswordAPI(APIView):
+    """Verifies the OTP and changes the user's password."""
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        otp_entered = request.data.get('otp', '')
+        new_password = request.data.get('new_password', '')
+
+        if len(new_password) < 8:
+            return Response(
+                {"status": "error", "message": "Password must be at least 8 characters long."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            otp_record = OTPVerification.objects.get(user=request.user)
+
+            if otp_record.otp == otp_entered and otp_record.is_valid():
+                request.user.set_password(new_password)
+                request.user.save()
+
+                # Re-generate token so the app stays authenticated
+                Token.objects.filter(user=request.user).delete()
+                new_token = Token.objects.create(user=request.user)
+
+                # Delete OTP so it can't be reused
+                otp_record.delete()
+
+                return Response({
+                    "status": "success",
+                    "message": "Password updated successfully!",
+                    "new_token": new_token.key
+                })
+            else:
+                return Response(
+                    {"status": "error", "message": "Invalid or expired OTP."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+        except OTPVerification.DoesNotExist:
+            return Response(
+                {"status": "error", "message": "Please request an OTP first."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+

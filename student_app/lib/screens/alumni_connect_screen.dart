@@ -190,10 +190,15 @@ class _AlumniConnectScreenState extends State<AlumniConnectScreen> {
                                   children: [
                                     CircleAvatar(
                                       backgroundColor: Colors.indigo[100],
-                                      child: Text(
-                                        (post['author_name'] ?? 'U').toString().substring(0, 1).toUpperCase(),
-                                        style: GoogleFonts.poppins(color: Colors.indigo, fontWeight: FontWeight.bold),
-                                      ),
+                                      backgroundImage: post['author_profile_image'] != null
+                                          ? NetworkImage(post['author_profile_image'])
+                                          : null,
+                                      child: post['author_profile_image'] == null
+                                          ? Text(
+                                              (post['author_name'] ?? 'U').toString().substring(0, 1).toUpperCase(),
+                                              style: GoogleFonts.poppins(color: Colors.indigo, fontWeight: FontWeight.bold),
+                                            )
+                                          : null,
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
@@ -252,6 +257,20 @@ class _AlumniConnectScreenState extends State<AlumniConnectScreen> {
                                             children: [
                                               Row(
                                                 children: [
+                                                  CircleAvatar(
+                                                    radius: 12,
+                                                    backgroundColor: Colors.indigo[50],
+                                                    backgroundImage: reply['author_profile_image'] != null
+                                                        ? NetworkImage(reply['author_profile_image'])
+                                                        : null,
+                                                    child: reply['author_profile_image'] == null
+                                                        ? Text(
+                                                            (reply['author_name'] ?? 'U').toString().substring(0, 1).toUpperCase(),
+                                                            style: GoogleFonts.poppins(fontSize: 10, color: Colors.indigo, fontWeight: FontWeight.bold),
+                                                          )
+                                                        : null,
+                                                  ),
+                                                  const SizedBox(width: 6),
                                                   Text(
                                                     reply['author_name'] ?? 'Unknown',
                                                     style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 13),

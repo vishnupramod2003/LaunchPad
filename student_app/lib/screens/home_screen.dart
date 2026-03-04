@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/student_app_bar.dart';
+import '../services/api_service.dart';
 import 'dart:ui';
 
 class HomeScreen extends StatefulWidget {
@@ -13,6 +14,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String _username = 'Student';
+  String? _profilePhotoUrl;
 
   @override
   void initState() {
@@ -25,6 +27,15 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _username = prefs.getString('username') ?? 'Student';
     });
+    // Fetch profile photo
+    try {
+      final data = await ApiService.getProfilePhoto();
+      if (mounted) {
+        setState(() {
+          _profilePhotoUrl = data['profile_image_url'];
+        });
+      }
+    } catch (_) {}
   }
 
   @override
@@ -47,11 +58,24 @@ class _HomeScreenState extends State<HomeScreen> {
                       height: 60,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                          colors: [Colors.orangeAccent, Colors.purpleAccent],
-                        ),
+                        gradient: _profilePhotoUrl == null
+                            ? const LinearGradient(
+                                colors: [Colors.orangeAccent, Colors.purpleAccent],
+                              )
+                            : null,
                       ),
-                      child: const Icon(Icons.person, color: Colors.white, size: 30),
+                      child: ClipOval(
+                        child: _profilePhotoUrl != null
+                            ? Image.network(
+                                _profilePhotoUrl!,
+                                width: 60,
+                                height: 60,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) =>
+                                    const Icon(Icons.person, color: Colors.white, size: 30),
+                              )
+                            : const Icon(Icons.person, color: Colors.white, size: 30),
+                      ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
