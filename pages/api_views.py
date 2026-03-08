@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.authtoken.models import Token
 from django.shortcuts import get_object_or_404
+from django.db.models import Q
 from .models import PlacementDrive, JobApplication, Student, StudentResume, CustomUser, TrainingSession, AlumniPost, AlumniReply, Notification, OTPVerification
 import random
 from django.core.mail import send_mail
@@ -65,7 +66,13 @@ class StudentDashboardAPI(generics.ListAPIView):
         # Otherwise, if for some reason they aren't, return none or all. Usually, they are.
         # Following the web dashboard logic: 
         if self.request.user.college:
-            return PlacementDrive.objects.filter(status='Approved', colleges=self.request.user.college).order_by('-created_at')
+            return PlacementDrive.objects.filter(
+                status='Approved', 
+                colleges=self.request.user.college,
+                allowed_supplies__gte=student.supply
+            ).filter(
+                Q(minimum_cgpa__isnull=True) | Q(minimum_cgpa__lte=student.cgpa)
+            ).order_by('-created_at')
         # Fallback if college is not set but student exists? Let's just return all approved or none.
         # Returning none is safer to prevent leaking other college drives.
         return PlacementDrive.objects.none()
@@ -88,6 +95,13 @@ class ApplyDriveAPI(APIView):
         if drive.minimum_cgpa is not None and student.cgpa < drive.minimum_cgpa:
             return Response(
                 {"error": f"Not Eligible. Minimum CGPA required is {drive.minimum_cgpa}, but your CGPA is {student.cgpa}."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+            
+        # Check active supplies eligibility
+        if student.supply > drive.allowed_supplies:
+            return Response(
+                {"error": f"Not Eligible. Maximum allowed supplies is {drive.allowed_supplies}, but you have {student.supply}."},
                 status=status.HTTP_400_BAD_REQUEST
             )
         

@@ -334,6 +334,12 @@
                   class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent" placeholder="e.g., 7.5">
               </div>
               <div>
+                <label class="block text-sm text-gray-400 mb-1">Max Allowed Supplies</label>
+                <input type="number" name="allowed_supplies" min="0" value="0"
+                  class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent"
+                  placeholder="e.g., 0 for no backlogs">
+              </div>
+              <div>
                 <label class="block text-sm text-gray-400 mb-1">Job Description</label>
                 <textarea name="job_description"
                   class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent h-24"
@@ -414,6 +420,7 @@
               <th class="text-left py-3">Colleges</th>
               <th class="text-left py-3">Date</th>
               <th class="text-left py-3">Status</th>
+              <th class="text-left py-3">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -436,10 +443,21 @@
                   {{ drive.status }}
                 </span>
               </td>
+              <td class="py-3">
+                <button type="button"
+                  class="view-drive-details px-3 py-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-sm hover:bg-indigo-500 hover:text-white transition"
+                  data-name="{{ drive.drive_name }}" data-position="{{ drive.position }}"
+                  data-date="{{ drive.drive_date }}" data-cgpa="{{ drive.minimum_cgpa }}"
+                  data-supplies="{{ drive.allowed_supplies }}" data-description="{{ drive.job_description|escapejs }}"
+                  data-status="{{ drive.status }}"
+                  data-colleges='[{% for c in drive.colleges.all %}"{{ c.college.college_name }}"{% if not forloop.last %},{% endif %}{% endfor %}]'>
+                  <i class="fas fa-eye mr-1"></i> View
+                </button>
+              </td>
             </tr>
             {% empty %}
             <tr class="border-b border-indigo-500/20">
-              <td colspan="4" class="py-4 text-center text-gray-500">No recruitment drives created yet.</td>
+              <td colspan="5" class="py-4 text-center text-gray-500">No recruitment drives created yet.</td>
             </tr>
             {% endfor %}
 
@@ -557,6 +575,10 @@
                       <i class="fas fa-code-branch text-purple-400 mx-1"></i> {{ app.student.branch|default:'N/A' }} •
                       <i class="fas fa-graduation-cap text-emerald-400 mx-1"></i> CGPA: <span class="font-bold"
                         style="color: var(--text-primary);">{{ app.student.cgpa|default:'N/A' }}</span>
+                      {% if app.student.supply > 0 %}
+                      • <i class="fas fa-exclamation-circle text-red-400 mx-1"></i> Supplies: <span class="font-bold"
+                        style="color: var(--text-primary);">{{ app.student.supply }}</span>
+                      {% endif %}
                     </span>
                   </p>
                 </div>
@@ -901,6 +923,73 @@
     </div>
   </div>
 
+  <!-- Drive Details Modal -->
+  <div id="driveDetailsModal" class="fixed inset-0 z-[1000] hidden overflow-y-auto" aria-labelledby="modal-title"
+    role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <div class="fixed inset-0 bg-black/80 transition-opacity" aria-hidden="true" id="closeDriveDetailsOverlay"></div>
+      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+      <div
+        class="inline-block align-middle glass-card rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full border border-indigo-500/20">
+        <div class="p-6">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-2xl font-bold text-indigo-400" id="modalDriveName">Drive Details</h3>
+            <button type="button" id="closeDriveDetailsBtn" class="text-gray-400 hover:text-white transition">
+              <i class="fas fa-times text-xl"></i>
+            </button>
+          </div>
+
+          <div class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-indigo-500/20">
+              <div>
+                <p class="text-sm text-gray-400 mb-1">Position</p>
+                <p class="text-lg font-medium text-white" id="modalPosition">-</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-400 mb-1">Drive Date</p>
+                <p class="text-lg font-medium text-white" id="modalDate">-</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-400 mb-1">Minimum CGPA</p>
+                <p class="text-lg font-medium text-white" id="modalCGPA">-</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-400 mb-1">Max Supplies Allowed</p>
+                <p class="text-lg font-medium text-white" id="modalSupplies">-</p>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-sm text-gray-400 mb-2">Job Description</p>
+              <div class="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/10 min-h-[100px]">
+                <p class="text-sm text-gray-200 leading-relaxed whitespace-pre-wrap" id="modalDescription">-</p>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-sm text-gray-400 mb-2">Targeted Colleges</p>
+              <div class="flex flex-wrap gap-2" id="modalCollegesList">
+                <!-- Colleges will be injected here -->
+              </div>
+            </div>
+
+            <div>
+              <p class="text-sm text-gray-400 mb-1">Current Status</p>
+              <span id="modalStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold shadow-sm inline-block mt-1">
+                -
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="bg-indigo-500/10 px-6 py-4 flex justify-end">
+          <button type="button" id="closeDriveDetailsBottomBtn"
+            class="px-6 py-2 rounded-xl bg-indigo-500 text-white font-medium hover:bg-indigo-600 transition">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}
 
@@ -1292,6 +1381,74 @@
         });
       }
 
+    });
+
+    // --- Drive Details Modal Logic ---
+    const driveDetailsModal = document.getElementById('driveDetailsModal');
+    const closeDriveDetailsBtn = document.getElementById('closeDriveDetailsBtn');
+    const closeDriveDetailsBottomBtn = document.getElementById('closeDriveDetailsBottomBtn');
+    const closeDriveDetailsOverlay = document.getElementById('closeDriveDetailsOverlay');
+
+    function closeDriveModal() {
+      if (driveDetailsModal) driveDetailsModal.classList.add('hidden');
+    }
+
+    if (closeDriveDetailsBtn) closeDriveDetailsBtn.onclick = closeDriveModal;
+    if (closeDriveDetailsBottomBtn) closeDriveDetailsBottomBtn.onclick = closeDriveModal;
+    if (closeDriveDetailsOverlay) closeDriveDetailsOverlay.onclick = closeDriveModal;
+
+    // Use event delegation for the "View" buttons (in case of dynamic updates)
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.view-drive-details')) {
+        const btn = e.target.closest('.view-drive-details');
+
+        // Extract data from attributes
+        const name = btn.getAttribute('data-name');
+        const position = btn.getAttribute('data-position');
+        const date = btn.getAttribute('data-date');
+        const cgpa = btn.getAttribute('data-cgpa');
+        const supplies = btn.getAttribute('data-supplies');
+        const description = btn.getAttribute('data-description');
+        const status = btn.getAttribute('data-status');
+        const colleges = JSON.parse(btn.getAttribute('data-colleges') || '[]');
+
+        // Populate modal
+        document.getElementById('modalDriveName').textContent = name;
+        document.getElementById('modalPosition').textContent = position;
+        document.getElementById('modalDate').textContent = date;
+        document.getElementById('modalCGPA').textContent = cgpa;
+        document.getElementById('modalSupplies').textContent = supplies;
+        document.getElementById('modalDescription').textContent = description;
+
+        // Colleges list
+        const collegesList = document.getElementById('modalCollegesList');
+        collegesList.innerHTML = '';
+        if (colleges.length === 0) {
+          collegesList.innerHTML = '<span class="text-gray-500 text-sm italic">All colleges</span>';
+        } else {
+          colleges.forEach(c => {
+            const span = document.createElement('span');
+            span.className = 'px-3 py-1 bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 rounded-lg text-xs';
+            span.textContent = c;
+            collegesList.appendChild(span);
+          });
+        }
+
+        // Status badge
+        const statusBadge = document.getElementById('modalStatusBadge');
+        statusBadge.textContent = status;
+        statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold shadow-sm inline-block mt-1';
+        if (status === 'Approved') {
+          statusBadge.classList.add('bg-emerald-500/20', 'text-emerald-400');
+        } else if (status === 'Rejected') {
+          statusBadge.classList.add('bg-red-500/20', 'text-red-400');
+        } else {
+          statusBadge.classList.add('bg-yellow-500/20', 'text-yellow-400');
+        }
+
+        // Show modal
+        if (driveDetailsModal) driveDetailsModal.classList.remove('hidden');
+      }
     });
 
   });

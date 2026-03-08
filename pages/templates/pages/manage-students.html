@@ -370,7 +370,8 @@
       {% csrf_token %}
       <div class="upload-text flex-1">
         <div class="upload-title">Upload Student Data</div>
-        <div class="upload-subtitle">Upload a CSV file to update student records in bulk</div>
+        <div class="upload-subtitle">Upload a CSV file to update student records in bulk. <b><i>(Note: Column 12 should
+              be for 'Active Supplies')</i></b></div>
         <div class="upload-form flex flex-col md:flex-row md:items-center gap-4">
           <div class="flex-1 w-full max-w-md">
             {{ upload_form.file }}
@@ -407,6 +408,7 @@
           <th>Email</th>
           <th>Branch</th>
           <th>CGPA</th>
+          <th>Supplies</th>
           <th>Skills</th>
           <th>Actions</th>
         </tr>
@@ -420,6 +422,7 @@
           <td>{{ student.user.email }}</td>
           <td>{{ student.branch|default:"-" }}</td>
           <td>{{ student.cgpa|default:"-" }}</td>
+          <td>{{ student.supply }}</td>
           <td>
             <div class="truncate max-w-[200px]" title="{{ student.resume.first.technical_skills|default:'-' }}">
               {{ student.resume.first.technical_skills|default:"-" }}
@@ -483,9 +486,15 @@
         </div>
       </div>
 
-      <div class="form-group mb-6">
-        <label class="form-label text-sm text-gray-400">Current CGPA</label>
-        <input type="number" step="0.01" name="cgpa" placeholder="e.g. 8.5" min="0" max="10" required>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="form-group">
+          <label class="form-label text-sm text-gray-400">Current CGPA</label>
+          <input type="number" step="0.01" name="cgpa" placeholder="e.g. 8.5" min="0" max="10" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label text-sm text-gray-400">Active Supplies</label>
+          <input type="number" name="supply" placeholder="e.g. 0" min="0" value="0" required>
+        </div>
       </div>
 
       <button type="submit" class="btn btn-primary w-full justify-center text-lg font-bold">
