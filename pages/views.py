@@ -969,10 +969,12 @@ def statistics_view(request):
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
-from .models import Lab, LabSchedule
+from .models import Lab, LabSchedule, LabTimetable
 from .serializers import serialize_lab, serialize_lab_schedule
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
+import csv
+import io
 
 
 @login_required
@@ -1013,14 +1015,14 @@ def get_lab_schedule_api(request):
             else:
                 labs = Lab.objects.all()
         
-        # Define available slots
-        available_slots = [
-            "09:00-11:00",
-            "11:00-13:00",
-            "14:00-16:00",
-            "16:00-18:00",
-            "18:00-20:00"
-        ]
+        # Define available slots (day-aware: Friday has different lunch break)
+        STANDARD_SLOTS = ["09:00-10:00", "10:00-11:00", "11:00-12:00", "13:00-14:00", "14:00-15:00", "15:00-16:00"]
+        FRIDAY_SLOTS = ["09:00-09:50", "09:50-10:45", "10:45-11:45", "11:45-12:30", "14:00-15:00", "15:00-16:00"]
+        
+        if date.weekday() == 4:  # Friday
+            available_slots = FRIDAY_SLOTS
+        else:
+            available_slots = STANDARD_SLOTS
         
         # Filter by specific slot if provided
         if slot:
@@ -1397,6 +1399,278 @@ def remove_lab_api(request, lab_id):
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
+
+# ============ TIMETABLE & WEEK SCHEDULE ENDPOINTS ============
+
+@login_required
+@require_http_methods(["POST"])
+def upload_timetable_api(request):
+    """
+    Upload a CSV timetable for labs. CSV format:
+    Lab Name, Day (Mon/Tue/Wed/Thu/Fri/Sat), Slot (e.g. 09:00-11:00), Subject
+    Clears all existing timetable entries for the college before importing.
+    """
+    try:
+        if request.user.role != CustomUser.Role.TPC_ADMIN:
+            return JsonResponse({'success': False, 'error': 'Only TPC Admins can upload timetables'}, status=403)
+        
+        if not request.user.college:
+            return JsonResponse({'success': False, 'error': 'You must be associated with a college'}, status=403)
+
+        csv_file = request.FILES.get('timetable_file')
+        if not csv_file:
+            return JsonResponse({'success': False, 'error': 'No file uploaded'}, status=400)
+
+        if not csv_file.name.endswith('.csv'):
+            return JsonResponse({'success': False, 'error': 'Please upload a CSV file'}, status=400)
+
+        # Parse CSV
+        decoded = csv_file.read().decode('utf-8')
+        reader = csv.reader(io.StringIO(decoded))
+        
+        day_map = {
+            'mon': 0, 'monday': 0,
+            'tue': 1, 'tuesday': 1,
+            'wed': 2, 'wednesday': 2,
+            'thu': 3, 'thursday': 3,
+            'fri': 4, 'friday': 4,
+            'sat': 5, 'saturday': 5,
+        }
+        
+        # Union of all valid slots across all days (includes Friday-specific slots)
+        valid_slots = ["09:00-10:00", "10:00-11:00", "11:00-12:00", "13:00-14:00", "14:00-15:00", "15:00-16:00", "09:00-09:50", "09:50-10:45", "10:45-11:45", "11:45-12:30"]
+        
+        entries = []
+        errors = []
+        row_num = 0
+        
+        for row in reader:
+            row_num += 1
+            # Skip header row
+            if row_num == 1 and row[0].strip().lower() in ['lab', 'lab name', 'lab_name']:
+                continue
+            
+            if len(row) < 3:
+                errors.append(f"Row {row_num}: not enough columns (need at least 3)")
+                continue
+            
+            lab_name = row[0].strip()
+            day_str = row[1].strip().lower()
+            slot_str = row[2].strip()
+            subject = row[3].strip() if len(row) > 3 else ''
+            
+            # Validate day
+            day_num = day_map.get(day_str)
+            if day_num is None:
+                errors.append(f"Row {row_num}: invalid day '{row[1].strip()}'")
+                continue
+            
+            # Validate slot
+            if slot_str not in valid_slots:
+                errors.append(f"Row {row_num}: invalid slot '{slot_str}'")
+                continue
+            
+            # Validate lab exists
+            try:
+                lab = Lab.objects.get(name__iexact=lab_name, college=request.user.college)
+            except Lab.DoesNotExist:
+                errors.append(f"Row {row_num}: lab '{lab_name}' not found")
+                continue
+            
+            entries.append(LabTimetable(
+                lab=lab,
+                day_of_week=day_num,
+                slot=slot_str,
+                subject=subject,
+                college=request.user.college
+            ))
+        
+        if entries:
+            # Clear existing timetable entries for this college
+            LabTimetable.objects.filter(college=request.user.college).delete()
+            # Bulk create new entries
+            LabTimetable.objects.bulk_create(entries, ignore_conflicts=True)
+        
+        return JsonResponse({
+            'success': True,
+            'message': f'Successfully imported {len(entries)} timetable entries',
+            'imported_count': len(entries),
+            'errors': errors[:10]  # Return first 10 errors
+        })
+        
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@require_http_methods(["GET"])
+def get_timetable_api(request):
+    """Returns all timetable entries for the admin's college."""
+    try:
+        if not request.user.college:
+            return JsonResponse({'success': True, 'timetable': []})
+        
+        entries = LabTimetable.objects.filter(college=request.user.college).select_related('lab')
+        
+        timetable_data = []
+        for e in entries:
+            timetable_data.append({
+                'id': e.id,
+                'lab_id': e.lab.id,
+                'lab_name': e.lab.name,
+                'day_of_week': e.day_of_week,
+                'day_name': e.get_day_of_week_display(),
+                'slot': e.slot,
+                'subject': e.subject,
+            })
+        
+        return JsonResponse({'success': True, 'timetable': timetable_data})
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@require_http_methods(["POST"])
+def clear_timetable_api(request):
+    """Clears timetable entries. Optionally for a specific lab only."""
+    try:
+        if request.user.role != CustomUser.Role.TPC_ADMIN:
+            return JsonResponse({'success': False, 'error': 'Only TPC Admins can clear timetables'}, status=403)
+        
+        data = json.loads(request.body)
+        lab_id = data.get('lab_id')
+        
+        qs = LabTimetable.objects.filter(college=request.user.college)
+        if lab_id:
+            qs = qs.filter(lab_id=lab_id)
+        
+        count = qs.count()
+        qs.delete()
+        
+        return JsonResponse({
+            'success': True,
+            'message': f'Cleared {count} timetable entries'
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@require_http_methods(["GET"])
+def get_week_schedule_api(request):
+    """
+    Returns combined lab availability for a full week (Mon-Sat).
+    
+    Query Parameters:
+    - start_date (required): Monday of the target week in YYYY-MM-DD format
+    
+    Returns for each day × slot × lab:
+    - is_booked: drive booking exists (LabSchedule)
+    - timetable_occupied: recurring timetable marks this slot (LabTimetable)
+    - purpose / subject details
+    """
+    try:
+        start_date_str = request.GET.get('start_date')
+        if not start_date_str:
+            return JsonResponse({'success': False, 'error': 'start_date parameter is required'}, status=400)
+        
+        try:
+            start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+        except ValueError:
+            return JsonResponse({'success': False, 'error': 'Invalid date format. Use YYYY-MM-DD'}, status=400)
+        
+        # Get labs
+        if request.user.college:
+            labs = Lab.objects.filter(college=request.user.college).order_by('name')
+        else:
+            labs = Lab.objects.all().order_by('name')
+        
+        STANDARD_SLOTS = ["09:00-10:00", "10:00-11:00", "11:00-12:00", "13:00-14:00", "14:00-15:00", "15:00-16:00"]
+        FRIDAY_SLOTS = ["09:00-10:00", "10:00-11:00", "11:00-12:00", "12:00-12:30", "14:00-15:00", "15:00-16:00"]
+        
+        # Pre-fetch all bookings for the week
+        end_date = start_date + timedelta(days=5)  # Mon to Sat
+        bookings = LabSchedule.objects.filter(
+            date__gte=start_date,
+            date__lte=end_date,
+            lab__in=labs
+        ).select_related('lab')
+        
+        # Build booking lookup: {(lab_id, date_str, slot): booking}
+        booking_map = {}
+        for b in bookings:
+            key = (b.lab_id, b.date.isoformat(), b.slot)
+            booking_map[key] = {'booked_by': b.booked_by, 'purpose': b.purpose or ''}
+        
+        # Pre-fetch all timetable entries for the college
+        if request.user.college:
+            timetable_entries = LabTimetable.objects.filter(college=request.user.college).select_related('lab')
+        else:
+            timetable_entries = LabTimetable.objects.none()
+        
+        # Build timetable lookup: {(lab_id, day_of_week, slot): subject}
+        timetable_map = {}
+        for t in timetable_entries:
+            key = (t.lab_id, t.day_of_week, t.slot)
+            timetable_map[key] = t.subject
+        
+        # Build response
+        labs_data = []
+        for lab in labs:
+            lab_info = {
+                'lab_id': lab.id,
+                'lab_name': lab.name,
+                'days': []
+            }
+            
+            for day_offset in range(6):  # Mon(0) to Sat(5)
+                current_date = start_date + timedelta(days=day_offset)
+                # Pick day-specific slots
+                if current_date.weekday() == 4:  # Friday
+                    day_slots = FRIDAY_SLOTS
+                else:
+                    day_slots = STANDARD_SLOTS
+                
+                day_info = {
+                    'date': current_date.isoformat(),
+                    'day_name': current_date.strftime('%a'),
+                    'day_of_week': current_date.weekday(),
+                    'slot_list': day_slots,
+                    'slots': []
+                }
+                
+                for slot in day_slots:
+                    booking_key = (lab.id, current_date.isoformat(), slot)
+                    timetable_key = (lab.id, current_date.weekday(), slot)
+                    
+                    booking = booking_map.get(booking_key)
+                    timetable_subject = timetable_map.get(timetable_key)
+                    
+                    slot_info = {
+                        'slot': slot,
+                        'is_booked': booking is not None,
+                        'booked_by': booking['booked_by'] if booking else None,
+                        'purpose': booking['purpose'] if booking else None,
+                        'timetable_occupied': timetable_subject is not None,
+                        'timetable_subject': timetable_subject or '',
+                    }
+                    day_info['slots'].append(slot_info)
+                
+                lab_info['days'].append(day_info)
+            
+            labs_data.append(lab_info)
+        
+        return JsonResponse({
+            'success': True,
+            'start_date': start_date.isoformat(),
+            'end_date': end_date.isoformat(),
+            'labs': labs_data,
+            'standard_slots': STANDARD_SLOTS,
+            'friday_slots': FRIDAY_SLOTS,
+        })
+        
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
 
 @student_required

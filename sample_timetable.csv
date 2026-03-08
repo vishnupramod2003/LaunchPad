@@ -1,0 +1,41 @@
+Lab Name,Day,Slot,Subject
+Lab 1,Mon,09:00-10:00,Data Structures
+Lab 1,Mon,10:00-11:00,Data Structures Lab
+Lab 1,Tue,09:00-10:00,DBMS Lecture
+Lab 1,Tue,10:00-11:00,DBMS Lab
+Lab 1,Wed,11:00-12:00,Computer Networks
+Lab 1,Wed,14:00-15:00,Computer Networks Lab
+Lab 1,Thu,09:00-10:00,Operating Systems
+Lab 1,Fri,09:00-09:50,Web Technologies
+Lab 1,Fri,11:45-12:30,Web Tech Tutorial
+Lab 2,Mon,11:00-12:00,Python Programming
+Lab 2,Mon,13:00-14:00,Python Lab
+Lab 2,Tue,09:00-10:00,Java Programming
+Lab 2,Tue,14:00-15:00,Software Engineering Lab
+Lab 2,Wed,09:00-10:00,Python Programming
+Lab 2,Wed,10:00-11:00,Python Lab
+Lab 2,Thu,11:00-12:00,Java Lab
+Lab 2,Fri,09:50-10:45,Machine Learning Lab
+Lab 3,Mon,09:00-10:00,Digital Electronics
+Lab 3,Mon,13:00-14:00,Embedded Systems Lab
+Lab 3,Tue,10:00-11:00,Microprocessors
+Lab 3,Tue,11:00-12:00,Microprocessors Lab
+Lab 3,Wed,09:00-10:00,Digital Electronics Lab
+Lab 3,Thu,14:00-15:00,VLSI Design Lab
+Lab 3,Fri,10:45-11:45,Electronics Tutorial
+Lab 3,Sat,09:00-10:00,IoT Workshop
+Lab 4,Mon,10:00-11:00,Physics Lab
+Lab 4,Tue,09:00-10:00,Chemistry Lecture
+Lab 4,Tue,13:00-14:00,Chemistry Lab
+Lab 4,Wed,10:00-11:00,Physics Lab
+Lab 4,Wed,15:00-16:00,Environmental Science
+Lab 4,Thu,09:00-10:00,Chemistry Lab
+Lab 4,Fri,14:00-15:00,Material Science Lab
+Lab 5,Mon,09:00-10:00,Cloud Computing
+Lab 5,Mon,14:00-15:00,Cloud Lab
+Lab 5,Tue,11:00-12:00,Cyber Security
+Lab 5,Wed,09:00-10:00,DevOps Lab
+Lab 5,Thu,13:00-14:00,Blockchain Lab
+Lab 5,Fri,09:00-09:50,Cloud Computing Lab
+Lab 5,Fri,11:45-12:30,Cloud Tutorial
+Lab 5,Sat,10:00-11:00,AI Workshop

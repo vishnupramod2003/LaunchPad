@@ -133,6 +133,30 @@ class LabSchedule(models.Model):
         ordering = ['-date', 'slot']
 
 
+class LabTimetable(models.Model):
+    """Recurring weekly timetable entries for labs (low priority, can be overridden by drive bookings)"""
+    DAY_CHOICES = [
+        (0, 'Monday'),
+        (1, 'Tuesday'),
+        (2, 'Wednesday'),
+        (3, 'Thursday'),
+        (4, 'Friday'),
+        (5, 'Saturday'),
+    ]
+    lab = models.ForeignKey(Lab, on_delete=models.CASCADE, related_name='timetable_entries')
+    day_of_week = models.IntegerField(choices=DAY_CHOICES)
+    slot = models.CharField(max_length=50)  # e.g., "09:00-11:00"
+    subject = models.CharField(max_length=200, blank=True, default='')
+    college = models.ForeignKey('CollegePartner', on_delete=models.CASCADE, null=True, blank=True)
+
+    class Meta:
+        unique_together = [['lab', 'day_of_week', 'slot']]
+        ordering = ['day_of_week', 'slot']
+
+    def __str__(self):
+        return f"{self.lab.name} - {self.get_day_of_week_display()} ({self.slot}) - {self.subject}"
+
+
 class PlacementDrive(models.Model):
     """Model to store recruitment drives created by companies"""
     STATUS_CHOICES = [

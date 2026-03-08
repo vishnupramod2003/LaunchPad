@@ -4,1318 +4,1277 @@
 
 {% block extra_css %}
 <style>
-  /* LAB MANAGEMENT SPECIFIC STYLES */
+  /* ── LAB MANAGEMENT – WEEKLY CALENDAR VIEW ── */
   :root {
-    --accent: var(--accent-color);
-    --danger: var(--reject-color);
-    --muted: var(--text-secondary);
-    --text: var(--text-primary);
-    --border: var(--border-color);
+    --lm-available: var(--accent-color, #6366f1);
+    --lm-timetable: #f59e0b;
+    --lm-booked: var(--reject-color, #ef4444);
+    --lm-border: var(--border-color);
+    --lm-card: var(--bg-card);
+    --lm-text: var(--text-primary);
+    --lm-muted: var(--text-secondary);
   }
 
-  body.light-mode {
-    --text: var(--text-primary);
-    --muted: var(--text-secondary);
-    --border: var(--border-color);
-    --accent: var(--accent-color);
-    --danger: var(--reject-color);
-  }
-
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    padding: 18px;
-    border-radius: 14px;
-    color: var(--text-primary);
-    transition: transform 0.3s, box-shadow 0.3s;
-  }
-
-  /* Booking controls */
-  .booking-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    align-items: flex-start;
-  }
-
-  @media (max-width:920px) {
-    .booking-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .control {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  label.small {
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
-
-  input[type="date"] {
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--bg-card);
-    color: var(--text-primary);
-    color-scheme: light dark;
-    width: 100%;
-  }
-
-  /* Slot Group styling (radio chips) */
-  .slot-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 4px;
-  }
-
-  .slot-option {
-    position: relative;
-    cursor: pointer;
-  }
-
-  .slot-option input {
-    position: absolute;
-    opacity: 0;
-    cursor: pointer;
-    height: 0;
-    width: 0;
-  }
-
-  .slot-chip {
-    display: inline-block;
-    padding: 8px 14px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    color: var(--text-primary);
-    font-size: 0.85rem;
-    font-weight: 500;
-    transition: all 0.2s ease;
-    user-select: none;
-  }
-
-  .slot-option:hover .slot-chip {
-    border-color: var(--accent);
-    background: rgba(99, 102, 241, 0.05);
-  }
-
-  .slot-option input:checked+.slot-chip {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: white;
-    box-shadow: 0 4px 12px var(--accent-glow);
-  }
-
-  .slot-option input:focus-visible+.slot-chip {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  select:focus {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.04);
-    border-color: var(--accent);
-  }
-
-  .top-row {
+  /* ── Top action bar ── */
+  .lm-top-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 20px;
   }
 
-  .live-box {
-    display: flex;
-    gap: 12px;
-    align-items: center;
+  .lm-top-bar h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--lm-text);
+    margin: 0;
   }
 
-  .live-clock {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .live-clock .muted {
-    color: var(--muted);
+  .lm-top-bar p {
+    color: var(--lm-muted);
     font-size: 0.9rem;
+    margin: 4px 0 0 0;
   }
 
-  .live-clock .time {
-    font-weight: 700;
-    font-size: 1.05rem;
-    margin-top: 4px;
-  }
-
-  .summary {
-    text-align: left;
-  }
-
-  .summary .muted {
-    color: var(--muted);
-    font-size: 0.85rem;
-  }
-
-  .summary .val {
-    font-weight: 600;
-    margin-top: 6px;
-  }
-
-  /* legend - hidden by default */
-  .legend {
+  .lm-actions {
     display: flex;
-    gap: 12px;
-    align-items: center;
-    margin: 14px 0;
+    gap: 10px;
     flex-wrap: wrap;
   }
 
-  .legend.hidden {
-    display: none;
-  }
-
-  .legend .chip {
-    display: flex;
-    gap: 8px;
+  .lm-btn {
+    padding: 9px 18px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+    display: inline-flex;
     align-items: center;
-    padding: 6px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
+    gap: 7px;
+    transition: all .2s;
+  }
+
+  .lm-btn.primary {
+    background: var(--lm-available);
+    color: white;
+  }
+
+  .lm-btn.primary:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+  }
+
+  .lm-btn.ghost {
     background: transparent;
-    color: var(--text-primary);
-    font-size: 0.95rem;
+    color: var(--lm-text);
+    border: 1px solid var(--lm-border);
   }
 
-  .chip .dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 4px;
-    border: 1px solid rgba(0, 0, 0, 0.12);
+  .lm-btn.ghost:hover {
+    background: var(--bg-card);
   }
 
-  .dot.available {
-    background: var(--accent-color);
+  .lm-btn.danger {
+    background: var(--lm-booked);
+    color: white;
   }
 
-  .dot.unavailable {
-    background: var(--reject-color);
+  .lm-btn.amber {
+    background: var(--lm-timetable);
+    color: white;
   }
 
-  /* lab grid hidden initially */
-  .lab-grid {
-    display: none;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-    gap: 12px;
-    margin-top: 18px;
-  }
-
-  .lab-grid.visible {
-    display: grid;
-  }
-
-  .lab-box {
-    height: 92px;
-    border-radius: 12px;
+  /* ── Week navigation ── */
+  .week-nav {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
-    font-size: 1.25rem;
-    color: white;
-    transition: transform .15s, box-shadow .15s;
-    border: 1px solid rgba(255, 255, 255, 0.04);
-    user-select: none;
+    gap: 16px;
+    padding: 14px 0;
+    flex-wrap: wrap;
+  }
+
+  .week-nav-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--lm-border);
+    background: var(--lm-card);
+    color: var(--lm-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
+    transition: all .2s;
+    font-size: 1rem;
   }
 
-  .lab-box.available {
-    background: linear-gradient(180deg, rgba(99, 102, 241, 1), rgba(99, 102, 241, 0.85));
-    box-shadow: 0 6px 14px rgba(99, 102, 241, 0.12);
+  .week-nav-btn:hover {
+    background: var(--lm-available);
+    color: white;
+    border-color: var(--lm-available);
   }
 
-  .lab-box.unavailable {
-    background: linear-gradient(180deg, rgba(239, 68, 68, 1), rgba(239, 68, 68, 0.9));
-    box-shadow: 0 6px 14px rgba(239, 68, 68, 0.12);
+  .week-nav .week-label {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--lm-text);
+    min-width: 220px;
+    text-align: center;
   }
 
-  .lab-box:active {
-    transform: translateY(2px);
+  .week-nav .today-btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--lm-border);
+    background: transparent;
+    color: var(--lm-muted);
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: all .2s;
   }
 
-  .hr {
-    height: 1px;
-    background: var(--border);
-    margin: 14px 0;
-    border-radius: 2px;
+  .week-nav .today-btn:hover {
+    background: var(--lm-available);
+    color: white;
+    border-color: var(--lm-available);
   }
 
-  .muted {
-    color: var(--muted);
-    font-size: 0.9rem;
+  /* ── Legend ── */
+  .lm-legend {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0 18px 0;
+    flex-wrap: wrap;
   }
 
-  /* Modal */
-  .lab-modal-backdrop {
+  .lm-legend-item {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    font-size: 0.84rem;
+    color: var(--lm-muted);
+    font-weight: 500;
+  }
+
+  .lm-legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .lm-legend-dot.available {
+    background: var(--lm-available);
+  }
+
+  .lm-legend-dot.timetable {
+    background: var(--lm-timetable);
+  }
+
+  .lm-legend-dot.booked {
+    background: var(--lm-booked);
+  }
+
+  /* ── Calendar matrix card ── */
+  .lm-calendar-card {
+    background: var(--lm-card);
+    border: 1px solid var(--lm-border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  /* ── Calendar table ── */
+  .lm-calendar-wrapper {
+    overflow-x: auto;
+    padding: 0;
+  }
+
+  .lm-calendar {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    min-width: 780px;
+  }
+
+  .lm-calendar thead th {
+    padding: 14px 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--lm-muted);
+    border-bottom: 1px solid var(--lm-border);
+    text-align: center;
+    background: transparent;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  .lm-calendar thead th:first-child {
+    text-align: left;
+    padding-left: 20px;
+    width: 130px;
+    min-width: 130px;
+  }
+
+  .lm-calendar thead th .day-date {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--lm-muted);
+    opacity: 0.7;
+    margin-top: 3px;
+  }
+
+  .lm-calendar thead th.today-col {
+    color: var(--lm-available);
+  }
+
+  .lm-calendar thead th.today-col .day-date {
+    color: var(--lm-available);
+    opacity: 1;
+  }
+
+  .lm-calendar tbody tr {
+    border-bottom: 1px solid var(--lm-border);
+    transition: background .15s;
+  }
+
+  .lm-calendar tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .lm-calendar tbody tr:hover {
+    background: rgba(99, 102, 241, 0.03);
+  }
+
+  .lm-calendar td {
+    padding: 10px 6px;
+    vertical-align: middle;
+    text-align: center;
+  }
+
+  .lm-calendar td:first-child {
+    text-align: left;
+    padding-left: 20px;
+  }
+
+  /* Lab name cell */
+  .lab-name-cell {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--lm-text);
+    white-space: nowrap;
+  }
+
+  /* ── Slot dots (mini indicators) ── */
+  .slot-dots {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 2px 0;
+  }
+
+  .slot-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all .15s;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: white;
+    user-select: none;
+  }
+
+  .slot-dot.available {
+    background: var(--lm-available);
+    opacity: 0.35;
+  }
+
+  .slot-dot.available:hover {
+    opacity: 1;
+    transform: scale(1.2);
+    box-shadow: 0 3px 10px rgba(99, 102, 241, 0.3);
+  }
+
+  .slot-dot.timetable {
+    background: var(--lm-timetable);
+    opacity: 0.75;
+  }
+
+  .slot-dot.timetable:hover {
+    opacity: 1;
+    transform: scale(1.2);
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3);
+  }
+
+  .slot-dot.booked {
+    background: var(--lm-booked);
+    opacity: 0.9;
+  }
+
+  .slot-dot.booked:hover {
+    opacity: 1;
+    transform: scale(1.2);
+    box-shadow: 0 3px 10px rgba(239, 68, 68, 0.3);
+  }
+
+  /* Tooltip for slot dots */
+  .slot-dot[data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.85);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    white-space: nowrap;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  /* ── Modal ── */
+  .lm-modal-backdrop {
     position: fixed;
     inset: 0;
     background: rgba(2, 6, 23, 0.6);
+    backdrop-filter: blur(4px);
     display: none;
     align-items: center;
     justify-content: center;
     z-index: 9999;
+    padding: 16px;
   }
 
-  .lab-modal-backdrop.active {
+  .lm-modal-backdrop.active {
     display: flex;
   }
 
-  .lab-modal {
-    width: 520px;
-    max-width: 96%;
-    background: var(--bg-card);
-    border-radius: 12px;
-    padding: 18px;
-    border: 1px solid var(--border);
-    box-shadow: 0 20px 50px rgba(2, 6, 23, 0.6);
-    color: var(--text);
+  .lm-modal {
+    width: 540px;
+    max-width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: var(--bg-primary, #0f172a);
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid var(--lm-border);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+    color: var(--lm-text);
+    animation: modalSlideIn .2s ease-out;
   }
 
-  .lab-modal h3 {
+  @keyframes modalSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .lm-modal h3 {
     margin: 0 0 8px 0;
-    font-size: 1.05rem;
+    font-size: 1.1rem;
+    font-weight: 700;
   }
 
-  .lab-modal p {
-    margin: 0 0 12px 0;
-    color: var(--muted);
+  .lm-modal p {
+    margin: 0 0 14px 0;
+    color: var(--lm-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
   }
 
-  .lab-modal .actions {
+  .lm-modal .modal-actions {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     justify-content: flex-end;
-    margin-top: 12px;
+    margin-top: 18px;
   }
 
-  .btn {
-    padding: 8px 12px;
-    border-radius: 8px;
-    border: 1px solid transparent;
-    cursor: pointer;
+  .lm-modal input[type="text"],
+  .lm-modal input[type="file"],
+  .lm-modal select {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--lm-border);
+    background: var(--lm-card);
+    color: var(--lm-text);
+    font-size: 0.9rem;
+    margin-top: 6px;
+  }
+
+  .lm-modal input[type="text"]:focus,
+  .lm-modal select:focus {
+    outline: none;
+    border-color: var(--lm-available);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
+  }
+
+  .lm-modal label.field-label {
+    font-size: 0.82rem;
     font-weight: 600;
-    display: inline-flex;
+    color: var(--lm-muted);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .lm-modal .field-group {
+    margin-bottom: 14px;
+  }
+
+  /* ── Edit labs list ── */
+  .edit-labs-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .edit-labs-list li {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
+    padding: 12px 16px;
+    background: var(--lm-card);
+    border: 1px solid var(--lm-border);
+    border-radius: 10px;
   }
 
-  .btn.primary {
-    background: var(--accent);
-    color: white;
-    border-color: transparent;
-  }
-
-  .btn.primary:hover {
-    background-color: var(--accent-hover);
-  }
-
-  .btn.ghost {
-    background: transparent;
-    color: var(--text);
-    border: 1px solid var(--border);
-  }
-
-  .btn.ghost:hover {
-    background-color: var(--border-color);
-  }
-
-  .btn.disabled {
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--muted);
-    cursor: not-allowed;
-    border-color: var(--border);
-  }
-
-  .toast {
+  /* ── Toast ── */
+  .lm-toast {
     position: fixed;
     right: 20px;
     bottom: 20px;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
     color: white;
-    padding: 10px 14px;
-    border-radius: 10px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 500;
     display: none;
     z-index: 10001;
+    max-width: 400px;
   }
 
-  .toast.show {
+  .lm-toast.show {
     display: block;
-    animation: fadein .25s;
+    animation: toastIn .25s ease-out;
   }
 
-  @keyframes fadein {
-    from {
-      display: none;
-      transform: translateY(6px);
-      opacity: 0
-    }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
 
-    to {
-      display: block;
-      transform: none;
-      opacity: 1
-    }
+  /* ── Summary cards row ── */
+  .lm-summary-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .lm-stat-card {
+    background: var(--lm-card);
+    border: 1px solid var(--lm-border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    text-align: center;
+    transition: transform .2s;
+  }
+
+  .lm-stat-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .lm-stat-card .stat-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .lm-stat-card .stat-label {
+    font-size: 0.8rem;
+    color: var(--lm-muted);
+    font-weight: 500;
+  }
+
+  .lm-stat-card.accent .stat-value { color: var(--lm-available); }
+  .lm-stat-card.amber .stat-value { color: var(--lm-timetable); }
+  .lm-stat-card.danger .stat-value { color: var(--lm-booked); }
+
+  /* ── Live clock ── */
+  .lm-clock {
+    font-size: 0.82rem;
+    color: var(--lm-muted);
+    text-align: right;
+  }
+
+  .lm-clock .time-val {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--lm-text);
+  }
+
+  /* ── CSV info box ── */
+  .csv-info {
+    background: rgba(99, 102, 241, 0.06);
+    border: 1px solid rgba(99, 102, 241, 0.15);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 0.82rem;
+    color: var(--lm-muted);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .csv-info code {
+    background: rgba(99, 102, 241, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .lm-top-bar { flex-direction: column; align-items: flex-start; }
+    .lm-summary-row { grid-template-columns: repeat(2, 1fr); }
+    .week-nav .week-label { font-size: 0.9rem; min-width: 160px; }
+    .slot-dot { width: 20px; height: 20px; font-size: 0.5rem; }
   }
 </style>
 {% endblock %}
-
 
 {% block header_title %}Lab Management{% endblock %}
 
 {% block content %}
 <div class="p-4 md:p-6 lg:p-8 animate-fade-in dashboard-content w-full">
-  <!-- Flash Messages Container -->
+
+  <!-- Flash Messages -->
   <div id="flash-messages-container" class="mb-6 space-y-3">
     {% if messages %}
     {% for message in messages %}
-    <div
-      class="p-4 rounded-xl flex justify-between items-center shadow-lg border {% if message.tags == 'success' %}bg-indigo-500/10 border-indigo-500/30 text-indigo-400{% elif message.tags == 'error' %}bg-red-500/10 border-red-500/30 text-red-400{% else %}bg-blue-500/10 border-blue-500/30 text-blue-400{% endif %}">
+    <div class="p-4 rounded-xl flex justify-between items-center shadow-lg border {% if message.tags == 'success' %}bg-indigo-500/10 border-indigo-500/30 text-indigo-400{% elif message.tags == 'error' %}bg-red-500/10 border-red-500/30 text-red-400{% else %}bg-blue-500/10 border-blue-500/30 text-blue-400{% endif %}">
       <div class="flex items-center">
-        <i
-          class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-times-circle{% else %}fa-info-circle{% endif %} mr-3 text-lg"></i>
+        <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-times-circle{% else %}fa-info-circle{% endif %} mr-3 text-lg"></i>
         <span class="font-medium">{{ message }}</span>
       </div>
-      <button onclick="this.parentElement.style.display='none'" class="opacity-70 hover:opacity-100 transition"><i
-          class="fas fa-times"></i></button>
+      <button onclick="this.parentElement.style.display='none'" class="opacity-70 hover:opacity-100 transition"><i class="fas fa-times"></i></button>
     </div>
     {% endfor %}
     {% endif %}
   </div>
 
-  <div class="mb-6 flex justify-between items-center flex-wrap gap-4">
+  <!-- Top Action Bar -->
+  <div class="lm-top-bar">
     <div>
-      <h1 class="text-3xl font-bold mb-2" style="color: var(--text-primary);">Lab Management</h1>
-      <p style="color: var(--text-secondary);">Manage lab availability and bookings</p>
+      <h1><i class="fas fa-flask" style="color:var(--lm-available);margin-right:8px;"></i>Lab Management</h1>
+      <p>Weekly overview · Book labs · Upload timetables</p>
     </div>
-    <button id="btnManageLabs" class="btn primary" style="padding: 10px 20px; font-size: 1rem;">
-      <i class="fas fa-cog mr-2"></i> Manage Labs
-    </button>
-  </div>
-
-  <section class="card" aria-labelledby="lab-manage-title">
-    <h2 id="lab-manage-title" style="margin:0 0 12px 0;font-size:1.25rem;">Manage labs & availability</h2>
-
-    <div class="top-row flex-col md:flex-row items-start md:items-center">
-      <!-- Selected summary on the left -->
-      <div class="summary">
-        <div class="muted">Selected</div>
-        <div id="selectedSummary" class="val">Date • Slot • Lab</div>
+    <div class="lm-actions">
+      <div class="lm-clock">
+        <div>Live clock</div>
+        <div id="liveClock" class="time-val">—</div>
       </div>
+      <button id="btnUploadTimetable" class="lm-btn amber"><i class="fas fa-calendar-alt"></i> Upload Timetable</button>
+      <button id="btnManageLabs" class="lm-btn ghost"><i class="fas fa-cog"></i> Manage Labs</button>
+    </div>
+  </div>
 
-      <div class="live-box mt-4 md:mt-0">
-        <div>
-          <div class="muted">Live clock</div>
-          <div id="liveClock" class="time" style="font-weight:700;">—</div>
-        </div>
+  <!-- Summary Cards -->
+  <div class="lm-summary-row" id="summaryRow">
+    <div class="lm-stat-card accent">
+      <div class="stat-value" id="statTotalLabs">—</div>
+      <div class="stat-label">Total Labs</div>
+    </div>
+    <div class="lm-stat-card accent">
+      <div class="stat-value" id="statAvailable">—</div>
+      <div class="stat-label">Available This Week</div>
+    </div>
+    <div class="lm-stat-card amber">
+      <div class="stat-value" id="statTimetable">—</div>
+      <div class="stat-label">Timetable Slots</div>
+    </div>
+    <div class="lm-stat-card danger">
+      <div class="stat-value" id="statBooked">—</div>
+      <div class="stat-label">Drive Bookings</div>
+    </div>
+  </div>
+
+  <!-- Week Navigation -->
+  <div class="week-nav">
+    <button class="week-nav-btn" id="btnPrevWeek" title="Previous week"><i class="fas fa-chevron-left"></i></button>
+    <span class="week-label" id="weekLabel">—</span>
+    <button class="week-nav-btn" id="btnNextWeek" title="Next week"><i class="fas fa-chevron-right"></i></button>
+    <button class="today-btn" id="btnToday">Today</button>
+  </div>
+
+  <!-- Legend -->
+  <div class="lm-legend">
+    <div class="lm-legend-item"><span class="lm-legend-dot available"></span> Available</div>
+    <div class="lm-legend-item"><span class="lm-legend-dot timetable"></span> Timetable (Low Priority)</div>
+    <div class="lm-legend-item"><span class="lm-legend-dot booked"></span> Drive Booked</div>
+  </div>
+
+  <!-- Calendar Matrix -->
+  <div class="lm-calendar-card">
+    <div class="lm-calendar-wrapper">
+      <table class="lm-calendar" id="calendarTable">
+        <thead id="calendarHead">
+          <!-- populated by JS -->
+        </thead>
+        <tbody id="calendarBody">
+          <!-- populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Slot Detail / Booking Modal -->
+<div id="slotModalBackdrop" class="lm-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="lm-modal">
+    <h3 id="slotModalTitle">Slot Details</h3>
+    <p id="slotModalMessage">Details</p>
+    <div id="slotBookingFields" style="display:none;">
+      <div class="field-group">
+        <label class="field-label" for="slotBookingPurpose">Purpose of Booking</label>
+        <input id="slotBookingPurpose" type="text" placeholder="e.g. TCS Placement Drive">
       </div>
     </div>
-
-    <div class="hr"></div>
-
-    <!-- Booking controls -->
-    <div class="booking-grid" role="form" aria-label="Booking controls">
-      <div class="control">
-        <label class="small" for="bookingDate">Choose date</label>
-        <input id="bookingDate" type="date" />
-        <div class="muted" style="font-size:0.82rem;">Pick a date (default: today)</div>
-      </div>
-
-      <div class="control">
-        <label class="small">Choose time slot</label>
-        <div id="slotSelectorContainer" class="slot-group">
-          <label class="slot-option">
-            <input type="radio" name="timeSlot" value="09:00-11:00">
-            <span class="slot-chip">09:00 - 11:00</span>
-          </label>
-          <label class="slot-option">
-            <input type="radio" name="timeSlot" value="11:00-13:00">
-            <span class="slot-chip">11:00 - 13:00</span>
-          </label>
-          <label class="slot-option">
-            <input type="radio" name="timeSlot" value="14:00-16:00">
-            <span class="slot-chip">14:00 - 16:00</span>
-          </label>
-          <label class="slot-option">
-            <input type="radio" name="timeSlot" value="16:00-18:00">
-            <span class="slot-chip">16:00 - 18:00</span>
-          </label>
-          <label class="slot-option">
-            <input type="radio" name="timeSlot" value="18:00-20:00">
-            <span class="slot-chip">18:00 - 20:00</span>
-          </label>
-        </div>
-        <div class="muted" style="margin-top: 4px; font-size:0.82rem;">Select a duration to see available labs</div>
-      </div>
-
-      <div class="control" style="align-items:flex-start;">
-        <label class="small">Availability legend</label>
-        <!-- Hidden until date+slot selected and grid visible -->
-        <div id="availabilityLegend" class="legend hidden" aria-hidden="true">
-          <div class="chip">
-            <span class="dot available" style="border-radius:4px"></span>
-            <span>Available</span>
-          </div>
-          <div class="chip">
-            <span class="dot unavailable" style="border-radius:4px"></span>
-            <span>Unavailable</span>
-          </div>
-        </div>
-        <div class="muted" style="margin-top:6px;font-size:0.82rem;">Click a lab to view or book.</div>
-      </div>
-
-      <!-- placeholder cell to keep grid balanced -->
-      <div class="hidden md:block"></div>
-    </div>
-
-    <!-- Labs grid (populated dynamically from database) -->
-    <div class="lab-grid" id="labGrid" style="margin-top:18px;">
-      <!-- Lab boxes will be generated dynamically by JavaScript -->
-    </div>
-  </section>
-</div>
-
-<!-- Modal for booking / availability -->
-<div id="modalBackdrop" class="lab-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle"
-  aria-hidden="true">
-  <div class="lab-modal" role="document"
-    style="background-color: var(--bg-primary); border-color: var(--accent); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
-    <h3 id="modalTitle">Lab</h3>
-    <p id="modalMessage" class="muted">Details</p>
-
-    <!-- New Purpose Input (Hidden initially) -->
-    <div id="bookingPurposeContainer" class="control" style="margin-top: 15px; display: none;">
-      <label class="small" for="bookingPurpose">Purpose of Booking</label>
-      <input id="bookingPurpose" type="text" placeholder="e.g. Conduct Workshop"
-        style="margin-top: 5px; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; width: 100%;" />
-    </div>
-
-    <div class="actions" style="margin-top: 20px;">
-      <button id="modalClose" class="btn ghost">Close</button>
-      <button id="modalPrimary" class="btn primary">Confirm booking</button>
+    <div class="modal-actions">
+      <button id="slotModalClose" class="lm-btn ghost">Close</button>
+      <button id="slotModalPrimary" class="lm-btn primary">Confirm</button>
     </div>
   </div>
 </div>
 
-<!-- Modal for Manage Labs -->
-<div id="manageLabsModalBackdrop" class="lab-modal-backdrop" role="dialog" aria-modal="true"
-  aria-labelledby="manageLabsModalTitle" aria-hidden="true">
-  <div class="lab-modal" role="document"
-    style="background-color: var(--bg-primary); border-color: var(--accent); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
-    <h3 id="manageLabsModalTitle">Manage Labs</h3>
-    <p class="muted">What would you like to do?</p>
-
-    <div class="actions" style="justify-content: flex-start; gap: 12px; margin-top: 20px;">
-      <button id="btnAddLab" class="btn primary"><i class="fas fa-plus mr-2"></i> Add Lab</button>
-      <button id="btnEditLabs" class="btn ghost"><i class="fas fa-edit mr-2"></i> Edit Labs</button>
+<!-- Manage Labs Modal -->
+<div id="manageLabsModalBackdrop" class="lm-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="lm-modal">
+    <h3>Manage Labs</h3>
+    <p>Add or remove labs for your college.</p>
+    <div style="display:flex;gap:10px;margin-bottom:18px;">
+      <button id="btnAddLab" class="lm-btn primary"><i class="fas fa-plus"></i> Add Lab</button>
+      <button id="btnEditLabs" class="lm-btn ghost"><i class="fas fa-edit"></i> Edit Labs</button>
     </div>
-
-    <div class="actions" style="margin-top: 20px;">
-      <button id="manageLabsModalClose" class="btn ghost">Close</button>
+    <div class="modal-actions">
+      <button id="manageLabsModalClose" class="lm-btn ghost">Close</button>
     </div>
   </div>
 </div>
 
-<!-- Modal for Adding Lab -->
-<div id="addLabModalBackdrop" class="lab-modal-backdrop" role="dialog" aria-modal="true"
-  aria-labelledby="addLabModalTitle" aria-hidden="true">
-  <div class="lab-modal" role="document"
-    style="background-color: var(--bg-primary); border-color: var(--accent); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
-    <h3 id="addLabModalTitle">Add New Lab</h3>
-    <p class="muted">Enter the details for the new lab.</p>
-
-    <div class="control" style="margin-top: 15px;">
-      <label class="small" for="newLabName">Lab Name</label>
-      <input id="newLabName" type="text" placeholder="Enter Lab Name"
-        style="margin-top: 5px; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; width: 100%;" />
+<!-- Add Lab Modal -->
+<div id="addLabModalBackdrop" class="lm-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="lm-modal">
+    <h3>Add New Lab</h3>
+    <p>Enter the name for the new lab.</p>
+    <div class="field-group">
+      <label class="field-label" for="newLabName">Lab Name</label>
+      <input id="newLabName" type="text" placeholder="e.g. Lab A1">
     </div>
-
-    <div class="actions" style="margin-top: 20px;">
-      <button id="addLabModalClose" class="btn ghost">Cancel</button>
-      <button id="btnConfirmAddLab" class="btn primary">Confirm</button>
+    <div class="modal-actions">
+      <button id="addLabModalClose" class="lm-btn ghost">Cancel</button>
+      <button id="btnConfirmAddLab" class="lm-btn primary">Add Lab</button>
     </div>
   </div>
 </div>
 
-<!-- Modal for Editing Labs -->
-<div id="editLabsModalBackdrop" class="lab-modal-backdrop" role="dialog" aria-modal="true"
-  aria-labelledby="editLabsModalTitle" aria-hidden="true">
-  <div class="lab-modal" role="document"
-    style="background-color: var(--bg-primary); border-color: var(--accent); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); width: 600px; max-width: 96%; max-height: 80vh; display: flex; flex-direction: column;">
-    <h3 id="editLabsModalTitle">Edit Labs</h3>
-    <p class="muted">Manage existing labs in your college.</p>
-
-    <div class="control" style="margin-top: 15px; flex-grow: 1; overflow-y: auto; padding-right: 5px;">
-      <ul id="editLabsList"
-        style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;">
-        <!-- Lab items will be injected here -->
-      </ul>
-    </div>
-
-    <div class="actions" style="margin-top: 20px;">
-      <button id="editLabsModalClose" class="btn ghost">Close</button>
+<!-- Edit Labs Modal -->
+<div id="editLabsModalBackdrop" class="lm-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="lm-modal">
+    <h3>Edit Labs</h3>
+    <p>Manage existing labs in your college.</p>
+    <ul id="editLabsList" class="edit-labs-list">
+      <!-- populated by JS -->
+    </ul>
+    <div class="modal-actions" style="margin-top:18px;">
+      <button id="editLabsModalClose" class="lm-btn ghost">Close</button>
     </div>
   </div>
 </div>
 
-<!-- Modal for Confirming Lab Deletion -->
-<div id="confirmRemoveLabModalBackdrop" class="lab-modal-backdrop" style="z-index: 10000;" role="dialog"
-  aria-modal="true" aria-labelledby="confirmRemoveLabModalTitle" aria-hidden="true">
-  <div class="lab-modal" role="document"
-    style="background-color: var(--bg-primary); border-color: var(--danger); box-shadow: 0 25px 50px -12px rgba(239, 68, 68, 0.25);">
-    <h3 id="confirmRemoveLabModalTitle" style="color: var(--danger);">Remove Lab</h3>
-    <p id="confirmRemoveLabMessage" class="muted">Are you sure you want to remove this lab?</p>
-
-    <div class="actions" style="margin-top: 20px;">
-      <button id="cancelRemoveLabBtn" class="btn ghost">Cancel</button>
-      <button id="confirmRemoveLabBtn" class="btn primary" style="background-color: var(--danger);"><i
-          class="fas fa-trash mr-2"></i> Remove</button>
+<!-- Confirm Remove Lab Modal -->
+<div id="confirmRemoveModalBackdrop" class="lm-modal-backdrop" style="z-index:10000;" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="lm-modal">
+    <h3 style="color:var(--lm-booked);">Remove Lab</h3>
+    <p id="confirmRemoveMessage">Are you sure?</p>
+    <div class="modal-actions">
+      <button id="cancelRemoveBtn" class="lm-btn ghost">Cancel</button>
+      <button id="confirmRemoveBtn" class="lm-btn danger"><i class="fas fa-trash"></i> Remove</button>
     </div>
   </div>
 </div>
 
-<!-- Modal for Confirming Lab Unbooking -->
-<div id="confirmUnbookLabModalBackdrop" class="lab-modal-backdrop" style="z-index: 10000;" role="dialog"
-  aria-modal="true" aria-labelledby="confirmUnbookLabModalTitle" aria-hidden="true">
-  <div class="lab-modal" role="document"
-    style="background-color: var(--bg-primary); border-color: var(--danger); box-shadow: 0 25px 50px -12px rgba(239, 68, 68, 0.25);">
-    <h3 id="confirmUnbookLabModalTitle" style="color: var(--danger);">Unbook Slot</h3>
-    <p id="confirmUnbookLabMessage" class="muted">Are you sure you want to unbook this slot?</p>
-
-    <div class="actions" style="margin-top: 20px;">
-      <button id="cancelUnbookLabBtn" class="btn ghost">Cancel</button>
-      <button id="confirmUnbookLabBtn" class="btn primary"
-        style="background-color: var(--danger); border-color: var(--danger);"><i class="fas fa-trash mr-2"></i>
-        Confirm</button>
+<!-- Confirm Unbook Modal -->
+<div id="confirmUnbookModalBackdrop" class="lm-modal-backdrop" style="z-index:10000;" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="lm-modal">
+    <h3 style="color:var(--lm-booked);">Unbook Slot</h3>
+    <p id="confirmUnbookMessage">Are you sure you want to unbook this slot?</p>
+    <div class="modal-actions">
+      <button id="cancelUnbookBtn" class="lm-btn ghost">Cancel</button>
+      <button id="confirmUnbookBtn" class="lm-btn danger"><i class="fas fa-times-circle"></i> Unbook</button>
     </div>
   </div>
 </div>
 
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<!-- Upload Timetable Modal -->
+<div id="uploadTimetableModalBackdrop" class="lm-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="lm-modal">
+    <h3><i class="fas fa-calendar-alt" style="color:var(--lm-timetable);margin-right:6px;"></i> Upload Lab Timetable</h3>
+    <p>Upload a CSV file with the recurring weekly timetable for your labs.</p>
+    <div class="csv-info">
+      <strong>CSV Format:</strong><br>
+      <code>Lab Name, Day, Slot, Subject</code><br><br>
+      <strong>Example rows:</strong><br>
+      <code>Lab A1, Mon, 09:00-10:00, Data Structures</code><br>
+      <code>Lab A1, Fri, 09:00-09:50, Tutorial</code><br><br>
+      <strong>Valid days:</strong> Mon, Tue, Wed, Thu, Fri, Sat<br>
+      <strong>Valid slots (Mon-Thu, Sat):</strong> 09:00-10:00, 10:00-11:00, 11:00-12:00, 13:00-14:00, 14:00-15:00, 15:00-16:00<br>
+      <strong>Valid slots (Friday):</strong> 09:00-09:50, 09:50-10:45, 10:45-11:45, 11:45-12:30, 14:00-15:00, 15:00-16:00<br><br>
+      ⚠️ Uploading will <strong>replace</strong> all existing timetable entries.
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="timetableFile">Choose CSV File</label>
+      <input id="timetableFile" type="file" accept=".csv">
+    </div>
+    <div id="uploadErrors" style="display:none;margin-top:10px;padding:10px;border-radius:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);font-size:0.82rem;color:var(--lm-booked);max-height:120px;overflow-y:auto;"></div>
+    <div class="modal-actions">
+      <button id="btnClearTimetable" class="lm-btn ghost" style="margin-right:auto;"><i class="fas fa-eraser"></i> Clear All</button>
+      <button id="uploadTimetableClose" class="lm-btn ghost">Cancel</button>
+      <button id="btnConfirmUpload" class="lm-btn amber"><i class="fas fa-upload"></i> Upload</button>
+    </div>
+  </div>
+</div>
+
+<div id="lmToast" class="lm-toast" role="status" aria-live="polite"></div>
+
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-  // LAB MANAGEMENT SPECIFIC SCRIPTS
-  const liveClock = document.getElementById('liveClock');
-  const bookingDate = document.getElementById('bookingDate');
-  const slotSelectorContainer = document.getElementById('slotSelectorContainer');
+  // ═══════════════════ LAB MANAGEMENT – WEEKLY CALENDAR ═══════════════════
 
-  // Helper to get selected slot value
-  const getSelectedSlot = () => {
-    const checked = document.querySelector('input[name="timeSlot"]:checked');
-    return checked ? checked.value : null;
-  };
-
-  const selectedSummary = document.getElementById('selectedSummary');
-  const labGrid = document.getElementById('labGrid');
-  const availabilityLegend = document.getElementById('availabilityLegend');
-
-  const modalBackdrop = document.getElementById('modalBackdrop');
-  const modalTitle = document.getElementById('modalTitle');
-  const modalMessage = document.getElementById('modalMessage');
-  const modalPrimary = document.getElementById('modalPrimary');
-  const modalClose = document.getElementById('modalClose');
-
-  const manageLabsModalBackdrop = document.getElementById('manageLabsModalBackdrop');
-  const btnManageLabs = document.getElementById('btnManageLabs');
-  const manageLabsModalClose = document.getElementById('manageLabsModalClose');
-  const btnAddLab = document.getElementById('btnAddLab');
-  const btnEditLabs = document.getElementById('btnEditLabs');
-
-  const addLabModalBackdrop = document.getElementById('addLabModalBackdrop');
-  const addLabModalClose = document.getElementById('addLabModalClose');
-  const btnConfirmAddLab = document.getElementById('btnConfirmAddLab');
-  const newLabNameInput = document.getElementById('newLabName');
-
-  const editLabsModalBackdrop = document.getElementById('editLabsModalBackdrop');
-  const editLabsModalClose = document.getElementById('editLabsModalClose');
-  const editLabsList = document.getElementById('editLabsList');
-
-  const confirmRemoveLabModalBackdrop = document.getElementById('confirmRemoveLabModalBackdrop');
-  const confirmRemoveLabMessage = document.getElementById('confirmRemoveLabMessage');
-  const cancelRemoveLabBtn = document.getElementById('cancelRemoveLabBtn');
-  const confirmRemoveLabBtn = document.getElementById('confirmRemoveLabBtn');
-
-  // Unbook Lab confirm elements
-  const confirmUnbookLabModalBackdrop = document.getElementById('confirmUnbookLabModalBackdrop');
-  const confirmUnbookLabMessage = document.getElementById('confirmUnbookLabMessage');
-  const cancelUnbookLabBtn = document.getElementById('cancelUnbookLabBtn');
-  const confirmUnbookLabBtn = document.getElementById('confirmUnbookLabBtn');
-
-  // Track lab pending removal
-  let pendingRemovalLabId = null;
-
-  // Track slot pending unbooking
-  let pendingUnbookLabId = null;
-  let pendingUnbookLabName = null;
-  let pendingUnbookDate = null;
-  let pendingUnbookSlot = null;
-  let pendingUnbookBox = null;
-
-  const toast = document.getElementById('toast');
-
-  // Track selected lab
-  let selectedLab = null;
-
-  // Store current schedule data from backend
-  let currentSchedule = null;
-
-  // Store all labs from database
-  let allLabs = [];
-
-  // Fetch all labs from the database
-  async function fetchAllLabs() {
-    try {
-      const response = await fetch('/api/labs/');
-      const data = await response.json();
-
-      if (data.success && data.labs) {
-        allLabs = data.labs;
-        renderLabBoxes();
-      } else {
-        console.error('Failed to fetch labs:', data.error);
-        showToast('Error loading labs');
-      }
-    } catch (error) {
-      console.error('Error fetching labs:', error);
-      showToast('Error connecting to server');
-    }
-  }
-
-  // Render lab boxes in the grid
-  function renderLabBoxes() {
-    const labGrid = document.getElementById('labGrid');
-    labGrid.innerHTML = ''; // Clear existing boxes
-
-    allLabs.forEach(lab => {
-      const labBox = document.createElement('div');
-      labBox.className = 'lab-box available'; // Start as available, will be updated by fetchSchedule
-      labBox.dataset.lab = lab.name;
-      labBox.dataset.labId = lab.id;
-      labBox.setAttribute('role', 'button');
-      labBox.setAttribute('aria-pressed', 'false');
-      labBox.setAttribute('tabindex', '0');
-      labBox.textContent = lab.name;
-
-      // Add keyboard event listener
-      labBox.addEventListener('keydown', (ev) => {
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          ev.preventDefault();
-          labBox.click();
-        }
-      });
-
-      labGrid.appendChild(labBox);
-    });
-  }
-
-  // Utility: get CSRF token from cookies
+  // ── Utilities ──
   function getCookie(name) {
-    let cookieValue = null;
-    if (document.cookie && document.cookie !== '') {
-      const cookies = document.cookie.split(';');
-      for (let i = 0; i < cookies.length; i++) {
-        const cookie = cookies[i].trim();
-        if (cookie.substring(0, name.length + 1) === (name + '=')) {
-          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-          break;
-        }
-      }
+    let v = null;
+    if (document.cookie) {
+      document.cookie.split(';').forEach(c => {
+        c = c.trim();
+        if (c.startsWith(name + '=')) v = decodeURIComponent(c.substring(name.length + 1));
+      });
     }
-    return cookieValue;
+    return v;
   }
 
-  // Utility: show toast
-  function showToast(msg, ms = 2500) {
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), ms);
+  function showToast(msg, ms = 3000) {
+    const t = document.getElementById('lmToast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), ms);
   }
 
-  // Clock
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) { el.classList.add('active'); el.setAttribute('aria-hidden', 'false'); }
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) { el.classList.remove('active'); el.setAttribute('aria-hidden', 'true'); }
+  }
+
+  // ── State ──
+  let allLabs = [];
+  let weekData = null;
+  let currentMonday = getMonday(new Date());
+
+  function getMonday(d) {
+    const dt = new Date(d);
+    const day = dt.getDay();
+    const diff = dt.getDate() - day + (day === 0 ? -6 : 1); // adjust to Monday
+    return new Date(dt.setDate(diff));
+  }
+
+  function formatDate(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function formatShortDate(d) {
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+
+  // ── Clock ──
   function updateClock() {
     const now = new Date();
-    const opts = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
-    const datePart = now.toLocaleDateString(undefined, opts);
-    const timePart = now.toLocaleTimeString();
-    if (liveClock) liveClock.textContent = `${datePart} — ${timePart}`;
+    const el = document.getElementById('liveClock');
+    if (el) el.textContent = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ' — ' + now.toLocaleTimeString();
   }
   updateClock();
   setInterval(updateClock, 1000);
 
-  // Initialize: fetch labs and set today's date
-  (async function initialize() {
-    // Fetch all labs from database
-    await fetchAllLabs();
-
-    // Set default date to today
-    const t = new Date();
-    const y = t.getFullYear();
-    const m = String(t.getMonth() + 1).padStart(2, '0');
-    const d = String(t.getDate()).padStart(2, '0');
-    if (bookingDate) bookingDate.value = `${y}-${m}-${d}`;
-    refreshSummaryAndLegend();
-  })();
-
-  // refresh selected summary and legend (uses selectedLab)
-  function refreshSummaryAndLegend() {
-    if (!bookingDate || !slotSelectorContainer) return;
-    const date = bookingDate.value || '—';
-    const slot = getSelectedSlot() || '—';
-    const lab = selectedLab ? `Lab ${selectedLab}` : 'Any lab';
-    if (selectedSummary) selectedSummary.textContent = `${date} • ${slot} • ${lab}`;
-
-    // Show lab grid automatically when both date and slot are selected
-    if (bookingDate.value && getSelectedSlot()) {
-      if (labGrid) labGrid.classList.add('visible');
-      if (availabilityLegend) availabilityLegend.classList.remove('hidden');
-      fetchSchedule(); // Fetch schedule from backend
-    } else {
-      if (labGrid) labGrid.classList.remove('visible');
-      if (availabilityLegend) availabilityLegend.classList.add('hidden');
+  // ── Fetch Labs ──
+  async function fetchAllLabs() {
+    try {
+      const res = await fetch('/api/labs/');
+      const data = await res.json();
+      if (data.success && data.labs) {
+        allLabs = data.labs;
+        document.getElementById('statTotalLabs').textContent = allLabs.length;
+      }
+    } catch (e) {
+      console.error('Error fetching labs:', e);
+      showToast('Error loading labs');
     }
   }
 
-  if (bookingDate) bookingDate.addEventListener('change', refreshSummaryAndLegend);
-
-  // Listen for changes on all slot radio buttons
-  document.querySelectorAll('input[name="timeSlot"]').forEach(radio => {
-    radio.addEventListener('change', refreshSummaryAndLegend);
-  });
-
-  // Fetch schedule data from backend
-  async function fetchSchedule() {
-    const date = bookingDate.value;
-    const slot = getSelectedSlot();
-
-    if (!date || !slot) return;
-
+  // ── Fetch Week Schedule ──
+  async function fetchWeekSchedule() {
+    const startStr = formatDate(currentMonday);
     try {
-      const response = await fetch(`/api/lab-schedule/?date=${date}&slot=${slot}`);
-      const data = await response.json();
-
-      if (data.success && data.schedule && data.schedule.length > 0) {
-        currentSchedule = data.schedule[0]; // Get first slot (we only query one slot at a time)
-        updateLabGridUI();
+      const res = await fetch(`/api/lab-week-schedule/?start_date=${startStr}`);
+      const data = await res.json();
+      if (data.success) {
+        weekData = data;
+        renderCalendar();
+        updateStats();
       } else {
-        console.error('Failed to fetch schedule:', data.error);
         showToast('Error loading schedule');
       }
-    } catch (error) {
-      console.error('Error fetching schedule:', error);
+    } catch (e) {
+      console.error('Error fetching week schedule:', e);
       showToast('Error connecting to server');
     }
   }
 
-  // Update lab grid UI based on current schedule
-  function updateLabGridUI() {
-    if (!currentSchedule) return;
-
-    // Create a map of lab bookings for quick lookup
-    const labBookings = {};
-    currentSchedule.labs.forEach(lab => {
-      labBookings[lab.lab_name] = lab;
-    });
-
-    // Update each lab box in the grid
-    const labBoxes = document.querySelectorAll('.lab-box');
-    labBoxes.forEach(box => {
-      const labName = box.dataset.lab || box.textContent.trim();
-      const labData = labBookings[labName];
-
-      if (labData) {
-        // Update classes based on booking status
-        if (labData.is_booked) {
-          box.classList.remove('available');
-          box.classList.add('unavailable');
-        } else {
-          box.classList.remove('unavailable');
-          box.classList.add('available');
-        }
-      }
-    });
+  // ── Update Week Label ──
+  function updateWeekLabel() {
+    const end = new Date(currentMonday);
+    end.setDate(end.getDate() + 5);
+    document.getElementById('weekLabel').textContent = formatShortDate(currentMonday) + ' — ' + formatShortDate(end);
   }
 
-  // Helpers: open/close modal
-  function openModal() {
-    if (!modalBackdrop) return;
-    modalBackdrop.classList.add('active');
-    modalBackdrop.setAttribute('aria-hidden', 'false');
-    if (modalPrimary) setTimeout(() => modalPrimary.focus(), 80);
-  }
-  function closeModal() {
-    if (!modalBackdrop) return;
-    modalBackdrop.classList.remove('active');
-    modalBackdrop.setAttribute('aria-hidden', 'true');
-    // clear modal primary handler
-    if (modalPrimary) {
-      modalPrimary.onclick = null;
-      modalPrimary.classList.remove('disabled');
-      modalPrimary.removeAttribute('aria-disabled');
-      modalPrimary.style.backgroundColor = ''; // Reset style just in case
-    }
-  }
-
-  if (modalClose) modalClose.addEventListener('click', closeModal);
-  if (modalBackdrop) modalBackdrop.addEventListener('click', (e) => {
-    if (e.target === modalBackdrop) closeModal();
-  });
-
-  // Manage Labs Modal logic
-  function openManageLabsModal() {
-    if (!manageLabsModalBackdrop) return;
-    manageLabsModalBackdrop.classList.add('active');
-    manageLabsModalBackdrop.setAttribute('aria-hidden', 'false');
-  }
-
-  function closeManageLabsModal() {
-    if (!manageLabsModalBackdrop) return;
-    manageLabsModalBackdrop.classList.remove('active');
-    manageLabsModalBackdrop.setAttribute('aria-hidden', 'true');
-  }
-
-  if (btnManageLabs) btnManageLabs.addEventListener('click', openManageLabsModal);
-  if (manageLabsModalClose) manageLabsModalClose.addEventListener('click', closeManageLabsModal);
-  if (manageLabsModalBackdrop) manageLabsModalBackdrop.addEventListener('click', (e) => {
-    if (e.target === manageLabsModalBackdrop) closeManageLabsModal();
-  });
-
-  // Add Lab Modal logic
-  function openAddLabModal() {
-    closeManageLabsModal();
-    if (!addLabModalBackdrop) return;
-    newLabNameInput.value = '';
-    addLabModalBackdrop.classList.add('active');
-    addLabModalBackdrop.setAttribute('aria-hidden', 'false');
-  }
-
-  function closeAddLabModal() {
-    if (!addLabModalBackdrop) return;
-    addLabModalBackdrop.classList.remove('active');
-    addLabModalBackdrop.setAttribute('aria-hidden', 'true');
-  }
-
-  if (btnAddLab) btnAddLab.addEventListener('click', openAddLabModal);
-  if (addLabModalClose) addLabModalClose.addEventListener('click', closeAddLabModal);
-  if (addLabModalBackdrop) addLabModalBackdrop.addEventListener('click', (e) => {
-    if (e.target === addLabModalBackdrop) closeAddLabModal();
-  });
-
-  if (btnConfirmAddLab) {
-    btnConfirmAddLab.addEventListener('click', async () => {
-      const labName = newLabNameInput.value.trim();
-      if (!labName) {
-        showToast('Please enter a lab name', 2500);
-        return;
-      }
-
-      try {
-        const csrftoken = getCookie('csrftoken');
-        const response = await fetch('/api/labs/add/', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': csrftoken
-          },
-          body: JSON.stringify({ name: labName })
+  // ── Update Stats ──
+  function updateStats() {
+    if (!weekData || !weekData.labs) return;
+    let available = 0, timetable = 0, booked = 0;
+    weekData.labs.forEach(lab => {
+      lab.days.forEach(day => {
+        day.slots.forEach(slot => {
+          if (slot.is_booked) booked++;
+          else if (slot.timetable_occupied) timetable++;
+          else available++;
         });
-
-        const result = await response.json();
-        if (result.success) {
-          showToast(`Lab "${labName}" added successfully`, 3000);
-          closeAddLabModal();
-          fetchAllLabs(); // Refresh the lab grid
-          if (bookingDate.value && getSelectedSlot()) {
-            fetchSchedule(); // Refresh schedule if it's currently showing
-          }
-        } else {
-          showToast(`Failed to add lab: ${result.error}`, 3000);
-        }
-      } catch (error) {
-        console.error('Error adding lab:', error);
-        showToast('Error connecting to server', 3000);
-      }
-    });
-  }
-
-  // Edit Labs Modal logic
-  function openEditLabsModal() {
-    closeManageLabsModal();
-    if (!editLabsModalBackdrop) return;
-    renderEditLabsList(); // populate the UI list
-    editLabsModalBackdrop.classList.add('active');
-    editLabsModalBackdrop.setAttribute('aria-hidden', 'false');
-  }
-
-  function closeEditLabsModal() {
-    if (!editLabsModalBackdrop) return;
-    editLabsModalBackdrop.classList.remove('active');
-    editLabsModalBackdrop.setAttribute('aria-hidden', 'true');
-  }
-
-  function renderEditLabsList() {
-    if (!editLabsList) return;
-    editLabsList.innerHTML = '';
-
-    if (allLabs.length === 0) {
-      editLabsList.innerHTML = '<li style="color: var(--muted); text-align: center; padding: 20px;">No labs found. Add a lab first.</li>';
-      return;
-    }
-
-    allLabs.forEach(lab => {
-      const li = document.createElement('li');
-      li.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;';
-
-      const nameSpan = document.createElement('span');
-      nameSpan.textContent = lab.name;
-      nameSpan.style.fontWeight = '500';
-
-      const removeBtn = document.createElement('button');
-      removeBtn.className = 'btn ghost';
-      removeBtn.innerHTML = '<i class="fas fa-trash text-red-500"></i><span class="ml-2 text-red-500">Remove</span>';
-      removeBtn.style.padding = '6px 12px';
-      removeBtn.style.borderColor = 'rgba(239, 68, 68, 0.3)';
-      removeBtn.style.fontSize = '0.9rem';
-
-      removeBtn.addEventListener('click', () => openConfirmRemoveModal(lab.id, lab.name));
-
-      li.appendChild(nameSpan);
-      li.appendChild(removeBtn);
-      editLabsList.appendChild(li);
-    });
-  }
-
-  function openConfirmRemoveModal(labId, labName) {
-    if (!confirmRemoveLabModalBackdrop) return;
-    pendingRemovalLabId = labId;
-    confirmRemoveLabMessage.textContent = `Are you sure you want to remove the lab "${labName}"? This action cannot be undone.`;
-    confirmRemoveLabModalBackdrop.classList.add('active');
-    confirmRemoveLabModalBackdrop.setAttribute('aria-hidden', 'false');
-  }
-
-  function closeConfirmRemoveModal() {
-    if (!confirmRemoveLabModalBackdrop) return;
-    pendingRemovalLabId = null;
-    confirmRemoveLabModalBackdrop.classList.remove('active');
-    confirmRemoveLabModalBackdrop.setAttribute('aria-hidden', 'true');
-  }
-
-  if (cancelRemoveLabBtn) cancelRemoveLabBtn.addEventListener('click', closeConfirmRemoveModal);
-  if (confirmRemoveLabModalBackdrop) confirmRemoveLabModalBackdrop.addEventListener('click', (e) => {
-    if (e.target === confirmRemoveLabModalBackdrop) closeConfirmRemoveModal();
-  });
-
-  if (confirmRemoveLabBtn) confirmRemoveLabBtn.addEventListener('click', executeRemoveLab);
-
-  async function executeRemoveLab() {
-    if (!pendingRemovalLabId) return;
-
-    try {
-      const csrftoken = getCookie('csrftoken');
-      const response = await fetch(`/api/labs/${pendingRemovalLabId}/remove/`, {
-        method: 'DELETE',
-        headers: {
-          'X-CSRFToken': csrftoken
-        }
       });
+    });
+    document.getElementById('statAvailable').textContent = available;
+    document.getElementById('statTimetable').textContent = timetable;
+    document.getElementById('statBooked').textContent = booked;
+  }
 
-      const result = await response.json();
-      if (result.success) {
-        showToast('Lab removed successfully', 3000);
-        closeConfirmRemoveModal();
-        await fetchAllLabs(); // Refresh the lab data
-        renderEditLabsList(); // Re-render the list inside the modal instantly
-        if (bookingDate.value && getSelectedSlot()) {
-          fetchSchedule(); // Refresh grid view
-        }
-      } else {
-        showToast(`Failed to remove lab: ${result.error}`, 3000);
-        closeConfirmRemoveModal();
-      }
-    } catch (error) {
-      console.error('Error removing lab:', error);
-      showToast('Error connecting to server', 3000);
-      closeConfirmRemoveModal();
+  // ── Render Calendar ──
+  function renderCalendar() {
+    if (!weekData || !weekData.labs) return;
+    const thead = document.getElementById('calendarHead');
+    const tbody = document.getElementById('calendarBody');
+    const todayStr = formatDate(new Date());
+
+    // Header row
+    let headHtml = '<tr><th>Lab</th>';
+    const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    for (let i = 0; i < 6; i++) {
+      const d = new Date(currentMonday);
+      d.setDate(d.getDate() + i);
+      const dateStr = formatDate(d);
+      const isToday = dateStr === todayStr;
+      headHtml += `<th class="${isToday ? 'today-col' : ''}">${dayNames[i]}<span class="day-date">${formatShortDate(d)}</span></th>`;
     }
+    headHtml += '</tr>';
+    thead.innerHTML = headHtml;
+
+    // Body rows (one per lab)
+    let bodyHtml = '';
+    weekData.labs.forEach(lab => {
+      bodyHtml += `<tr><td><div class="lab-name-cell"><i class="fas fa-flask" style="opacity:0.4;margin-right:6px;font-size:0.8rem;"></i>${lab.lab_name}</div></td>`;
+      lab.days.forEach((day, dayIdx) => {
+        bodyHtml += '<td><div class="slot-dots">';
+        day.slots.forEach((slot, slotIdx) => {
+          let cls = 'available';
+          let tooltip = slot.slot + ' — Available';
+          if (slot.is_booked) {
+            cls = 'booked';
+            tooltip = slot.slot + ' — ' + (slot.purpose || 'Drive Booked');
+          } else if (slot.timetable_occupied) {
+            cls = 'timetable';
+            tooltip = slot.slot + ' — ' + (slot.timetable_subject || 'Timetable');
+          }
+          const slotNum = slotIdx + 1;
+          bodyHtml += `<div class="slot-dot ${cls}" data-tooltip="${tooltip}" data-lab-id="${lab.lab_id}" data-lab-name="${lab.lab_name}" data-date="${day.date}" data-slot="${slot.slot}" data-booked="${slot.is_booked}" data-timetable="${slot.timetable_occupied}" data-purpose="${slot.purpose || ''}" data-subject="${slot.timetable_subject || ''}" data-booked-by="${slot.booked_by || ''}">${slotNum}</div>`;
+        });
+        bodyHtml += '</div></td>';
+      });
+      bodyHtml += '</tr>';
+    });
+    tbody.innerHTML = bodyHtml;
   }
 
-  if (btnEditLabs) btnEditLabs.addEventListener('click', openEditLabsModal);
-  if (editLabsModalClose) editLabsModalClose.addEventListener('click', closeEditLabsModal);
-  if (editLabsModalBackdrop) editLabsModalBackdrop.addEventListener('click', (e) => {
-    if (e.target === editLabsModalBackdrop) closeEditLabsModal();
+  // ── Week Navigation ──
+  document.getElementById('btnPrevWeek').addEventListener('click', () => {
+    currentMonday.setDate(currentMonday.getDate() - 7);
+    updateWeekLabel();
+    fetchWeekSchedule();
   });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      closeModal();
-      closeManageLabsModal();
-      closeAddLabModal();
-      if (pendingRemovalLabId) {
-        closeConfirmRemoveModal();
-      } else {
-        closeEditLabsModal();
-      }
-      if (pendingUnbookLabId) {
-        closeConfirmUnbookModal()
-      }
+  document.getElementById('btnNextWeek').addEventListener('click', () => {
+    currentMonday.setDate(currentMonday.getDate() + 7);
+    updateWeekLabel();
+    fetchWeekSchedule();
+  });
+
+  document.getElementById('btnToday').addEventListener('click', () => {
+    currentMonday = getMonday(new Date());
+    updateWeekLabel();
+    fetchWeekSchedule();
+  });
+
+  // ═══ SLOT CLICK → BOOKING / DETAILS MODAL ═══
+
+  let pendingSlot = null;
+
+  document.getElementById('calendarBody').addEventListener('click', (e) => {
+    const dot = e.target.closest('.slot-dot');
+    if (!dot) return;
+
+    const labId = dot.dataset.labId;
+    const labName = dot.dataset.labName;
+    const date = dot.dataset.date;
+    const slot = dot.dataset.slot;
+    const isBooked = dot.dataset.booked === 'true';
+    const isTimetable = dot.dataset.timetable === 'true';
+    const purpose = dot.dataset.purpose;
+    const subject = dot.dataset.subject;
+    const bookedBy = dot.dataset.bookedBy;
+
+    pendingSlot = { labId, labName, date, slot, dot };
+
+    const title = document.getElementById('slotModalTitle');
+    const msg = document.getElementById('slotModalMessage');
+    const fields = document.getElementById('slotBookingFields');
+    const primary = document.getElementById('slotModalPrimary');
+
+    if (isBooked) {
+      // Booked for a drive – show details with unbook option
+      title.textContent = `${labName} — ${slot}`;
+      msg.innerHTML = `<strong style="color:var(--lm-booked);">⛔ Booked for Drive</strong><br>Date: ${date}<br>Purpose: ${purpose || 'Unspecified'}<br>Booked by: ${bookedBy || 'Unknown'}`;
+      fields.style.display = 'none';
+      primary.textContent = '';
+      primary.innerHTML = '<i class="fas fa-times-circle"></i> Unbook';
+      primary.className = 'lm-btn danger';
+      primary.onclick = () => {
+        closeModal('slotModalBackdrop');
+        document.getElementById('confirmUnbookMessage').textContent = `Unbook ${labName} on ${date} (${slot})?`;
+        openModal('confirmUnbookModalBackdrop');
+      };
+    } else if (isTimetable) {
+      // Timetable occupied – allow override booking
+      title.textContent = `${labName} — ${slot}`;
+      msg.innerHTML = `<strong style="color:var(--lm-timetable);">📅 Timetable: ${subject || 'Scheduled Class'}</strong><br>Date: ${date}<br><br>This slot has a regular class scheduled. You can override it by booking for a placement/training drive (higher priority).`;
+      fields.style.display = 'block';
+      document.getElementById('slotBookingPurpose').value = '';
+      primary.textContent = '';
+      primary.innerHTML = '<i class="fas fa-check"></i> Book for Drive';
+      primary.className = 'lm-btn primary';
+      primary.onclick = () => bookSlot();
+    } else {
+      // Available – book
+      title.textContent = `${labName} — ${slot}`;
+      msg.innerHTML = `<strong style="color:var(--lm-available);">✅ Available</strong><br>Date: ${date}<br><br>This slot is free. Book it for a placement or training drive.`;
+      fields.style.display = 'block';
+      document.getElementById('slotBookingPurpose').value = '';
+      primary.textContent = '';
+      primary.innerHTML = '<i class="fas fa-check"></i> Confirm Booking';
+      primary.className = 'lm-btn primary';
+      primary.onclick = () => bookSlot();
     }
+
+    openModal('slotModalBackdrop');
   });
 
-  // Unbook slot logic
-  function openConfirmUnbookModal(labId, labName, date, slot, box) {
-    if (!confirmUnbookLabModalBackdrop) return;
-    pendingUnbookLabId = labId;
-    pendingUnbookLabName = labName;
-    pendingUnbookDate = date;
-    pendingUnbookSlot = slot;
-    pendingUnbookBox = box;
-    confirmUnbookLabMessage.textContent = `Are you sure you want to unbook Lab ${labName} for this slot?`;
-    confirmUnbookLabModalBackdrop.classList.add('active');
-    confirmUnbookLabModalBackdrop.setAttribute('aria-hidden', 'false');
-  }
-
-  function closeConfirmUnbookModal() {
-    if (!confirmUnbookLabModalBackdrop) return;
-    pendingUnbookLabId = null;
-    pendingUnbookLabName = null;
-    pendingUnbookDate = null;
-    pendingUnbookSlot = null;
-    pendingUnbookBox = null;
-    confirmUnbookLabModalBackdrop.classList.remove('active');
-    confirmUnbookLabModalBackdrop.setAttribute('aria-hidden', 'true');
-  }
-
-  if (cancelUnbookLabBtn) cancelUnbookLabBtn.addEventListener('click', closeConfirmUnbookModal);
-  if (confirmUnbookLabModalBackdrop) confirmUnbookLabModalBackdrop.addEventListener('click', (e) => {
-    if (e.target === confirmUnbookLabModalBackdrop) closeConfirmUnbookModal();
-  });
-
-  if (confirmUnbookLabBtn) confirmUnbookLabBtn.addEventListener('click', executeUnbookLab);
-
-  async function executeUnbookLab() {
-    if (!pendingUnbookLabId) return;
+  async function bookSlot() {
+    if (!pendingSlot) return;
+    const purpose = document.getElementById('slotBookingPurpose').value.trim();
+    if (!purpose) { showToast('Please enter a purpose for the booking'); return; }
 
     try {
-      const csrftoken = getCookie('csrftoken');
-      const unbookResponse = await fetch('/api/unbook-slot/', {
+      const res = await fetch('/api/book-slot/', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': csrftoken
-        },
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
         body: JSON.stringify({
-          lab_id: pendingUnbookLabId,
-          date: pendingUnbookDate,
-          slot: pendingUnbookSlot
+          lab_id: pendingSlot.labId,
+          date: pendingSlot.date,
+          slot: pendingSlot.slot,
+          booked_by: 'TPC Admin',
+          purpose: purpose
         })
       });
-
-      const unbookResult = await unbookResponse.json();
-
-      if (unbookResult.success) {
-        if (pendingUnbookBox) {
-          pendingUnbookBox.classList.remove('unavailable');
-          pendingUnbookBox.classList.add('available');
-        }
-        selectedLab = null;
-        refreshSummaryAndLegend();
-        closeModal(); // closes the details modal
-        closeConfirmUnbookModal(); // closes the confirm modal
-        showToast(`Successfully unbooked Lab ${pendingUnbookLabName}`, 3000);
-        await fetchSchedule();
+      const result = await res.json();
+      if (result.success) {
+        showToast(`Booked ${pendingSlot.labName} on ${pendingSlot.date} (${pendingSlot.slot})`);
+        closeModal('slotModalBackdrop');
+        await fetchWeekSchedule();
       } else {
-        showToast(`Unbooking failed: ${unbookResult.error}`, 3000);
-        closeConfirmUnbookModal();
+        showToast(`Booking failed: ${result.error}`);
       }
-    } catch (error) {
-      console.error('Error unbooking lab:', error);
-      showToast('Error communicating with server', 3000);
-      closeConfirmUnbookModal();
-    }
-  }
-
-  // Format ISO date string to readable time
-  function formatISO(iso) {
-    try {
-      return new Date(iso).toLocaleString();
     } catch (e) {
-      return iso;
+      console.error('Booking error:', e);
+      showToast('Error connecting to server');
     }
   }
 
-  const bookingPurposeContainer = document.getElementById('bookingPurposeContainer');
-  const bookingPurposeInput = document.getElementById('bookingPurpose');
-
-  // Function to handle lab click (shows modal and handles booking)
-  if (labGrid) labGrid.addEventListener('click', async (e) => {
-    const box = e.target.closest('.lab-box');
-    if (!box) return;
-
-    const labName = box.dataset.lab || box.textContent.trim();
-    const labId = box.dataset.labId; // Get lab ID from data attribute
-
-    // require date & slot
-    if (!bookingDate.value || !getSelectedSlot()) {
-      modalTitle.textContent = 'Select date & slot';
-      modalMessage.textContent = 'Please select a date and a time slot before booking a lab.';
-      bookingPurposeContainer.style.display = 'none';
-      modalPrimary.textContent = 'OK';
-      modalPrimary.classList.remove('disabled');
-      modalPrimary.onclick = closeModal;
-      openModal();
-      return;
-    }
-
-    const date = bookingDate.value;
-    const slot = getSelectedSlot();
-
-    // Check if we have current schedule data
-    if (!currentSchedule) {
-      showToast('Loading schedule data...');
-      await fetchSchedule();
-      if (!currentSchedule) {
-        showToast('Failed to load schedule data');
-        return;
+  // ── Unbook ──
+  document.getElementById('confirmUnbookBtn').addEventListener('click', async () => {
+    if (!pendingSlot) return;
+    try {
+      const res = await fetch('/api/unbook-slot/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+        body: JSON.stringify({
+          lab_id: pendingSlot.labId,
+          date: pendingSlot.date,
+          slot: pendingSlot.slot
+        })
+      });
+      const result = await res.json();
+      if (result.success) {
+        showToast(`Unbooked ${pendingSlot.labName}`);
+        closeModal('confirmUnbookModalBackdrop');
+        await fetchWeekSchedule();
+      } else {
+        showToast(`Unbook failed: ${result.error}`);
+        closeModal('confirmUnbookModalBackdrop');
       }
-    }
-
-    // Find the lab data from current schedule using lab name
-    const labData = currentSchedule?.labs.find(l => l.lab_name === labName);
-
-    if (!labData) {
-      console.error('Lab not found in schedule:', labName);
-      console.log('Available labs:', currentSchedule?.labs);
-      showToast('Lab data not found. Please try again.');
-      return;
-    }
-
-    const isAvailableNow = box.classList.contains('available') && !labData.is_booked;
-
-    if (isAvailableNow) {
-      // Show confirm booking modal
-      modalTitle.textContent = `Book Lab ${labName}`;
-      modalMessage.textContent = `Lab ${labName} is available on ${date} during ${slot}. Click Confirm booking to reserve.`;
-
-      // Show purpose input for new bookings
-      bookingPurposeContainer.style.display = 'block';
-      bookingPurposeInput.value = ''; // Reset input
-
-      modalPrimary.textContent = 'Confirm booking';
-      modalPrimary.classList.remove('disabled');
-      modalPrimary.style.backgroundColor = ''; // Reset to default
-      modalPrimary.onclick = async () => {
-        const purpose = bookingPurposeInput.value.trim();
-        if (!purpose) {
-          showToast('Please enter a purpose for the booking', 3000);
-          return;
-        }
-
-        // Call booking API
-        try {
-          const csrftoken = getCookie('csrftoken');
-          const response = await fetch('/api/book-slot/', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-CSRFToken': csrftoken
-            },
-            body: JSON.stringify({
-              lab_id: labData.lab_id,
-              date: date,
-              slot: slot,
-              booked_by: 'Current User', // You can replace this with actual user data
-              purpose: purpose
-            })
-          });
-
-          const result = await response.json();
-
-          if (result.success) {
-            // Update UI
-            box.classList.remove('available');
-            box.classList.add('unavailable');
-            selectedLab = labName;
-            refreshSummaryAndLegend();
-            closeModal();
-            showToast(`Booked Lab ${labName} on ${date} (${slot})`, 3000);
-
-            // Refresh schedule to get updated data
-            await fetchSchedule();
-          } else {
-            closeModal();
-            showToast(`Booking failed: ${result.error}`, 3000);
-          }
-        } catch (error) {
-          console.error('Booking error:', error);
-          closeModal();
-          showToast('Error creating booking', 3000);
-        }
-      };
-      openModal();
-
-    } else {
-      // unavailable case - fetch and show details
-      try {
-        const response = await fetch(`/api/booking-details/?lab_id=${labData.lab_id}&date=${date}&slot=${slot}`);
-        const details = await response.json();
-
-        modalTitle.textContent = `Lab ${labName} — Not available`;
-        bookingPurposeContainer.style.display = 'none'; // Ensure purpose input is hidden here
-
-        if (details.is_booked) {
-          let formattedDate = details.date;
-          try {
-            formattedDate = new Date(details.date).toLocaleDateString();
-          } catch (e) { }
-          let purposeText = details.purpose ? details.purpose : 'Unspecified purpose';
-
-          modalMessage.textContent = `This slot was booked for "${purposeText}" on ${formattedDate}.`;
-
-          modalPrimary.innerHTML = '<i class="fas fa-trash mr-2"></i> Unbook';
-          modalPrimary.className = 'btn primary'; // ensure it gets primary styling
-          modalPrimary.classList.remove('disabled');
-          modalPrimary.style.backgroundColor = 'var(--danger)';
-          modalPrimary.style.borderColor = 'var(--danger)'; // match border to bg
-          modalPrimary.onclick = () => {
-            openConfirmUnbookModal(labData.lab_id, labName, date, slot, box);
-          };
-
-        } else {
-          modalMessage.textContent = `Lab ${labName} is unavailable on ${date} during ${slot}.`;
-          modalPrimary.className = 'btn primary'; // Reset to default classes
-          modalPrimary.textContent = 'Not available';
-          modalPrimary.classList.add('disabled');
-          modalPrimary.style.backgroundColor = ''; // Reset style just in case
-          modalPrimary.style.borderColor = '';
-          modalPrimary.onclick = null;
-        }
-
-        openModal();
-      } catch (error) {
-        console.error('Error fetching booking details:', error);
-        modalTitle.textContent = `Lab ${labName} — Not available`;
-        modalMessage.textContent = `Lab ${labName} is unavailable on ${date} during ${slot}.`;
-        modalPrimary.textContent = 'Not available';
-        modalPrimary.classList.add('disabled');
-        modalPrimary.onclick = null;
-        openModal();
-      }
+    } catch (e) {
+      console.error('Unbook error:', e);
+      showToast('Error connecting to server');
+      closeModal('confirmUnbookModalBackdrop');
     }
   });
+
+  document.getElementById('cancelUnbookBtn').addEventListener('click', () => closeModal('confirmUnbookModalBackdrop'));
+
+  // ═══ MANAGE LABS ═══
+
+  document.getElementById('btnManageLabs').addEventListener('click', () => openModal('manageLabsModalBackdrop'));
+  document.getElementById('manageLabsModalClose').addEventListener('click', () => closeModal('manageLabsModalBackdrop'));
+
+  // Add Lab
+  document.getElementById('btnAddLab').addEventListener('click', () => {
+    closeModal('manageLabsModalBackdrop');
+    document.getElementById('newLabName').value = '';
+    openModal('addLabModalBackdrop');
+  });
+  document.getElementById('addLabModalClose').addEventListener('click', () => closeModal('addLabModalBackdrop'));
+
+  document.getElementById('btnConfirmAddLab').addEventListener('click', async () => {
+    const name = document.getElementById('newLabName').value.trim();
+    if (!name) { showToast('Please enter a lab name'); return; }
+    try {
+      const res = await fetch('/api/labs/add/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+        body: JSON.stringify({ name })
+      });
+      const result = await res.json();
+      if (result.success) {
+        showToast(`Lab "${name}" added`);
+        closeModal('addLabModalBackdrop');
+        await fetchAllLabs();
+        await fetchWeekSchedule();
+      } else {
+        showToast(`Failed: ${result.error}`);
+      }
+    } catch (e) { showToast('Error connecting to server'); }
+  });
+
+  // Edit Labs
+  document.getElementById('btnEditLabs').addEventListener('click', () => {
+    closeModal('manageLabsModalBackdrop');
+    renderEditLabsList();
+    openModal('editLabsModalBackdrop');
+  });
+  document.getElementById('editLabsModalClose').addEventListener('click', () => closeModal('editLabsModalBackdrop'));
+
+  function renderEditLabsList() {
+    const ul = document.getElementById('editLabsList');
+    if (allLabs.length === 0) {
+      ul.innerHTML = '<li style="color:var(--lm-muted);text-align:center;padding:20px;">No labs found. Add a lab first.</li>';
+      return;
+    }
+    ul.innerHTML = '';
+    allLabs.forEach(lab => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span style="font-weight:600;">${lab.name}</span>
+        <button class="lm-btn ghost" style="padding:5px 10px;font-size:0.82rem;border-color:rgba(239,68,68,0.3);color:var(--lm-booked);" onclick="openConfirmRemove(${lab.id},'${lab.name}')"><i class="fas fa-trash"></i> Remove</button>`;
+      ul.appendChild(li);
+    });
+  }
+
+  // Remove Lab
+  let pendingRemovalLabId = null;
+
+  window.openConfirmRemove = function(id, name) {
+    pendingRemovalLabId = id;
+    document.getElementById('confirmRemoveMessage').textContent = `Remove lab "${name}"? This cannot be undone.`;
+    openModal('confirmRemoveModalBackdrop');
+  };
+
+  document.getElementById('cancelRemoveBtn').addEventListener('click', () => {
+    pendingRemovalLabId = null;
+    closeModal('confirmRemoveModalBackdrop');
+  });
+
+  document.getElementById('confirmRemoveBtn').addEventListener('click', async () => {
+    if (!pendingRemovalLabId) return;
+    try {
+      const res = await fetch(`/api/labs/${pendingRemovalLabId}/remove/`, {
+        method: 'DELETE',
+        headers: { 'X-CSRFToken': getCookie('csrftoken') }
+      });
+      const result = await res.json();
+      if (result.success) {
+        showToast('Lab removed');
+        closeModal('confirmRemoveModalBackdrop');
+        await fetchAllLabs();
+        renderEditLabsList();
+        await fetchWeekSchedule();
+      } else {
+        showToast(`Failed: ${result.error}`);
+        closeModal('confirmRemoveModalBackdrop');
+      }
+    } catch (e) {
+      showToast('Error connecting to server');
+      closeModal('confirmRemoveModalBackdrop');
+    }
+    pendingRemovalLabId = null;
+  });
+
+  // ═══ UPLOAD TIMETABLE ═══
+
+  document.getElementById('btnUploadTimetable').addEventListener('click', () => {
+    document.getElementById('timetableFile').value = '';
+    document.getElementById('uploadErrors').style.display = 'none';
+    openModal('uploadTimetableModalBackdrop');
+  });
+  document.getElementById('uploadTimetableClose').addEventListener('click', () => closeModal('uploadTimetableModalBackdrop'));
+
+  document.getElementById('btnConfirmUpload').addEventListener('click', async () => {
+    const fileInput = document.getElementById('timetableFile');
+    if (!fileInput.files.length) { showToast('Please select a CSV file'); return; }
+
+    const formData = new FormData();
+    formData.append('timetable_file', fileInput.files[0]);
+
+    try {
+      const res = await fetch('/api/lab-timetable/upload/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCookie('csrftoken') },
+        body: formData
+      });
+      const result = await res.json();
+      if (result.success) {
+        showToast(result.message);
+        if (result.errors && result.errors.length > 0) {
+          const errDiv = document.getElementById('uploadErrors');
+          errDiv.innerHTML = '<strong>Warnings:</strong><br>' + result.errors.join('<br>');
+          errDiv.style.display = 'block';
+        } else {
+          closeModal('uploadTimetableModalBackdrop');
+        }
+        await fetchWeekSchedule();
+      } else {
+        showToast(`Upload failed: ${result.error}`);
+      }
+    } catch (e) {
+      console.error('Upload error:', e);
+      showToast('Error connecting to server');
+    }
+  });
+
+  document.getElementById('btnClearTimetable').addEventListener('click', async () => {
+    if (!confirm('Clear ALL timetable entries? This cannot be undone.')) return;
+    try {
+      const res = await fetch('/api/lab-timetable/clear/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+        body: JSON.stringify({})
+      });
+      const result = await res.json();
+      if (result.success) {
+        showToast(result.message);
+        closeModal('uploadTimetableModalBackdrop');
+        await fetchWeekSchedule();
+      } else {
+        showToast(`Failed: ${result.error}`);
+      }
+    } catch (e) { showToast('Error connecting to server'); }
+  });
+
+  // ═══ MODAL CLOSE HANDLERS ═══
+
+  document.getElementById('slotModalClose').addEventListener('click', () => closeModal('slotModalBackdrop'));
+
+  // Close on backdrop click
+  ['slotModalBackdrop', 'manageLabsModalBackdrop', 'addLabModalBackdrop', 'editLabsModalBackdrop',
+   'confirmRemoveModalBackdrop', 'confirmUnbookModalBackdrop', 'uploadTimetableModalBackdrop'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', (e) => { if (e.target === el) closeModal(id); });
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      ['slotModalBackdrop', 'manageLabsModalBackdrop', 'addLabModalBackdrop', 'editLabsModalBackdrop',
+       'confirmRemoveModalBackdrop', 'confirmUnbookModalBackdrop', 'uploadTimetableModalBackdrop'].forEach(closeModal);
+    }
+  });
+
+  // ═══ INIT ═══
+  (async function init() {
+    await fetchAllLabs();
+    updateWeekLabel();
+    await fetchWeekSchedule();
+  })();
+
 </script>
 {% endblock %}
