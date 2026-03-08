@@ -9,7 +9,7 @@ from django.conf import settings
 from django.http import HttpResponse, FileResponse, JsonResponse
 from django.utils import timezone
 from django.utils.crypto import get_random_string
-from django.db.models import Avg, Max, Sum
+from django.db.models import Avg, Max, Sum, Q
 from django.views.decorators.http import require_http_methods
 from .models import JobOffer
 from .models import (
@@ -307,12 +307,18 @@ def manage_students_view(request):
                             college=request.user.college # Lock them to this TPC Admin's college
                         )
                         
+                        try:
+                            supply = int(request.POST.get('supply', 0))
+                        except ValueError:
+                            supply = 0
+
                         # 4. Create the Student Profile
                         Student.objects.create(
                             user=user,
                             roll_no=roll_no,
                             branch=branch,
-                            cgpa=cgpa
+                            cgpa=cgpa,
+                            supply=supply
                         )
 
                         # 5. Send Welcome Email
@@ -356,6 +362,11 @@ def manage_students_view(request):
                             resume_url = row[4] if row[4] else None
                             profile_picture_url = row[5] if row[5] else None
                             branch = row[10] if len(row) > 10 and row[10] else None
+                            try:
+                                supply_val = row[11].strip() if len(row) > 11 else '0'
+                                supply = int(supply_val) if supply_val.isdigit() else 0
+                            except Exception:
+                                supply = 0
 
                             with transaction.atomic():
                                 user = CustomUser.objects.create_user(
@@ -373,7 +384,8 @@ def manage_students_view(request):
                                     cgpa=cgpa,
                                     resume_url=resume_url,
                                     profile_picture_url=profile_picture_url,
-                                    branch=branch
+                                    branch=branch,
+                                    supply=supply
                                 )
                             
                             # --- Send the confirmation email ---
@@ -458,10 +470,17 @@ def placement_applications_view(request):
 @login_required
 @student_required
 def student_dashboard_view(request):
-    # Fetch approved drives that target the student's college
-    approved_drives = PlacementDrive.objects.filter(
-        status='Approved', colleges=request.user.college
-    ).order_by('-created_at').distinct()
+    # Fetch approved drives that target the student's college and where the student is eligible
+    try:
+        student_profile = request.user.student
+        approved_drives = PlacementDrive.objects.filter(
+            status='Approved', colleges=request.user.college,
+            allowed_supplies__gte=student_profile.supply
+        ).filter(
+            Q(minimum_cgpa__isnull=True) | Q(minimum_cgpa__lte=student_profile.cgpa)
+        ).order_by('-created_at').distinct()
+    except Exception:
+        approved_drives = PlacementDrive.objects.none()
     
     # Fetch the 5 most recent announcements for the student's college
     recent_announcements = Announcement.objects.filter(college=request.user.college).order_by('-date_posted')[:5]
@@ -774,8 +793,10 @@ def approve_drive_view(request, drive_id):
                 print(f"--- Finding eligible students for {drive.drive_name} (Min CGPA: {drive.minimum_cgpa}) ---")
                 
                 # Filter students meeting the CGPA criteria AND belonging to the drive's target colleges
+                # Additionally check if the student's supply count is within the drive's allowed_supplies.
                 eligible_students = Student.objects.filter(
                     cgpa__gte=drive.minimum_cgpa,
+                    supply__lte=drive.allowed_supplies,
                     user__college__in=drive.colleges.all()
                 ).select_related('user')
                 
@@ -1854,8 +1875,19 @@ def student_drives_board(request):
     # FIX: Changed 'date' to 'drive_date' to match your database!
     # FIX: Filter by the student's college AND ensure the drive is approved
     college = request.user.college
-    upcoming_drives = PlacementDrive.objects.filter(drive_date__gte=today, colleges=college, status='Approved').order_by('drive_date')
-    past_drives = PlacementDrive.objects.filter(drive_date__lt=today, colleges=college, status='Approved').order_by('-drive_date')
+    try:
+        student_profile = request.user.student
+        base_qs = PlacementDrive.objects.filter(
+            colleges=college, status='Approved',
+            allowed_supplies__gte=student_profile.supply
+        ).filter(
+            Q(minimum_cgpa__isnull=True) | Q(minimum_cgpa__lte=student_profile.cgpa)
+        )
+        upcoming_drives = base_qs.filter(drive_date__gte=today).order_by('drive_date')
+        past_drives = base_qs.filter(drive_date__lt=today).order_by('-drive_date')
+    except Exception:
+        upcoming_drives = PlacementDrive.objects.none()
+        past_drives = PlacementDrive.objects.none()
     
     # 2. Find out which drives the student has already applied to
     user_applications = JobApplication.objects.filter(student__user=request.user)
@@ -1884,7 +1916,17 @@ def apply_for_drive(request, drive_id):
         # 2. Fetch the drive
         drive = get_object_or_404(PlacementDrive, id=drive_id)
         
-        # 3. Check if they already applied (prevent double-clicking)
+        # 3. Check Eligibility (CGPA and Supplies)
+        student = request.user.student
+        if drive.minimum_cgpa is not None and student.cgpa < drive.minimum_cgpa:
+            messages.error(request, f"Not Eligible: Minimum CGPA required is {drive.minimum_cgpa}.")
+            return redirect('student-drives')
+            
+        if student.supply > drive.allowed_supplies:
+            messages.error(request, f"Not Eligible: Maximum allowed active supplies is {drive.allowed_supplies}.")
+            return redirect('student-drives')
+
+        # 4. Check if they already applied (prevent double-clicking)
         if not JobApplication.objects.filter(student__user=request.user, drive=drive).exists():
             JobApplication.objects.create(
                 student=request.user.student, 
@@ -2528,6 +2570,13 @@ def tpc_student_profile_view(request, student_id):
             student.roll_no = request.POST.get('roll_no')
             student.branch = request.POST.get('branch')
             student.cgpa = request.POST.get('cgpa')
+            
+            supply_val = request.POST.get('supply')
+            if supply_val is not None:
+                try:
+                    student.supply = int(supply_val)
+                except ValueError:
+                    pass
             
             student.user.save()
             student.save()

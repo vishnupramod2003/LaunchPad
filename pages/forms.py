@@ -100,12 +100,13 @@ class PlacementDriveForm(forms.ModelForm):
     """Form for creating recruitment drives"""
     class Meta:
         model = PlacementDrive
-        fields = ['drive_name', 'drive_date', 'position', 'minimum_cgpa', 'job_description']
+        fields = ['drive_name', 'drive_date', 'position', 'minimum_cgpa', 'allowed_supplies', 'job_description']
         widgets = {
             'drive_name': forms.TextInput(attrs={**common_attrs, 'placeholder': 'e.g., Summer Internship 2025'}),
             'drive_date': forms.DateInput(attrs={**common_attrs, 'type': 'date'}),
             'position': forms.TextInput(attrs={**common_attrs, 'placeholder': 'e.g., Software Engineer'}),
             'minimum_cgpa': forms.NumberInput(attrs={**common_attrs, 'step': '0.01', 'min': '0', 'max': '10', 'placeholder': 'e.g., 7.5'}),
+            'allowed_supplies': forms.NumberInput(attrs={**common_attrs, 'min': '0', 'placeholder': 'e.g., 0 for no active backlogs'}),
             'job_description': forms.Textarea(attrs={**common_attrs, 'rows': 4, 'placeholder': 'Describe the role, requirements, and responsibilities...'}),
         }
         labels = {
@@ -113,6 +114,7 @@ class PlacementDriveForm(forms.ModelForm):
             'drive_date': 'Drive Date',
             'position': 'Position',
             'minimum_cgpa': 'Minimum CGPA',
+            'allowed_supplies': 'Max Allowed Supplies',
             'job_description': 'Job Description',
         }
 

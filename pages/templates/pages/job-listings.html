@@ -83,6 +83,7 @@
             <th>Company</th>
             <th>Date</th>
             <th>Min CGPA</th>
+            <th>Max Supplies</th>
             <th>Status</th>
             <th>Actions</th>
           </tr>
@@ -95,6 +96,7 @@
             <td>{{ drive.user.last_name }}</td>
             <td>{{ drive.drive_date }}</td>
             <td>{{ drive.minimum_cgpa }}</td>
+            <td>{{ drive.allowed_supplies }}</td>
             <td>
               <span class="px-2 py-1 rounded-full text-xs font-semibold
                 {% if drive.status == 'Approved' %}bg-indigo-500/20 text-indigo-400

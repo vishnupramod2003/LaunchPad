@@ -6,30 +6,36 @@
   {% if messages %}
   <div class="mb-6 space-y-3">
     {% for message in messages %}
-    <div class="p-4 rounded-xl flex justify-between items-center shadow-lg border {% if message.tags == 'success' %}bg-emerald-500/10 border-emerald-500/30 text-emerald-400{% else %}bg-red-500/10 border-red-500/30 text-red-400{% endif %}">
+    <div
+      class="p-4 rounded-xl flex justify-between items-center shadow-lg border {% if message.tags == 'success' %}bg-emerald-500/10 border-emerald-500/30 text-emerald-400{% else %}bg-red-500/10 border-red-500/30 text-red-400{% endif %}">
       <div class="flex items-center">
-        <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %} mr-3 text-lg"></i>
+        <i
+          class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %} mr-3 text-lg"></i>
         <span class="font-medium">{{ message }}</span>
       </div>
-      <button onclick="this.parentElement.style.display='none'" class="opacity-70 hover:opacity-100 transition"><i class="fas fa-times"></i></button>
+      <button onclick="this.parentElement.style.display='none'" class="opacity-70 hover:opacity-100 transition"><i
+          class="fas fa-times"></i></button>
     </div>
     {% endfor %}
   </div>
   {% endif %}
 
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-    
+
     <div class="glass-card p-6 rounded-2xl border border-gray-700 text-center flex flex-col items-center">
       <div class="relative w-40 h-40 mb-4 group">
         {% if student.profile_image %}
-          <img src="{{ student.profile_image.url }}" alt="Profile Pic" class="w-full h-full rounded-full object-cover border-4 border-indigo-500/30">
+        <img src="{{ student.profile_image.url }}" alt="Profile Pic"
+          class="w-full h-full rounded-full object-cover border-4 border-indigo-500/30">
         {% else %}
-          <div class="w-full h-full rounded-full bg-indigo-500/20 flex items-center justify-center border-4 border-indigo-500/30">
-            <i class="fas fa-user text-5xl text-indigo-400"></i>
-          </div>
+        <div
+          class="w-full h-full rounded-full bg-indigo-500/20 flex items-center justify-center border-4 border-indigo-500/30">
+          <i class="fas fa-user text-5xl text-indigo-400"></i>
+        </div>
         {% endif %}
-        
-        <label for="profilePicInput" class="absolute inset-0 bg-black/60 rounded-full flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer transition duration-300">
+
+        <label for="profilePicInput"
+          class="absolute inset-0 bg-black/60 rounded-full flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer transition duration-300">
           <i class="fas fa-camera text-white text-xl mb-1"></i>
           <span class="text-white text-xs font-bold">Change</span>
         </label>
@@ -40,64 +46,88 @@
 
       <form method="POST" enctype="multipart/form-data" class="w-full">
         {% csrf_token %}
-        <input type="file" name="profile_pic" accept="image/*" id="profilePicInput" class="hidden" onchange="this.form.submit()">
-        <button type="button" onclick="document.getElementById('profilePicInput').click()" class="w-full py-2 rounded-lg border border-gray-600 hover:bg-gray-800 text-gray-300 transition flex items-center justify-center">
+        <input type="file" name="profile_pic" accept="image/*" id="profilePicInput" class="hidden"
+          onchange="this.form.submit()">
+        <button type="button" onclick="document.getElementById('profilePicInput').click()"
+          class="w-full py-2 rounded-lg border border-gray-600 hover:bg-gray-800 text-gray-300 transition flex items-center justify-center">
           <i class="fas fa-upload mr-2"></i> Upload New Picture
         </button>
       </form>
     </div>
 
     <div class="lg:col-span-2 space-y-6">
-      
+
       <div class="glass-card p-6 rounded-2xl border border-gray-700">
         <div class="flex justify-between items-center mb-6 border-b border-gray-700/50 pb-4">
-          <h3 class="text-xl font-bold text-white"><i class="fas fa-id-card text-indigo-400 mr-2"></i>Personal Details</h3>
-          <span class="px-3 py-1 bg-gray-800 text-gray-400 text-xs rounded-full border border-gray-700"><i class="fas fa-lock mr-1"></i> Read Only</span>
+          <h3 class="text-xl font-bold text-white"><i class="fas fa-id-card text-indigo-400 mr-2"></i>Personal Details
+          </h3>
+          <span class="px-3 py-1 bg-gray-800 text-gray-400 text-xs rounded-full border border-gray-700"><i
+              class="fas fa-lock mr-1"></i> Read Only</span>
         </div>
-        
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label class="block text-xs text-gray-500 uppercase tracking-wider mb-1">Full Name</label>
-            <p class="text-white font-medium bg-gray-800/50 p-3 rounded-lg border border-gray-700/50">{{ student.user.first_name }} {{ student.user.last_name }}</p>
+            <p class="text-white font-medium bg-gray-800/50 p-3 rounded-lg border border-gray-700/50">
+              {{ student.user.first_name }} {{ student.user.last_name }}</p>
           </div>
           <div>
             <label class="block text-xs text-gray-500 uppercase tracking-wider mb-1">Email Address</label>
-            <p class="text-white font-medium bg-gray-800/50 p-3 rounded-lg border border-gray-700/50">{{ student.user.email }}</p>
+            <p class="text-white font-medium bg-gray-800/50 p-3 rounded-lg border border-gray-700/50">
+              {{ student.user.email }}</p>
           </div>
           <div>
             <label class="block text-xs text-gray-500 uppercase tracking-wider mb-1">Branch</label>
-            <p class="text-white font-medium bg-gray-800/50 p-3 rounded-lg border border-gray-700/50">{{ student.branch|default:"Not Assigned" }}</p>
+            <p class="text-white font-medium bg-gray-800/50 p-3 rounded-lg border border-gray-700/50">
+              {{ student.branch|default:"Not Assigned" }}</p>
           </div>
           <div>
             <label class="block text-xs text-gray-500 uppercase tracking-wider mb-1">Current CGPA</label>
-            <p class="text-white font-medium bg-gray-800/50 p-3 rounded-lg border border-gray-700/50">{{ student.cgpa|default:"Not Assigned" }}</p>
+            <p class="text-white font-medium bg-gray-800/50 p-3 rounded-lg border border-gray-700/50">
+              {{ student.cgpa|default:"Not Assigned" }}</p>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 uppercase tracking-wider mb-1">Active Supplies</label>
+            <p class="text-white font-medium bg-gray-800/50 p-3 rounded-lg border border-gray-700/50">
+              {{ student.supply}}
+            </p>
           </div>
         </div>
-        <p class="text-xs text-gray-500 mt-4"><i class="fas fa-info-circle mr-1"></i> Contact your TPC Admin to update these locked details.</p>
+        <p class="text-xs text-gray-500 mt-4"><i class="fas fa-info-circle mr-1"></i> Contact your TPC Admin to update
+          these locked details.</p>
       </div>
 
       <div class="glass-card p-6 rounded-2xl border border-red-500/20 relative overflow-hidden">
         <div class="absolute top-0 right-0 w-32 h-32 bg-red-500/5 rounded-bl-full -z-10"></div>
-        
-        <h3 class="text-xl font-bold text-white mb-6 border-b border-gray-700/50 pb-4"><i class="fas fa-shield-alt text-red-400 mr-2"></i>Security Center</h3>
-        
+
+        <h3 class="text-xl font-bold text-white mb-6 border-b border-gray-700/50 pb-4"><i
+            class="fas fa-shield-alt text-red-400 mr-2"></i>Security Center</h3>
+
         <div id="passwordAlert" class="hidden p-3 rounded-lg mb-4 text-sm font-bold"></div>
 
         <div class="space-y-4 max-w-md">
           <div>
             <label class="block text-sm text-gray-400 mb-1">New Password</label>
-            <input type="password" id="newPassword" class="w-full p-3 rounded-lg bg-[#1e293b] border border-gray-600 text-white focus:border-indigo-500 focus:outline-none" placeholder="Minimum 8 characters">
+            <input type="password" id="newPassword"
+              class="w-full p-3 rounded-lg bg-[#1e293b] border border-gray-600 text-white focus:border-indigo-500 focus:outline-none"
+              placeholder="Minimum 8 characters">
           </div>
-          
-          <button type="button" id="sendOtpBtn" onclick="requestOTP()" class="px-6 py-2.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white font-bold transition flex items-center">
+
+          <button type="button" id="sendOtpBtn" onclick="requestOTP()"
+            class="px-6 py-2.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white font-bold transition flex items-center">
             <i class="fas fa-paper-plane mr-2"></i> Request OTP via Email
           </button>
 
-          <div id="otpSection" class="hidden mt-6 p-5 border border-indigo-500/30 rounded-xl bg-indigo-500/5 animate-fade-in">
-            <p class="text-sm text-indigo-300 mb-3"><i class="fas fa-envelope-open-text mr-1"></i> An OTP has been sent to <strong>{{ student.user.email }}</strong></p>
-            <input type="text" id="otpCode" class="w-full p-3 text-center tracking-[0.5em] text-xl font-bold rounded-lg bg-[#1e293b] border border-indigo-500/50 text-white focus:border-indigo-500 focus:outline-none mb-3" placeholder="------" maxlength="6">
-            
-            <button type="button" id="confirmBtn" onclick="verifyOTP()" class="w-full py-3 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition flex items-center justify-center">
+          <div id="otpSection"
+            class="hidden mt-6 p-5 border border-indigo-500/30 rounded-xl bg-indigo-500/5 animate-fade-in">
+            <p class="text-sm text-indigo-300 mb-3"><i class="fas fa-envelope-open-text mr-1"></i> An OTP has been sent
+              to <strong>{{ student.user.email }}</strong></p>
+            <input type="text" id="otpCode"
+              class="w-full p-3 text-center tracking-[0.5em] text-xl font-bold rounded-lg bg-[#1e293b] border border-indigo-500/50 text-white focus:border-indigo-500 focus:outline-none mb-3"
+              placeholder="------" maxlength="6">
+
+            <button type="button" id="confirmBtn" onclick="verifyOTP()"
+              class="w-full py-3 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition flex items-center justify-center">
               <i class="fas fa-lock mr-2"></i> Confirm & Change Password
             </button>
           </div>
@@ -136,7 +166,7 @@
   function requestOTP() {
     const newPassword = document.getElementById('newPassword').value;
     const btn = document.getElementById('sendOtpBtn');
-    
+
     if (newPassword.length < 8) {
       showAlert("Password must be at least 8 characters.", false);
       return;
@@ -152,21 +182,21 @@
         'Content-Type': 'application/json'
       }
     })
-    .then(res => res.json())
-    .then(data => {
-      btn.innerHTML = '<i class="fas fa-check mr-2"></i> Sent';
-      if (data.status === 'success') {
-        document.getElementById('otpSection').classList.remove('hidden');
-        showAlert(data.message, true);
-      } else {
-        showAlert(data.message, false);
+      .then(res => res.json())
+      .then(data => {
+        btn.innerHTML = '<i class="fas fa-check mr-2"></i> Sent';
+        if (data.status === 'success') {
+          document.getElementById('otpSection').classList.remove('hidden');
+          showAlert(data.message, true);
+        } else {
+          showAlert(data.message, false);
+          btn.disabled = false;
+        }
+      })
+      .catch(err => {
+        showAlert("Network error. Please try again.", false);
         btn.disabled = false;
-      }
-    })
-    .catch(err => {
-      showAlert("Network error. Please try again.", false);
-      btn.disabled = false;
-    });
+      });
   }
 
   function verifyOTP() {
@@ -190,21 +220,21 @@
       },
       body: JSON.stringify({ otp: otp, new_password: newPassword })
     })
-    .then(res => res.json())
-    .then(data => {
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-lock mr-2"></i> Confirm & Change Password';
-      if (data.status === 'success') {
-        showAlert("Password updated successfully! You can now use it to log in.", true);
-        document.getElementById('otpSection').classList.add('hidden');
-        document.getElementById('newPassword').value = '';
-        document.getElementById('otpCode').value = '';
-        document.getElementById('sendOtpBtn').disabled = false;
-        document.getElementById('sendOtpBtn').innerHTML = '<i class="fas fa-paper-plane mr-2"></i> Request OTP via Email';
-      } else {
-        showAlert(data.message, false);
-      }
-    });
+      .then(res => res.json())
+      .then(data => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-lock mr-2"></i> Confirm & Change Password';
+        if (data.status === 'success') {
+          showAlert("Password updated successfully! You can now use it to log in.", true);
+          document.getElementById('otpSection').classList.add('hidden');
+          document.getElementById('newPassword').value = '';
+          document.getElementById('otpCode').value = '';
+          document.getElementById('sendOtpBtn').disabled = false;
+          document.getElementById('sendOtpBtn').innerHTML = '<i class="fas fa-paper-plane mr-2"></i> Request OTP via Email';
+        } else {
+          showAlert(data.message, false);
+        }
+      });
   }
 </script>
 {% endblock %}

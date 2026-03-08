@@ -94,6 +94,7 @@ class Student(models.Model):
     resume_url = models.URLField(max_length=255, null=True, blank=True) # Increased length
     profile_picture_url = models.URLField(max_length=255, null=True, blank=True) # Increased length
     branch = models.CharField(max_length=100, null=True, blank=True)
+    supply = models.IntegerField(default=0, help_text="Number of active supplies/backlogs")
     profile_image = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
     is_blacklisted = models.BooleanField(default=False)
 
@@ -146,6 +147,7 @@ class PlacementDrive(models.Model):
     drive_date = models.DateField()
     position = models.CharField(max_length=200)
     minimum_cgpa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
+    allowed_supplies = models.IntegerField(default=0, help_text="Maximum number of active supplies allowed for eligibility")
     job_description = models.TextField()
     colleges = models.ManyToManyField('CollegePartner', blank=True, related_name='drives')
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='Pending')
