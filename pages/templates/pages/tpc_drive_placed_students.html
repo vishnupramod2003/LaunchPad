@@ -30,8 +30,8 @@
 {% block content %}
 <div class="p-4 md:p-6 lg:p-8 animate-fade-in dashboard-content w-full">
   <div class="mb-6 flex justify-between items-center">
-    <p class="text-[var(--text-secondary)]">Showing job offers and placements for <strong>{{ drive.user.last_name
-        }}</strong>.</p>
+    <p class="text-[var(--text-secondary)]">Showing job offers and placements for <strong>{{ drive.user.last_name }}
+      </strong>.</p>
     <a href="{% url 'tpc-placed-students' %}"
       class="px-4 py-2 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg hover:bg-black/5 transition flex items-center gap-2">
       <i class="fas fa-arrow-left"></i> Back to Drives
@@ -56,8 +56,8 @@
         <tbody>
           {% for offer in offers %}
           <tr class="hover:bg-black/5 transition">
-            <td class="font-medium text-[var(--accent-color)]">{{ offer.student.user.first_name }} {{
-              offer.student.user.last_name }}</td>
+            <td class="font-medium text-[var(--accent-color)]">{{ offer.student.user.first_name }}
+              {{ offer.student.user.last_name }}</td>
             <td>{{ offer.student.user.email }}</td>
             <td>{{ offer.student.roll_no|default:"N/A" }}</td>
             <td>{{ offer.position }}</td>

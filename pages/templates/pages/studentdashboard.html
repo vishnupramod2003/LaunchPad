@@ -160,7 +160,19 @@
 
           <div class="flex flex-col items-end gap-2">
             <span class="text-xs font-medium" style="color: var(--text-secondary);">{{ drive.drive_date }}</span>
-            {% if drive.id in applied_drive_ids %}
+            {% if drive.drive_date < today %}
+                {% if drive.id in applied_drive_ids %}
+                <button disabled onclick="event.stopPropagation()"
+                  class="px-4 py-1.5 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 shadow-sm rounded-lg text-sm font-bold cursor-not-allowed transition">
+                  <i class="fas fa-flag-checkered mr-1"></i> Finished
+                </button>
+                {% else %}
+                <button disabled onclick="event.stopPropagation()"
+                  class="px-4 py-1.5 bg-red-500/10 text-red-500 border border-red-500/20 shadow-sm rounded-lg text-sm font-bold cursor-not-allowed transition">
+                  <i class="fas fa-times-circle mr-1"></i> Expired
+                </button>
+                {% endif %}
+            {% elif drive.id in applied_drive_ids %}
             <button disabled onclick="event.stopPropagation()"
               class="px-4 py-1.5 bg-gray-500/10 text-gray-400 border border-gray-500/20 shadow-sm rounded-lg text-sm font-bold cursor-not-allowed transition">
               <i class="fas fa-check-circle mr-1"></i> Applied
