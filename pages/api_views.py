@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404
 from django.db.models import Q
 from .models import PlacementDrive, JobApplication, Student, StudentResume, CustomUser, TrainingSession, AlumniPost, AlumniReply, Notification, OTPVerification
 import random
-from django.core.mail import send_mail
+from .utils import send_mail_async as send_mail
 from django.conf import settings as django_settings
 from .serializers import (
     LoginSerializer, PlacementDriveSerializer, JobApplicationSerializer, 

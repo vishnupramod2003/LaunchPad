@@ -4,7 +4,7 @@ from django.contrib.auth import logout, authenticate, login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.db import transaction, IntegrityError
-from django.core.mail import send_mail, send_mass_mail
+from .utils import send_mail_async as send_mail, send_mass_mail_async as send_mass_mail
 from django.conf import settings
 from django.http import HttpResponse, FileResponse, JsonResponse
 from django.utils import timezone
