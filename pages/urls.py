@@ -1,4 +1,4 @@
-﻿from django.urls import path, include
+from django.urls import path, include
 from . import views
 from . import api_views # Import API views
 from django.contrib.auth import views as auth_views
@@ -106,5 +106,9 @@ urlpatterns = [
     path('api/change-password/', views.verify_otp_and_change_password, name='change_password'),
     path('tpc-admin/student/<int:student_id>/', views.tpc_student_profile_view, name='tpc-student-profile'),
     path('tpc-admin/training/<int:session_id>/report/', views.download_training_report, name='download-training-report'),
+
+    # Forgot / Reset Password
+    path('forgot-password/', views.forgot_password_view, name='forgot-password'),
+    path('reset-password/<str:token>/', views.reset_password_view, name='reset-password'),
 
 ]

@@ -764,6 +764,97 @@ def custom_login_view(request):
     return render(request, 'pages/login.html', {'form': form})
 
 
+# ---------------------------------------------------------------------------
+# Forgot Password / Reset Password Views
+# ---------------------------------------------------------------------------
+
+def forgot_password_view(request):
+    """Step 1: User enters their email → receive a reset link."""
+    from .models import PasswordResetToken
+
+    email_sent = False  # Used to show the success banner in the template
+
+    if request.method == 'POST':
+        email = request.POST.get('email', '').strip()
+
+        # Always show the same success message to prevent account enumeration
+        email_sent = True
+
+        try:
+            user = CustomUser.objects.get(email=email)
+
+            # Invalidate any previous unused tokens for this user
+            PasswordResetToken.objects.filter(user=user, is_used=False).delete()
+
+            # Create a new secure token
+            token = get_random_string(48)
+            PasswordResetToken.objects.create(user=user, token=token)
+
+            # Build the reset URL
+            reset_url = request.build_absolute_uri(f'/reset-password/{token}/')
+
+            # Send the email
+            subject = 'LaunchPad – Password Reset Request'
+            body = (
+                f"Hi {user.first_name or user.username},\n\n"
+                f"We received a request to reset your LaunchPad password.\n\n"
+                f"Click the link below to set a new password (valid for 1 hour):\n"
+                f"{reset_url}\n\n"
+                f"If you did not request this, you can safely ignore this email — "
+                f"your password will remain unchanged.\n\n"
+                f"Best regards,\nThe LaunchPad Team"
+            )
+            send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [email], fail_silently=True)
+
+        except CustomUser.DoesNotExist:
+            pass  # Silently ignore unknown emails
+
+    return render(request, 'pages/forgot_password.html', {'email_sent': email_sent})
+
+
+def reset_password_view(request, token):
+    """Step 2: User clicks the emailed link and sets a new password."""
+    from .models import PasswordResetToken
+
+    try:
+        reset_token = PasswordResetToken.objects.get(token=token)
+    except PasswordResetToken.DoesNotExist:
+        return render(request, 'pages/reset_password.html', {'invalid': True})
+
+    if not reset_token.is_valid():
+        return render(request, 'pages/reset_password.html', {'invalid': True})
+
+    if request.method == 'POST':
+        new_password = request.POST.get('new_password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+
+        if len(new_password) < 8:
+            return render(request, 'pages/reset_password.html', {
+                'token': token,
+                'error': 'Password must be at least 8 characters long.'
+            })
+
+        if new_password != confirm_password:
+            return render(request, 'pages/reset_password.html', {
+                'token': token,
+                'error': 'Passwords do not match. Please try again.'
+            })
+
+        # Set the new password
+        user = reset_token.user
+        user.set_password(new_password)
+        user.save()
+
+        # Mark token as used
+        reset_token.is_used = True
+        reset_token.save()
+
+        messages.success(request, 'Your password has been reset successfully. You can now log in.')
+        return redirect('login')
+
+    return render(request, 'pages/reset_password.html', {'token': token})
+
+
 @login_required
 @tpc_admin_required
 def approve_drive_view(request, drive_id):
