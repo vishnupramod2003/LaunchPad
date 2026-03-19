@@ -82,6 +82,7 @@ urlpatterns = [
     path('api/v1/profile-photo/', api_views.ProfilePhotoAPI.as_view(), name='api-profile-photo'),
     path('api/v1/request-otp/', api_views.RequestOTPAPI.as_view(), name='api-request-otp'),
     path('api/v1/change-password/', api_views.ChangePasswordAPI.as_view(), name='api-change-password'),
+    path('api/v1/forgot-password/', api_views.ForgotPasswordAPI.as_view(), name='api-forgot-password'),
     path('student/drives/', views.student_drives_board, name='student-drives'),
     path('student/drives/<int:drive_id>/apply/', views.apply_for_drive, name='apply-drive'),
     path('student/drives/<int:drive_id>/feedback/', views.submit_drive_feedback, name='submit-feedback'),
