@@ -88,8 +88,6 @@ def college_partner_view(request):
 
     return render(request, 'pages/college-partner.html', {'form': form})
 
-# pages/views.py
-
 
 
 def college_request_view(request):
@@ -274,10 +272,6 @@ def manage_students_view(request):
 
     if request.method == 'POST':
         action = request.POST.get('action')
-
-        # =========================================================
-        # LOGIC 1: SINGLE STUDENT ADDITION (From Modal)
-        # =========================================================
         if action == 'add_single':
             first_name = request.POST.get('first_name', '').strip()
             last_name = request.POST.get('last_name', '').strip()
@@ -294,7 +288,7 @@ def manage_students_view(request):
                     with transaction.atomic():
                         # 2. Generate secure credentials
                         temp_password = get_random_string(length=10)
-                        username = roll_no  # Using Roll Number as their login Username
+                        username = roll_no
 
                         # 3. Create the Base User
                         user = CustomUser.objects.create_user(
@@ -304,7 +298,7 @@ def manage_students_view(request):
                             first_name=first_name,
                             last_name=last_name,
                             role=CustomUser.Role.STUDENT,
-                            college=request.user.college # Lock them to this TPC Admin's college
+                            college=request.user.college 
                         )
                         
                         try:
@@ -331,10 +325,6 @@ def manage_students_view(request):
                     messages.error(request, f"An unexpected error occurred: {e}")
             
             return redirect('manage-students')
-
-        # =========================================================
-        # LOGIC 2: BULK CSV UPLOAD (Existing logic)
-        # =========================================================
         else:
             upload_form = StudentDataUploadForm(request.POST, request.FILES)
             if upload_form.is_valid():
@@ -349,14 +339,13 @@ def manage_students_view(request):
                     errors = []
 
                     for i, row in enumerate(reader):
-                        # --- Keep track of the plain text password ---
-                        plain_password = None # Initialize
+                        plain_password = None
                         try:
-                            user_id = row[6] # Username
+                            user_id = row[6] 
                             first_name = row[1]
                             last_name = row[2]
                             email = row[8]
-                            plain_password = row[7] # Store the password from CSV
+                            plain_password = row[7]
                             roll_no = row[9]
                             cgpa = row[3] if row[3] else None
                             resume_url = row[4] if row[4] else None
@@ -372,11 +361,11 @@ def manage_students_view(request):
                                 user = CustomUser.objects.create_user(
                                     username=user_id,
                                     email=email,
-                                    password=plain_password, # Use the password here
+                                    password=plain_password,
                                     first_name=first_name,
                                     last_name=last_name,
-                                    role=CustomUser.Role.STUDENT,  # Set role to STUDENT
-                                    college=request.user.college  # Assign to same college as TPC Admin
+                                    role=CustomUser.Role.STUDENT,  
+                                    college=request.user.college  
                                 )
                                 Student.objects.create(
                                     user=user,
@@ -388,7 +377,6 @@ def manage_students_view(request):
                                     supply=supply
                                 )
                             
-                            # --- Send the confirmation email ---
                             subject = 'Welcome to LaunchPad!'
                             message = f"""Hi {first_name},
 
@@ -403,7 +391,7 @@ Please log in and consider changing your password soon.
 Welcome aboard!
 The LaunchPad Team"""
                             
-                            from_email = 'noreply@launchpad.com' # Or your desired sender address
+                            from_email = 'noreply@launchpad.com'
                             recipient_list = [email]
 
                             send_mail(subject, message, from_email, recipient_list, fail_silently=False)
@@ -520,7 +508,6 @@ def student_dashboard_view(request):
 def student_offer_action(request, offer_id, action):
     """Handles the student clicking Accept or Reject on an offer and notifies the company"""
     if request.method == 'POST':
-        # Ensure the offer belongs to the logged-in student (Security check!)
         offer = get_object_or_404(JobOffer, id=offer_id, student=request.user.student)
         
         # Grab details for the email
@@ -562,7 +549,7 @@ def student_offer_action(request, offer_id, action):
                     message,
                     settings.DEFAULT_FROM_EMAIL,
                     [company_email],
-                    fail_silently=True, # Set to True so if the email fails, it doesn't crash the student's dashboard
+                    fail_silently=True,
                 )
             except Exception as e:
                 print(f"Error sending offer notification email to company: {e}")
@@ -600,25 +587,21 @@ def tpc_admin_view(request):
 
     # --- 2. Live Counts for Quick Stats ---
     try:
-        # 👉 FIX 1: Filter students by this exact college
         total_students = CustomUser.objects.filter(
             role='STUDENT', 
             college=request.user.college
         ).count()
         
-        # 👉 FIX 2: Count real pending applications for this college's students
         pending_applications = JobApplication.objects.filter(
             status='Pending', 
             student__user__college=request.user.college
         ).count()
         
-        # 👉 FIX 3: Count real active jobs approved for this college
         active_jobs = PlacementDrive.objects.filter(
             status='Approved', 
             colleges=request.user.college
         ).count()
         
-        # 👉 FIX 4: Count upcoming drives targeted at this college
         upcoming_drives = PlacementDrive.objects.filter(
             drive_date__gte=timezone.now().date(), 
             colleges=request.user.college
@@ -631,7 +614,6 @@ def tpc_admin_view(request):
         total_students = 0
         upcoming_drives = 0
 
-    # --- 3. Gather Chart Data grouped by Year ---
     stats = PlacementStatistic.objects.filter(college=request.user.college).select_related('branch').order_by('-passing_year')
     
     placement_data = {}
@@ -645,7 +627,6 @@ def tpc_admin_view(request):
             placement_data[year] = {'branches': {}}
         placement_data[year]['branches'][stat.branch.code] = stat.placed_students
 
-    # Fetch all Company users to populate the TPC Admin's chat contact list
     companies = CustomUser.objects.filter(role='COMPANY')
 
     context = {
@@ -880,17 +861,14 @@ def poster_generation_view(request, drive_id):
     """
     from urllib.parse import quote_plus
     
-    # Ensure URL is valid and drive belongs to this college
     drive = get_object_or_404(PlacementDrive, id=drive_id, colleges=request.user.college)
     
-    # Fetch JobOffers mapping to this drive only!
     offer_records = JobOffer.objects.filter(drive=drive).select_related('student__user').order_by('-package')
     
     placements = []
     for i, offer in enumerate(offer_records):
         name = f"{offer.student.user.first_name} {offer.student.user.last_name}"
         
-        # Determine image URL
         if offer.student.profile_image:
             if hasattr(offer.student.profile_image, 'url'):
                 image = request.build_absolute_uri(offer.student.profile_image.url)
@@ -903,7 +881,7 @@ def poster_generation_view(request, drive_id):
         placements.append({
             'id': i,
             'name': name,
-            'company': drive.user.last_name,  # Company name stored in last_name during registration approval
+            'company': drive.user.last_name, 
             'role': offer.position,
             'package': float(offer.package),
             'branch': offer.student.branch, 
