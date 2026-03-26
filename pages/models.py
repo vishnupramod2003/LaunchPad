@@ -166,6 +166,14 @@ class PlacementDrive(models.Model):
         ('Rejected', 'Rejected'),
     ]
 
+    PLACED_CRITERIA_CHOICES = [
+        ('All', 'Send to all'),
+        ('Twice', 'Twice their highest LPA'),
+        ('Thrice', 'Thrice their highest LPA'),
+        ('Custom', 'Custom LPA'),
+    ]
+
+
     user = models.ForeignKey(CustomUser, on_delete=models.CASCADE)  # The company user
     drive_name = models.CharField(max_length=200)
     drive_date = models.DateField()
@@ -175,6 +183,12 @@ class PlacementDrive(models.Model):
     job_description = models.TextField()
     colleges = models.ManyToManyField('CollegePartner', blank=True, related_name='drives')
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='Pending')
+    
+    # New Fields for Placed Student Criteria
+    placed_student_criteria = models.CharField(max_length=20, choices=PLACED_CRITERIA_CHOICES, default='All')
+    drive_lpa = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True, help_text="Used to calculate twice/thrice criteria")
+    custom_lpa_threshold = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True, help_text="Custom LPA max limit for placed students")
+    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -441,3 +455,22 @@ class OTPVerification(models.Model):
 
     def __str__(self):
         return f"OTP for {self.user.username}"
+
+
+class PasswordResetToken(models.Model):
+    """Stores secure password-reset tokens sent via email link"""
+    user = models.ForeignKey(
+        CustomUser, on_delete=models.CASCADE, related_name='password_reset_tokens'
+    )
+    token = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_used = models.BooleanField(default=False)
+
+    def is_valid(self):
+        """Token is valid for 1 hour and has not been used."""
+        if self.is_used:
+            return False
+        return (timezone.now() - self.created_at).total_seconds() < 3600
+
+    def __str__(self):
+        return f"PasswordResetToken for {self.user.username}"

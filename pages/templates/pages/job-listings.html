@@ -109,17 +109,19 @@
             <td class="flex items-center gap-2">
 
               {% if drive.status == 'Pending' %}
-              <form method="POST" action="{% url 'approve-drive' drive.id %}" class="inline-flex m-0">
-                {% csrf_token %}
-                <button type="submit" name="action" value="approve"
+              <div class="inline-flex m-0">
+                <button type="button" onclick="openApproveModal('{{ drive.id }}', '{{ drive.drive_name|escapejs }}')"
                   class="approve mr-2 px-3 py-1 text-white rounded text-sm transition">
                   Approve
                 </button>
-                <button type="submit" name="action" value="reject"
-                  class="reject px-3 py-1 text-white rounded text-sm transition">
-                  Reject
-                </button>
-              </form>
+                <form method="POST" action="{% url 'approve-drive' drive.id %}" class="inline-flex m-0">
+                  {% csrf_token %}
+                  <button type="submit" name="action" value="reject"
+                    class="reject px-3 py-1 text-white rounded text-sm transition">
+                    Reject
+                  </button>
+                </form>
+              </div>
 
               {% elif drive.status == 'Approved' %}
               <a href="{% url 'download-feedback-pdf' drive.id %}" title="Download Student Feedback"
@@ -148,4 +150,92 @@
     </div>
   </section>
 </div>
+
+<!-- Approve Drive Modal -->
+<div id="approveModal" class="fixed inset-0 hidden items-center justify-center z-50 bg-black/60 backdrop-blur-sm">
+  <div class="bg-[var(--bg-dropdown)] rounded-xl border border-[var(--border-color)] p-6 w-full max-w-md shadow-2xl transform transition-all">
+    <div class="flex justify-between items-center border-b border-[var(--border-color)] pb-3 mb-4">
+      <h3 class="text-xl font-semibold text-[var(--text-primary)]">Approve Drive</h3>
+      <button type="button" onclick="closeApproveModal()" class="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <p class="mb-4 text-sm text-[var(--text-secondary)]">Approving <span id="modalDriveName" class="font-bold text-[var(--text-primary)]"></span></p>
+
+    <!-- Use javascript to submit form to correct URL -->
+    <form id="approveForm" method="POST" action="">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="approve">
+
+      <div class="mb-4">
+        <label class="block text-sm font-medium mb-1 text-[var(--text-secondary)]">Placed Student Criteria</label>
+        <select name="placed_student_criteria" id="id_placed_student_criteria"
+          class="w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg px-4 py-2 text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/50 appearance-none cursor-pointer"
+          onchange="toggleLpaFields()">
+          <option value="All" class="bg-[var(--bg-dropdown)] text-[var(--text-primary)]">Send to all</option>
+          <option value="Twice" class="bg-[var(--bg-dropdown)] text-[var(--text-primary)]">Twice their highest LPA</option>
+          <option value="Thrice" class="bg-[var(--bg-dropdown)] text-[var(--text-primary)]">Thrice their highest LPA</option>
+          <option value="Custom" class="bg-[var(--bg-dropdown)] text-[var(--text-primary)]">Custom LPA threshold</option>
+        </select>
+        <p class="text-xs text-[var(--text-secondary)] opacity-70 mt-1">Determine if already-placed students receive this drive based on their current package.</p>
+      </div>
+ 
+      <div class="mb-4 hidden" id="customLpaContainer">
+        <label class="block text-sm font-medium mb-1 text-[var(--text-secondary)]">Custom LPA Max Threshold</label>
+        <input type="number" step="0.01" name="custom_lpa_threshold" id="id_custom_lpa_threshold"
+          class="w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg px-4 py-2 text-[var(--text-primary)] placeholder-[var(--text-secondary)] opacity-70 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+          placeholder="e.g. 8.0">
+        <p class="text-xs text-[var(--text-secondary)] opacity-70 mt-1">Only students placed below this LPA will see the drive.</p>
+      </div>
+
+      <div class="flex justify-end gap-3 mt-6">
+        <button type="button" onclick="closeApproveModal()"
+          class="px-4 py-2 border border-[var(--border-color)] rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition">
+          Cancel
+        </button>
+        <button type="submit"
+          class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition font-medium">
+          Confirm Approval
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openApproveModal(driveId, driveName) {
+    document.getElementById('modalDriveName').textContent = driveName;
+    
+    // Build the URL temporarily using a zero id, then replace it with the dynamic id
+    const baseUrl = "{% url 'approve-drive' 0 %}".replace('0', driveId);
+    document.getElementById('approveForm').action = baseUrl;
+    
+    // Reset dropdown to default and hide child containers
+    document.getElementById('id_placed_student_criteria').value = 'All';
+    toggleLpaFields();
+
+    document.getElementById('approveModal').classList.remove('hidden');
+    document.getElementById('approveModal').classList.add('flex');
+  }
+
+  function closeApproveModal() {
+    document.getElementById('approveModal').classList.add('hidden');
+    document.getElementById('approveModal').classList.remove('flex');
+  }
+
+  function toggleLpaFields() {
+    const criteria = document.getElementById('id_placed_student_criteria').value;
+    const customLpaContainer = document.getElementById('customLpaContainer');
+    const customLpaInput = document.getElementById('id_custom_lpa_threshold');
+
+    if (criteria === 'Custom') {
+      customLpaContainer.classList.remove('hidden');
+      customLpaInput.required = true;
+    } else {
+      customLpaContainer.classList.add('hidden');
+      customLpaInput.required = false;
+    }
+  }
+</script>
 {% endblock %}

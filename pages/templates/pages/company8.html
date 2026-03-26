@@ -320,7 +320,13 @@
                 <label class="block text-sm text-gray-400 mb-1">Position</label>
                 <input type="text" name="position"
                   class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent"
-                  placeholder="e.g., Software Engineer">
+                  placeholder="e.g., Software Engineer" required>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-400 mb-1">Package (LPA)</label>
+                <input type="number" step="0.01" name="drive_lpa"
+                  class="w-full p-2 rounded-lg border border-indigo-500/20 bg-transparent"
+                  placeholder="e.g., 10.5" required>
               </div>
             </div>
           </div>
@@ -449,7 +455,7 @@
                   data-name="{{ drive.drive_name }}" data-position="{{ drive.position }}"
                   data-date="{{ drive.drive_date }}" data-cgpa="{{ drive.minimum_cgpa }}"
                   data-supplies="{{ drive.allowed_supplies }}" data-description="{{ drive.job_description|escapejs }}"
-                  data-status="{{ drive.status }}"
+                  data-status="{{ drive.status }}" data-lpa="{{ drive.drive_lpa }}"
                   data-colleges='[{% for c in drive.colleges.all %}"{{ c.college.college_name }}"{% if not forloop.last %},{% endif %}{% endfor %}]'>
                   <i class="fas fa-eye mr-1"></i> View
                 </button>
@@ -939,45 +945,48 @@
             </button>
           </div>
 
-          <div class="space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-indigo-500/20">
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pb-4 border-b border-indigo-500/20">
               <div>
-                <p class="text-sm text-gray-400 mb-1">Position</p>
-                <p class="text-lg font-medium text-white" id="modalPosition">-</p>
+                <p class="text-xs text-gray-400 mb-0.5">Position</p>
+                <p class="text-base font-medium text-white" id="modalPosition">-</p>
               </div>
               <div>
-                <p class="text-sm text-gray-400 mb-1">Drive Date</p>
-                <p class="text-lg font-medium text-white" id="modalDate">-</p>
+                <p class="text-xs text-gray-400 mb-0.5">Drive Date</p>
+                <p class="text-base font-medium text-white" id="modalDate">-</p>
               </div>
               <div>
-                <p class="text-sm text-gray-400 mb-1">Minimum CGPA</p>
-                <p class="text-lg font-medium text-white" id="modalCGPA">-</p>
+                <p class="text-xs text-gray-400 mb-0.5">Minimum CGPA</p>
+                <p class="text-base font-medium text-white" id="modalCGPA">-</p>
               </div>
               <div>
-                <p class="text-sm text-gray-400 mb-1">Max Supplies Allowed</p>
-                <p class="text-lg font-medium text-white" id="modalSupplies">-</p>
+                <p class="text-xs text-gray-400 mb-0.5">Max Supplies</p>
+                <p class="text-base font-medium text-white" id="modalSupplies">-</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400 mb-0.5">Package (LPA)</p>
+                <p class="text-base font-medium text-white" id="modalLPA">-</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400 mb-0.5">Status</p>
+                <span id="modalStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold shadow-sm inline-block">
+                  -
+                </span>
               </div>
             </div>
 
             <div>
-              <p class="text-sm text-gray-400 mb-2">Job Description</p>
-              <div class="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/10 min-h-[100px]">
-                <p class="text-sm text-gray-200 leading-relaxed whitespace-pre-wrap" id="modalDescription">-</p>
+              <p class="text-xs text-gray-400 mb-1.5">Job Description</p>
+              <div class="p-3 rounded-lg bg-indigo-500/5 border border-indigo-500/10 max-h-[120px] overflow-y-auto">
+                <p class="text-xs text-gray-200 leading-relaxed whitespace-pre-wrap" id="modalDescription">-</p>
               </div>
             </div>
 
-            <div>
-              <p class="text-sm text-gray-400 mb-2">Targeted Colleges</p>
-              <div class="flex flex-wrap gap-2" id="modalCollegesList">
+            <div class="pb-2">
+              <p class="text-xs text-gray-400 mb-1.5">Targeted Colleges</p>
+              <div class="flex flex-wrap gap-1.5" id="modalCollegesList">
                 <!-- Colleges will be injected here -->
               </div>
-            </div>
-
-            <div>
-              <p class="text-sm text-gray-400 mb-1">Current Status</p>
-              <span id="modalStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold shadow-sm inline-block mt-1">
-                -
-              </span>
             </div>
           </div>
         </div>
@@ -1410,6 +1419,7 @@
         const supplies = btn.getAttribute('data-supplies');
         const description = btn.getAttribute('data-description');
         const status = btn.getAttribute('data-status');
+        const lpa = btn.getAttribute('data-lpa');
         const colleges = JSON.parse(btn.getAttribute('data-colleges') || '[]');
 
         // Populate modal
@@ -1418,6 +1428,7 @@
         document.getElementById('modalDate').textContent = date;
         document.getElementById('modalCGPA').textContent = cgpa;
         document.getElementById('modalSupplies').textContent = supplies;
+        document.getElementById('modalLPA').textContent = lpa ? lpa + ' LPA' : 'Not Specified';
         document.getElementById('modalDescription').textContent = description;
 
         // Colleges list

@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404
 from django.db.models import Q
 from .models import PlacementDrive, JobApplication, Student, StudentResume, CustomUser, TrainingSession, AlumniPost, AlumniReply, Notification, OTPVerification
 import random
-from django.core.mail import send_mail
+from .utils import send_mail_async as send_mail
 from django.conf import settings as django_settings
 from .serializers import (
     LoginSerializer, PlacementDriveSerializer, JobApplicationSerializer, 
@@ -345,4 +345,52 @@ class ChangePasswordAPI(APIView):
                 {"status": "error", "message": "Please request an OTP first."},
                 status=status.HTTP_400_BAD_REQUEST
             )
+
+class ForgotPasswordAPI(APIView):
+    """Generates a password reset link and emails it to the user. Same logic as web app."""
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        email = request.data.get('email', '').strip()
+        
+        # We always respond with success to prevent email enumeration
+        response_data = {"status": "success", "message": "If an account with that email exists, we have sent a password reset link."}
+        
+        from .models import PasswordResetToken
+        from django.utils.crypto import get_random_string
+        
+        try:
+            user = CustomUser.objects.get(email=email)
+
+            # Invalidate any previous unused tokens for this user
+            PasswordResetToken.objects.filter(user=user, is_used=False).delete()
+
+            # Create a new secure token
+            token = get_random_string(48)
+            PasswordResetToken.objects.create(user=user, token=token)
+
+            # Build the reset URL - this requires BASE_URL or request context
+            # Flutter app hits /api/v1/forgot-password/
+            # We want to send them the web app link: /reset-password/<token>/
+            reset_url = request.build_absolute_uri(f'/reset-password/{token}/')
+
+            # Send the email
+            subject = 'LaunchPad – Password Reset Request'
+            body = (
+                f"Hi {user.first_name or user.username},\n\n"
+                f"We received a request to reset your LaunchPad password.\n\n"
+                f"Please click the link below to verify your email and set a new password:\n"
+                f"{reset_url}\n\n"
+                f"If you did not request this, you can safely ignore this email.\n\n"
+                f"Best regards,\nThe LaunchPad Team"
+            )
+
+            send_mail(subject, body, django_settings.DEFAULT_FROM_EMAIL, [email], fail_silently=True)
+
+        except CustomUser.DoesNotExist:
+            pass  # Fail silently to prevent user enumeration
+        except Exception as e:
+            print(f"Error in ForgotPasswordAPI sending email: {e}")
+            
+        return Response(response_data)
 

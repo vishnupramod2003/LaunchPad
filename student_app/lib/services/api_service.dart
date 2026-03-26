@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
   // For Android Emulator, use 10.0.2.2. For valid physical device, use your IP.
-  static const String baseUrl = 'http://10.185.103.198:8000/api/v1';
+  static const String baseUrl = 'http://127.0.0.1:8000/api/v1';
 
   static Future<Map<String, dynamic>> login(String username, String password) async {
     final response = await http.post(
@@ -373,6 +373,21 @@ class ApiService {
       throw Exception('Unauthorized: Please log in again');
     } else {
       throw Exception(data['message'] ?? 'Failed to change password');
+    }
+  }
+  static Future<Map<String, dynamic>> forgotPassword(String email) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/forgot-password/'),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({'email': email}),
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to send reset link');
     }
   }
 }

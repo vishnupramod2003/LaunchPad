@@ -4,7 +4,7 @@ from django.contrib.auth import logout, authenticate, login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.db import transaction, IntegrityError
-from django.core.mail import send_mail, send_mass_mail
+from .utils import send_mail_async as send_mail, send_mass_mail_async as send_mass_mail
 from django.conf import settings
 from django.http import HttpResponse, FileResponse, JsonResponse
 from django.utils import timezone
@@ -460,13 +460,43 @@ def placement_applications_view(request):
 def student_dashboard_view(request):
     # Fetch approved drives that target the student's college and where the student is eligible
     try:
+        from django.db.models import Max
         student_profile = request.user.student
-        approved_drives = PlacementDrive.objects.filter(
+        
+        # Calculate highest LPA considering both finalized placements and accepted job offers
+        placement_max = student_profile.placements.aggregate(max_lpa=Max('package'))['max_lpa'] or 0
+        offer_max = student_profile.offers.filter(status='Accepted').aggregate(max_lpa=Max('package'))['max_lpa'] or 0
+        highest_lpa = float(max(placement_max, offer_max))
+
+        base_approved_drives = PlacementDrive.objects.filter(
             status='Approved', colleges=request.user.college,
             allowed_supplies__gte=student_profile.supply
         ).filter(
             Q(minimum_cgpa__isnull=True) | Q(minimum_cgpa__lte=student_profile.cgpa)
         ).order_by('-created_at').distinct()
+        
+        if highest_lpa > 0:
+            applied_drive_ids = student_profile.applications.values_list('drive_id', flat=True)
+            valid_drives = []
+            for drive in base_approved_drives:
+                # Bypassing criteria if already applied
+                if drive.id in applied_drive_ids:
+                    valid_drives.append(drive.id)
+                elif drive.placed_student_criteria == 'All':
+                    valid_drives.append(drive.id)
+                elif drive.placed_student_criteria == 'Twice' and drive.drive_lpa:
+                    if float(drive.drive_lpa) >= float(highest_lpa) * 2:
+                        valid_drives.append(drive.id)
+                elif drive.placed_student_criteria == 'Thrice' and drive.drive_lpa:
+                    if float(drive.drive_lpa) >= float(highest_lpa) * 3:
+                        valid_drives.append(drive.id)
+                elif drive.placed_student_criteria == 'Custom' and drive.custom_lpa_threshold:
+                    if float(highest_lpa) <= float(drive.custom_lpa_threshold):
+                        valid_drives.append(drive.id)
+            approved_drives = base_approved_drives.filter(id__in=valid_drives).order_by('-created_at')
+        else:
+            approved_drives = base_approved_drives
+
     except Exception:
         approved_drives = PlacementDrive.objects.none()
     
@@ -485,9 +515,10 @@ def student_dashboard_view(request):
     print(f"{'='*50}\n")
 
     # Drives the student has not yet applied to (upcoming tasks)
+    today = timezone.now().date()
     try:
         applied_drive_ids = student_profile.applications.values_list('drive_id', flat=True)
-        unapplied_drives = approved_drives.exclude(id__in=applied_drive_ids).order_by('drive_date')[:5]
+        unapplied_drives = approved_drives.filter(drive_date__gte=today).exclude(id__in=applied_drive_ids).order_by('drive_date')[:5]
     except Exception:
         unapplied_drives = []
 
@@ -498,6 +529,7 @@ def student_dashboard_view(request):
         'my_offers': my_offers,
         'unapplied_drives': unapplied_drives,
         'applied_drive_ids': applied_drive_ids,
+        'today': today,
     }
     
     return render(request, 'pages/studentdashboard.html', context)
@@ -713,6 +745,97 @@ def custom_login_view(request):
     return render(request, 'pages/login.html', {'form': form})
 
 
+# ---------------------------------------------------------------------------
+# Forgot Password / Reset Password Views
+# ---------------------------------------------------------------------------
+
+def forgot_password_view(request):
+    """Step 1: User enters their email → receive a reset link."""
+    from .models import PasswordResetToken
+
+    email_sent = False  # Used to show the success banner in the template
+
+    if request.method == 'POST':
+        email = request.POST.get('email', '').strip()
+
+        # Always show the same success message to prevent account enumeration
+        email_sent = True
+
+        try:
+            user = CustomUser.objects.get(email=email)
+
+            # Invalidate any previous unused tokens for this user
+            PasswordResetToken.objects.filter(user=user, is_used=False).delete()
+
+            # Create a new secure token
+            token = get_random_string(48)
+            PasswordResetToken.objects.create(user=user, token=token)
+
+            # Build the reset URL
+            reset_url = request.build_absolute_uri(f'/reset-password/{token}/')
+
+            # Send the email
+            subject = 'LaunchPad – Password Reset Request'
+            body = (
+                f"Hi {user.first_name or user.username},\n\n"
+                f"We received a request to reset your LaunchPad password.\n\n"
+                f"Click the link below to set a new password (valid for 1 hour):\n"
+                f"{reset_url}\n\n"
+                f"If you did not request this, you can safely ignore this email — "
+                f"your password will remain unchanged.\n\n"
+                f"Best regards,\nThe LaunchPad Team"
+            )
+            send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [email], fail_silently=True)
+
+        except CustomUser.DoesNotExist:
+            pass  # Silently ignore unknown emails
+
+    return render(request, 'pages/forgot_password.html', {'email_sent': email_sent})
+
+
+def reset_password_view(request, token):
+    """Step 2: User clicks the emailed link and sets a new password."""
+    from .models import PasswordResetToken
+
+    try:
+        reset_token = PasswordResetToken.objects.get(token=token)
+    except PasswordResetToken.DoesNotExist:
+        return render(request, 'pages/reset_password.html', {'invalid': True})
+
+    if not reset_token.is_valid():
+        return render(request, 'pages/reset_password.html', {'invalid': True})
+
+    if request.method == 'POST':
+        new_password = request.POST.get('new_password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+
+        if len(new_password) < 8:
+            return render(request, 'pages/reset_password.html', {
+                'token': token,
+                'error': 'Password must be at least 8 characters long.'
+            })
+
+        if new_password != confirm_password:
+            return render(request, 'pages/reset_password.html', {
+                'token': token,
+                'error': 'Passwords do not match. Please try again.'
+            })
+
+        # Set the new password
+        user = reset_token.user
+        user.set_password(new_password)
+        user.save()
+
+        # Mark token as used
+        reset_token.is_used = True
+        reset_token.save()
+
+        messages.success(request, 'Your password has been reset successfully. You can now log in.')
+        return redirect('login')
+
+    return render(request, 'pages/reset_password.html', {'token': token})
+
+
 @login_required
 @tpc_admin_required
 def approve_drive_view(request, drive_id):
@@ -733,7 +856,15 @@ def approve_drive_view(request, drive_id):
     if request.method == 'POST':
         action = request.POST.get('action')
         if action == 'approve':
+            # Retrieve new placed student criteria fields
+            placed_student_criteria = request.POST.get('placed_student_criteria', 'All')
+            custom_lpa_threshold = request.POST.get('custom_lpa_threshold')
+            
             drive.status = 'Approved'
+            drive.placed_student_criteria = placed_student_criteria
+            if custom_lpa_threshold:
+                drive.custom_lpa_threshold = custom_lpa_threshold
+
             messages.success(request, f"Drive '{drive.drive_name}' approved.")
             subject = f"Update: Your Drive '{drive.drive_name}' is Approved"
             message = f"Hello,\n\nYour recruitment drive '{drive.drive_name}' for the position of {drive.position} has been APPROVED by the TPC Admin.\n\nIt is now visible to students.\n\nBest regards,\nLaunchPad Team"
@@ -775,11 +906,37 @@ def approve_drive_view(request, drive_id):
                 
                 # Filter students meeting the CGPA criteria AND belonging to the drive's target colleges
                 # Additionally check if the student's supply count is within the drive's allowed_supplies.
-                eligible_students = Student.objects.filter(
+                from django.db.models import Max
+                # Filter students meeting CGPA/Supplies and belonging to target colleges
+                base_eligible_students = Student.objects.filter(
                     cgpa__gte=drive.minimum_cgpa,
                     supply__lte=drive.allowed_supplies,
                     user__college__in=drive.colleges.all()
                 ).select_related('user')
+                
+                final_eligible_students_ids = []
+                for student in base_eligible_students:
+                    # Calculate highest LPA for each student
+                    p_max = student.placements.aggregate(m=Max('package'))['m'] or 0
+                    o_max = student.offers.filter(status='Accepted').aggregate(m=Max('package'))['m'] or 0
+                    hlpa = float(max(p_max, o_max))
+                    
+                    if hlpa == 0:
+                        final_eligible_students_ids.append(student.user_id)
+                    else:
+                        if drive.placed_student_criteria == 'All':
+                            final_eligible_students_ids.append(student.user_id)
+                        elif drive.placed_student_criteria == 'Twice' and drive.drive_lpa:
+                            if float(drive.drive_lpa) >= float(hlpa) * 2:
+                                final_eligible_students_ids.append(student.user_id)
+                        elif drive.placed_student_criteria == 'Thrice' and drive.drive_lpa:
+                            if float(drive.drive_lpa) >= float(hlpa) * 3:
+                                final_eligible_students_ids.append(student.user_id)
+                        elif drive.placed_student_criteria == 'Custom' and drive.custom_lpa_threshold:
+                            if float(hlpa) <= float(drive.custom_lpa_threshold):
+                                final_eligible_students_ids.append(student.user_id)
+
+                eligible_students = base_eligible_students.filter(user_id__in=final_eligible_students_ids)
                 
                 print(f"Found {eligible_students.count()} eligible students.")
 
@@ -2128,13 +2285,42 @@ def student_drives_board(request):
     # FIX: Filter by the student's college AND ensure the drive is approved
     college = request.user.college
     try:
+        from django.db.models import Max
         student_profile = request.user.student
+        
+        # Calculate highest LPA
+        p_max = student_profile.placements.aggregate(m=Max('package'))['m'] or 0
+        o_max = student_profile.offers.filter(status='Accepted').aggregate(m=Max('package'))['m'] or 0
+        highest_lpa = float(max(p_max, o_max))
+
         base_qs = PlacementDrive.objects.filter(
             colleges=college, status='Approved',
             allowed_supplies__gte=student_profile.supply
         ).filter(
             Q(minimum_cgpa__isnull=True) | Q(minimum_cgpa__lte=student_profile.cgpa)
         )
+
+        # Apply LPA Filtering
+        if highest_lpa > 0:
+            applied_drive_ids = student_profile.applications.values_list('drive_id', flat=True)
+            valid_ids = []
+            for d in base_qs:
+                # Bypassing criteria if already applied
+                if d.id in applied_drive_ids:
+                    valid_ids.append(d.id)
+                elif d.placed_student_criteria == 'All':
+                    valid_ids.append(d.id)
+                elif d.placed_student_criteria == 'Twice' and d.drive_lpa:
+                    if float(d.drive_lpa) >= float(highest_lpa) * 2:
+                        valid_ids.append(d.id)
+                elif d.placed_student_criteria == 'Thrice' and d.drive_lpa:
+                    if float(d.drive_lpa) >= float(highest_lpa) * 3:
+                        valid_ids.append(d.id)
+                elif d.placed_student_criteria == 'Custom' and d.custom_lpa_threshold:
+                    if float(highest_lpa) <= float(d.custom_lpa_threshold):
+                        valid_ids.append(d.id)
+            base_qs = base_qs.filter(id__in=valid_ids)
+
         upcoming_drives = base_qs.filter(drive_date__gte=today).order_by('drive_date')
         past_drives = base_qs.filter(drive_date__lt=today).order_by('-drive_date')
     except Exception:
@@ -2168,6 +2354,11 @@ def apply_for_drive(request, drive_id):
         # 2. Fetch the drive
         drive = get_object_or_404(PlacementDrive, id=drive_id)
         
+        # 2.5 Check if drive has already ended
+        if drive.drive_date < timezone.now().date():
+            messages.error(request, f"The application period for {drive.drive_name} has ended.")
+            return redirect('student-dashboard')
+        
         # 3. Check Eligibility (CGPA and Supplies)
         student = request.user.student
         if drive.minimum_cgpa is not None and student.cgpa < drive.minimum_cgpa:
@@ -2178,7 +2369,35 @@ def apply_for_drive(request, drive_id):
             messages.error(request, f"Not Eligible: Maximum allowed active supplies is {drive.allowed_supplies}.")
             return redirect('student-drives')
 
-        # 4. Check if they already applied (prevent double-clicking)
+        # 4. Check LPA Criteria for already placed students
+        from django.db.models import Max
+        p_max = student.placements.aggregate(m=Max('package'))['m'] or 0
+        o_max = student.offers.filter(status='Accepted').aggregate(m=Max('package'))['m'] or 0
+        hlpa = float(max(p_max, o_max))
+
+        if hlpa > 0:
+            # Check if student already applied - if so, allow them to view/access even if LPA criteria changed
+            already_applied = JobApplication.objects.filter(student=student, drive=drive).exists()
+            
+            if not already_applied:
+                is_eligible = False
+                if drive.placed_student_criteria == 'All':
+                    is_eligible = True
+                elif drive.placed_student_criteria == 'Twice' and drive.drive_lpa:
+                    if float(drive.drive_lpa) >= float(hlpa) * 2:
+                        is_eligible = True
+                elif drive.placed_student_criteria == 'Thrice' and drive.drive_lpa:
+                    if float(drive.drive_lpa) >= float(hlpa) * 3:
+                        is_eligible = True
+                elif drive.placed_student_criteria == 'Custom' and drive.custom_lpa_threshold:
+                    if float(hlpa) <= float(drive.custom_lpa_threshold):
+                        is_eligible = True
+                
+                if not is_eligible:
+                    messages.error(request, "Not Eligible: You do not meet the criteria for already placed students for this drive.")
+                    return redirect('student-drives')
+
+        # 5. Check if they already applied (prevent double-clicking)
         if not JobApplication.objects.filter(student__user=request.user, drive=drive).exists():
             JobApplication.objects.create(
                 student=request.user.student, 
